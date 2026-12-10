@@ -94,3 +94,50 @@ def test_delete_required_program_and_dependency(app, monkeypatch):
     assert "git" not in cat.by_key("claudecode").depends_on
     cat2, _ = store.restore_defaults()
     assert "git" in [p.key for p in cat2.programs]
+
+
+def test_run_scopes(app, tmp_path, config_dir, templates_dir):
+    w = MainWindow(config_dir, templates_dir)
+    w._headless = True
+    w.chk_test.setChecked(True)
+    w.ed_test.setText(str(tmp_path))
+    w.sp_year.setValue(2026)
+    w.refresh_preview()
+    from pc_setup_manager.core.actions import Plan
+    from pc_setup_manager.core.installer import build_install_plan
+    # 폴더 생성만
+    w.cb_scope.setCurrentIndex(w.cb_scope.findData("folders"))
+    assert w.btn_run.text() == "폴더 생성"
+    w.run_plan(w.plan, Plan("없음"))
+    _wait(app, lambda: not w.running)
+    assert (tmp_path / "2026" / "01_Work").is_dir()
+    # 누적 Library 경로가 저장되어 다음 연도에 재사용
+    from pc_setup_manager.core import settings
+    assert settings.library_path() == tmp_path / "2026" / "02_Projects" / "00_Library"
+    w.sp_year.setValue(2027)
+    w.refresh_preview()
+    assert w.plan.meta.get("library_reused")
+
+
+def test_folder_editor_save(app, monkeypatch):
+    from PySide6.QtWidgets import QInputDialog, QMessageBox
+
+    from pc_setup_manager.core import layouts
+    from pc_setup_manager.ui.folder_editor import FolderLayoutDialog
+
+    monkeypatch.setattr(QInputDialog, "getText", staticmethod(lambda *a, **k: ("05_Archive", True)))
+    monkeypatch.setattr(QMessageBox, "question", staticmethod(lambda *a, **k: QMessageBox.Yes))
+    monkeypatch.setattr(QMessageBox, "information", staticmethod(lambda *a, **k: None))
+    dlg = FolderLayoutDialog(layouts.load_active_dict())
+    tab = dlg.mode_tabs["personal"]
+    tab.add_top()
+    top = [tab.tree.topLevelItem(i).text(0) for i in range(tab.tree.topLevelItemCount())]
+    assert "05_Archive" in top
+    item = next(tab.tree.topLevelItem(i) for i in range(tab.tree.topLevelItemCount())
+                if tab.tree.topLevelItem(i).text(0) == "04_Personal")
+    tab.tree.setCurrentItem(item)
+    tab.remove()
+    dlg._save()
+    assert dlg.saved
+    f = layouts.load_active()["personal"].folders
+    assert "05_Archive" in f and "04_Personal" not in f

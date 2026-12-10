@@ -19,7 +19,7 @@ class PlanDialog(QDialog):
     """실행 전 변경 사항 확인. confirm=False면 미리보기 전용."""
 
     def __init__(self, folder_plan: Plan, install_plan: Plan, mode: str, confirm: bool, env_text: str = "",
-                 parent=None):
+                 parent=None, ok_text: str = "설치 시작"):
         super().__init__(parent)
         self.setWindowTitle("실행 계획 확인" if confirm else "실행 계획 미리보기")
         self.resize(980, 680)
@@ -27,8 +27,9 @@ class PlanDialog(QDialog):
 
         todo, done, conflict = (folder_plan.count(Check.TODO), folder_plan.count(Check.DONE),
                                 folder_plan.count(Check.CONFLICT))
+        notes = "".join(f"<br>· {n}" for n in folder_plan.notes)
         head = QLabel(f"<b>1. {folder_plan.title}</b> — 새로 생성 {todo}개 · 건너뜀 {done}개 · 충돌 {conflict}개"
-                      "<br>기존 파일과 폴더는 삭제하거나 덮어쓰지 않습니다.")
+                      "<br>기존 파일과 폴더는 삭제하거나 덮어쓰지 않습니다." + notes)
         head.setWordWrap(True)
         lay.addWidget(head)
 
@@ -37,10 +38,11 @@ class PlanDialog(QDialog):
         t.verticalHeader().setVisible(False)
         t.setEditTriggers(QTableWidget.NoEditTriggers)
         for r, item in enumerate(folder_plan.items):
-            kind = "폴더" if item.action.category == "folder" else "파일"
+            kind = {"folder": "폴더", "file": "파일", "copy": "복사"}.get(item.action.category, item.action.category)
             t.setItem(r, 0, QTableWidgetItem(kind))
             t.setItem(r, 1, QTableWidgetItem(str(getattr(item.action, "path", item.action.id))))
-            s = QTableWidgetItem(CHECK_LABEL[item.check] + (f" - {item.check_message}" if item.check is Check.CONFLICT else ""))
+            extra = item.check_message if item.check is Check.CONFLICT or item.action.category == "copy" else ""
+            s = QTableWidgetItem(CHECK_LABEL[item.check] + (f" - {extra}" if extra else ""))
             s.setForeground(QBrush(QColor(CHECK_COLOR[item.check])))
             t.setItem(r, 2, s)
         t.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
@@ -84,7 +86,7 @@ class PlanDialog(QDialog):
 
         if confirm:
             box = QDialogButtonBox()
-            box.addButton("설치 시작", QDialogButtonBox.AcceptRole)
+            box.addButton(ok_text, QDialogButtonBox.AcceptRole)
             box.addButton("취소", QDialogButtonBox.RejectRole)
         else:
             box = QDialogButtonBox(QDialogButtonBox.Close)

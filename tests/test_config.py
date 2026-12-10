@@ -3,6 +3,7 @@ import json
 import pytest
 
 from pc_setup_manager.core import config as cfg
+from pc_setup_manager.core import layouts
 
 
 def test_catalog_loads_34_programs(config_dir):
@@ -55,8 +56,8 @@ def test_ai_tools_not_company_candidates(config_dir):
 
 
 def test_company_mode_excludes_career_personal(config_dir):
-    company = cfg.load_mode("company", config_dir)
-    personal = cfg.load_mode("personal", config_dir)
+    company = layouts.load_mode("company", config_dir)
+    personal = layouts.load_mode("personal", config_dir)
     assert not any(f.startswith(("03_Career", "04_Personal")) for f in company.folders)
     assert "03_Career" in personal.folders and "04_Personal" in personal.folders
     assert "00_PC_Setup/Release" in company.folders

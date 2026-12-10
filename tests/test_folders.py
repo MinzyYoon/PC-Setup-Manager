@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from pc_setup_manager.core import config as cfg
+from pc_setup_manager.core import layouts
 from pc_setup_manager.core.actions import Check, Status
 from pc_setup_manager.core.executor import Executor
 from pc_setup_manager.core.folder_manager import FolderTarget, build_folder_plan
@@ -8,7 +9,7 @@ from pc_setup_manager.core.run_log import RunLogger
 
 
 def _run(mode, tmp_path, config_dir, templates_dir, year=2026):
-    plan = build_folder_plan(cfg.load_mode(mode, config_dir), FolderTarget(tmp_path, year), templates_dir)
+    plan = build_folder_plan(layouts.load_mode(mode, config_dir), FolderTarget(tmp_path, year), templates_dir)
     return plan, Executor().run(plan)
 
 
@@ -67,7 +68,7 @@ def test_conflict_is_reported_not_replaced(tmp_path, config_dir, templates_dir):
 def test_one_failure_does_not_stop_others(tmp_path, config_dir, templates_dir, monkeypatch):
     from pc_setup_manager.core import actions
 
-    plan = build_folder_plan(cfg.load_mode("personal", config_dir), FolderTarget(tmp_path, 2026), templates_dir)
+    plan = build_folder_plan(layouts.load_mode("personal", config_dir), FolderTarget(tmp_path, 2026), templates_dir)
     target = plan.items[3].action
     monkeypatch.setattr(target, "apply", lambda: (_ for _ in ()).throw(PermissionError("거부됨")))
     summary = Executor().run(plan)
@@ -77,7 +78,7 @@ def test_one_failure_does_not_stop_others(tmp_path, config_dir, templates_dir, m
 
 def test_run_log_written_and_copied(tmp_path, config_dir, templates_dir):
     logger = RunLogger("folders", tmp_path / "applogs")
-    plan = build_folder_plan(cfg.load_mode("personal", config_dir), FolderTarget(tmp_path, 2026), templates_dir)
+    plan = build_folder_plan(layouts.load_mode("personal", config_dir), FolderTarget(tmp_path, 2026), templates_dir)
     Executor(logger).run(plan)
     assert logger.text_path.exists() and logger.json_path.exists()
     copied = logger.copy_to(tmp_path / "2026" / "00_PC_Setup" / "Logs")

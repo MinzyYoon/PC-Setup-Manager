@@ -149,6 +149,7 @@ class Plan:
     title: str
     items: list[PlanItem] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)  # 계획 화면에 표시할 참고 사항
+    meta: dict = field(default_factory=dict)        # 예: library_target, library_reused
 
     @classmethod
     def of(cls, title: str, actions: list[Action]) -> "Plan":

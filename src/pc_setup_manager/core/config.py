@@ -120,14 +120,6 @@ class ProgramCatalog:
         return [p for p in self.programs if p.category == cat]
 
 
-@dataclass
-class ModeConfig:
-    mode: str
-    display_name: str
-    folders: list[str]
-    files: dict[str, str]
-
-
 def _read_json(path: Path) -> Any:
     try:
         with open(path, encoding="utf-8") as f:
@@ -291,17 +283,3 @@ def load_catalog(config_dir: Path | None = None) -> ProgramCatalog:
     """기본 제공 목록(configs/defaults/programs.json)을 읽는다. 실제 사용 목록은 catalog_store.load_active()."""
     config_dir = config_dir or paths.resource_dir("configs")
     return load_catalog_file(config_dir / "defaults" / "programs.json")
-
-
-def load_mode(mode: str, config_dir: Path | None = None) -> ModeConfig:
-    if mode not in MODES:
-        raise ConfigError(f"알 수 없는 모드: {mode}")
-    config_dir = config_dir or paths.resource_dir("configs")
-    d = _read_json(config_dir / f"{mode}.json")
-    folders = _require(d, "folders", f"{mode}.json")
-    for f in folders:
-        if Path(f).is_absolute() or ".." in Path(f).parts:
-            raise ConfigError(f"{mode}.json: 폴더는 연도 폴더 기준 상대 경로여야 합니다 ({f})")
-    return ModeConfig(mode, d.get("display_name", mode), folders, d.get("files", {}))
-
-

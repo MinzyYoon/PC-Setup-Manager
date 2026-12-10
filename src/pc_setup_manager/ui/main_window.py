@@ -16,6 +16,9 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox,
 from .. import APP_NAME, __version__
 from ..core import config as cfg
 from ..core import catalog_store as store
+from ..core import layouts
+from ..core import settings as app_settings
+from ..core.self_archive import build_archive_plan
 from ..core import paths
 from ..core.actions import STATUS_LABEL, Check, Plan, Status
 from ..core.detection import Detection
@@ -26,6 +29,7 @@ from ..core.installer import EnvInfo, InstallContext, append_install_report, bui
 from ..core.preset import ProgramChoice, SetupPreset, default_preset_name, load_preset, save_preset
 from ..core.run_log import RunLogger
 from .program_manager import ProgramManagerDialog
+from .folder_editor import FolderLayoutDialog
 from .uninstall import open_installed_apps
 from .dialogs import CHECK_COLOR, RESULT_COLOR, RESULT_LABEL, ApprovalDialog, PlanDialog, ResultDialog
 from .theme import APPROVAL_LABEL, INSTALL_TYPE_COLOR, INSTALL_TYPE_LABEL, apply_theme
@@ -52,7 +56,7 @@ class MainWindow(QMainWindow):
         self.running = False
         self.catalog_data = store.load_active_dict()
         self.catalog = cfg.parse_catalog(self.catalog_data)
-        self.modes = {m: cfg.load_mode(m, self.config_dir) for m in cfg.MODES}
+        self.modes = layouts.load_active()
         self._build_ui()
         self._load_drives()
         self._rebuild_programs()
@@ -114,7 +118,7 @@ class MainWindow(QMainWindow):
         row2.addSpacing(24)
         self.lbl_target = QLabel()
         self.lbl_target.setTextInteractionFlags(Qt.TextSelectableByMouse)
-        row2.addWidget(self.lbl_target, 2)
+        row2.addWidget(self.lbl_target, 1)
         self.lbl_env = QLabel("환경 확인 중…")
         row2.addWidget(self.lbl_env)
         th.addLayout(row2)
@@ -130,6 +134,20 @@ class MainWindow(QMainWindow):
         fl.addWidget(self.tree_folders)
         self.lbl_folder_sum = QLabel()
         fl.addWidget(self.lbl_folder_sum)
+        self.lbl_library = QLabel()
+        self.lbl_library.setWordWrap(True)
+        fl.addWidget(self.lbl_library)
+        frow = QHBoxLayout()
+        b_layout = QPushButton("폴더 구조 관리…")
+        b_layout.setToolTip("개인/회사 폴더 구조 편집, 프리셋, 기본 구조 복원 (디스크의 기존 폴더는 건드리지 않음)")
+        b_layout.clicked.connect(self._open_layout_editor)
+        self.btn_library = QPushButton("Library 경로…")
+        self.btn_library.setToolTip("이미 있는 누적 Library 폴더를 지정하면 새로 만들지 않고 재사용합니다.")
+        self.btn_library.clicked.connect(self._choose_library)
+        frow.addWidget(b_layout)
+        frow.addWidget(self.btn_library)
+        frow.addStretch(1)
+        fl.addLayout(frow)
         split.addWidget(fbox)
 
         pbox = QGroupBox("설치할 프로그램")
@@ -179,7 +197,10 @@ class MainWindow(QMainWindow):
         b_apps.clicked.connect(lambda: open_installed_apps(self))
         b_logs = QPushButton("로그 폴더 열기")
         b_logs.clicked.connect(lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(paths.app_log_dir()))))
-        for b in (b_save, b_load, b_logs, b_apps):
+        b_archive = QPushButton("앱 보관…")
+        b_archive.setToolTip("PC Setup Manager와 현재 설정을 <연도>/00_PC_Setup에 복사합니다 (덮어쓰기 없음).")
+        b_archive.clicked.connect(self._archive_app)
+        for b in (b_save, b_load, b_logs, b_apps, b_archive):
             brow.addWidget(b)
         brow.addStretch(1)
         self.btn_preview = QPushButton("실행 계획 보기")
@@ -192,6 +213,12 @@ class MainWindow(QMainWindow):
         self.btn_run.setDefault(True)
         self.btn_run.setStyleSheet("font-weight: bold; padding: 6px 18px;")
         self.btn_run.clicked.connect(lambda: self._show_plan(confirm=True))
+        brow.addWidget(QLabel("실행 범위"))
+        self.cb_scope = QComboBox()
+        for lab, scope in (("폴더 생성 + 프로그램 설치", "both"), ("폴더 생성만", "folders"), ("프로그램 설치만", "programs")):
+            self.cb_scope.addItem(lab, scope)
+        self.cb_scope.currentIndexChanged.connect(self._on_scope)
+        brow.addWidget(self.cb_scope)
         brow.addWidget(self.btn_preview)
         brow.addWidget(self.btn_stop)
         brow.addWidget(self.btn_run)
@@ -270,7 +297,8 @@ class MainWindow(QMainWindow):
             return
         tag = " [테스트 경로]" if self.chk_test.isChecked() else ""
         self.lbl_target.setText(f"대상: <b>{t.year_root}</b>{tag}")
-        self.plan = build_folder_plan(self.modes[self.mode], t, self.templates_dir)
+        lib_path = app_settings.library_path() if self.mode == "personal" else None
+        self.plan = build_folder_plan(self.modes[self.mode], t, self.templates_dir, lib_path)
         nodes: dict[str, QTreeWidgetItem] = {}
         for rel, kind, state in preview_rows(self.plan, t.year_root):
             label = {Check.TODO: "새로 생성", Check.DONE: "이미 있음", Check.CONFLICT: "충돌"}[state]
@@ -288,6 +316,8 @@ class MainWindow(QMainWindow):
         self.tree_folders.expandAll()
         self.lbl_folder_sum.setText(f"새로 생성 {self.plan.count(Check.TODO)} · 이미 있음 {self.plan.count(Check.DONE)}"
                                     f" · 충돌 {self.plan.count(Check.CONFLICT)}")
+        self.lbl_library.setText("\n".join(self.plan.notes))
+        self.btn_library.setVisible(self.mode == "personal" and self.modes["personal"].library.enabled)
 
     # ----------------------------------------------------------- programs
     def _on_mode_changed(self, *_):
@@ -554,7 +584,8 @@ class MainWindow(QMainWindow):
 
     def _on_env(self, env: EnvInfo) -> None:
         self.env = env
-        self.lbl_env.setText(self.env_text())
+        self.lbl_env.setText(self.env_text().replace(" (수동 설치 안내로 전환)", ""))
+        self.lbl_env.setToolTip(self.env_text())
         self.append_log(self.env_text())
 
     def env_text(self) -> str:
@@ -564,6 +595,45 @@ class MainWindow(QMainWindow):
         adm = {True: "관리자 그룹: 예", False: "관리자 그룹: 아니요", None: "관리자 그룹: 확인 불가"}[self.env.is_admin_member]
         return f"{wg} · {adm}"
 
+    # ------------------------------------------------ folders/library/app
+    def _on_scope(self) -> None:
+        self.btn_run.setText({"both": "설치 시작", "folders": "폴더 생성", "programs": "프로그램 설치"}[self.cb_scope.currentData()])
+
+    def _open_layout_editor(self) -> None:
+        if self.running:
+            return
+        dlg = FolderLayoutDialog(layouts.load_active_dict(), self)
+        dlg.exec()
+        if dlg.saved:
+            self.modes = layouts.load_active()
+            self.append_log("폴더 구조 설정을 저장했습니다 (디스크의 기존 폴더는 그대로)")
+            self.refresh_preview()
+
+    def _choose_library(self) -> None:
+        cur = app_settings.library_path()
+        d = QFileDialog.getExistingDirectory(self, "기존 누적 Library 폴더 선택 (취소하면 지정 해제 여부를 묻습니다)",
+                                             str(cur or Path.home()))
+        if d:
+            app_settings.save(library_path=d)
+            self.append_log(f"Library 경로 지정: {d}")
+        elif cur and QMessageBox.question(self, "Library 경로", f"저장된 Library 경로를 지울까요?\n{cur}\n"
+                                          "(폴더 자체는 그대로 남습니다)") == QMessageBox.Yes:
+            app_settings.save(library_path=None)
+            self.append_log("Library 경로 지정 해제")
+        self.refresh_preview()
+
+    def _archive_app(self) -> None:
+        if self.running:
+            return
+        t = self.target()
+        if t is None:
+            QMessageBox.warning(self, "대상 없음", "작업 드라이브 또는 테스트 경로를 선택하세요.")
+            return
+        plan = build_archive_plan(t)
+        dlg = PlanDialog(plan, Plan("프로그램 설치 없음"), self.mode, True, "", self, ok_text="보관 시작")
+        if dlg.exec():
+            self.run_plan(plan, Plan("프로그램 설치 없음"))
+
     # ----------------------------------------------------------------- run
     def _new_context(self) -> InstallContext:
         return InstallContext(mode=self.mode, known=dict(self.detections), env=self.env)
@@ -571,13 +641,20 @@ class MainWindow(QMainWindow):
     def _show_plan(self, confirm: bool, retry_choices=None) -> None:
         if self.running:
             return
+        scope = self.cb_scope.currentData()
         if retry_choices is None:
             self.refresh_preview()
-            if self.plan is None:
+            if scope == "programs":
+                folder_plan = Plan("폴더 작업 없음 (프로그램 설치만)")
+            elif self.plan is None:
                 QMessageBox.warning(self, "대상 없음", "작업 드라이브 또는 테스트 경로를 선택하세요.")
                 return
-            folder_plan = self.plan
-            choices = self.selected_programs()
+            else:
+                folder_plan = self.plan
+            choices = [] if scope == "folders" else self.selected_programs()
+            if scope == "programs" and not choices:
+                QMessageBox.information(self, "선택 없음", "설치할 프로그램을 선택하세요.")
+                return
         else:
             folder_plan = Plan("재시도: 폴더 작업 없음")
             choices = retry_choices
@@ -652,10 +729,16 @@ class MainWindow(QMainWindow):
                 f" · 추가 설정 필요 {prog[Status.NEEDS_SETUP]}")
         self.lbl_result.setText(text)
         self.logger.info(text)
+        lib_target = fp.meta.get("library_target")
+        if lib_target and Path(lib_target).is_dir():
+            app_settings.save(library_path=str(lib_target))
+            self.append_log(f"누적 Library 경로 저장 (다음 연도부터 재사용): {lib_target}")
         t = self.target()
-        if t:
+        if t and (t.year_root / "00_PC_Setup").is_dir():
             append_install_report(t.year_root / "00_PC_Setup" / "INSTALL_LIST.md", ip, self.modes[self.mode].display_name)
         copied = self.logger.copy_to(t.year_root / "00_PC_Setup" / "Logs") if t else None
+        if fp.items and not ip.items and not getattr(self, "_headless", False):
+            QMessageBox.information(self, "완료", f"{fp.title}\n{folder_summary}")
         self.append_log(text)
         self.append_log(f"로그: {copied or self.logger.text_path}")
         self.refresh_preview()

@@ -148,7 +148,7 @@ class Action(ABC):
   - `--force`, `--ignore-security-hash`, 비공식 소스 추가, 정책 레지스트리 수정 같은 우회 옵션은 코드에 두지 않음
   - 기본 체크 없음, `modes.company=true` 항목만 표시
 
-### configs/personal.json · company.json (예시)
+### configs/defaults/folder_layouts.json (예시, v0.3.0부터 개인·회사 통합)
 
 ```json
 {
@@ -218,7 +218,7 @@ PC_Setup_Manager/
 │   │   ├── shell.py
 │   │   └── system_info.py
 │   └── utils/                   # 로깅, 경로, 해시
-├── configs/  (personal.json, company.json, programs.json)
+├── configs/defaults/ (folder_layouts.json, programs.json)
 ├── templates/ (project/, gitignore/, ai_rules/, pc_setup/)
 ├── scripts/  (bootstrap.ps1, build.ps1)
 ├── tests/    (unit/, fakes/)

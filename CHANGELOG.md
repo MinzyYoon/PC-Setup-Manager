@@ -1,5 +1,20 @@
 # 변경 이력
 
+## [0.3.0] - 2026-12-10 · 폴더 구조 관리 + 실행 범위 + 앱 보관
+
+### 추가
+- 폴더 구조 관리 화면: 개인/회사 탭, 최상위·하위 폴더 추가, 이름 변경, 설정에서 삭제, 프리셋 저장/불러오기, 기본 구조 복원
+- 폴더 구조 저장소: 기본 `configs/defaults/folder_layouts.json`(보존) / 사용 `%APPDATA%\PCSetupManager\folder_layouts.json` / 저장 시 백업
+- 폴더 이름 검증: 상위 경로(..), 드라이브 경로, Windows 금지 문자, 예약어(CON 등), 끝 공백·마침표 거부
+- 누적 Library: 처음 만든 경로를 앱 설정에 저장하고 다음 연도부터 재사용 (중복 생성·복사 없음), "Library 경로…"로 기존 폴더 지정
+- 실행 범위 선택: 폴더 생성만 / 프로그램 설치만 / 둘 다
+- 앱 보관: PC Setup Manager(EXE 또는 소스+Git)를 `<연도>\00_PC_Setup`에 새 파일만 복사, 현재 설정 스냅샷 저장
+- `docs/REQUIREMENTS_CHECK.md`: 요구사항별 구현 여부
+
+### 변경
+- `configs/personal.json`, `configs/company.json` → `configs/defaults/folder_layouts.json` 하나로 통합
+- 회사 구조에 Career/Personal/Library 이름이 있으면 저장 거부, 회사 Library는 항상 끔
+
 ## [0.2.0] - 2026-12-10 · B단계 (설치 자동화) + 프로그램 관리
 
 ### 추가
