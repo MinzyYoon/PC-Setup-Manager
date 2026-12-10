@@ -126,3 +126,19 @@ def test_archive_plan_snapshots_configs(tmp_path):
     cfgs = list((tmp_path / "2026" / "00_PC_Setup" / "Configs").glob("*.json"))
     assert {p.name.split("_2")[0] for p in cfgs} == {"programs", "folder_layouts"}
     assert (tmp_path / "2026" / "00_PC_Setup" / "PC_Setup_Manager" / "src" / "pc_setup_manager" / "main.py").exists()
+
+
+def test_portable_root_detection(tmp_path, monkeypatch):
+    import sys
+
+    from pc_setup_manager.core import paths, self_archive
+
+    root = tmp_path / "PC_Setup_Portable"
+    (root / "runtime").mkdir(parents=True)
+    (root / "app").mkdir()
+    (root / "PC_Setup.exe").write_bytes(b"")
+    monkeypatch.setattr(sys, "executable", str(root / "runtime" / "pythonw.exe"))
+    assert paths.portable_root() == root.resolve()
+    assert self_archive.app_source() == (root.resolve(), "portable")
+    (root / "PC_Setup.exe").unlink()
+    assert paths.portable_root() is None

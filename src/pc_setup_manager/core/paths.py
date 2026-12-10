@@ -22,6 +22,17 @@ def _exe_dir() -> Path | None:
     return None
 
 
+def portable_root() -> Path | None:
+    """휴대용 폴더 버전(PC_Setup.exe + runtime/ + app/)으로 실행 중이면 그 최상위 폴더."""
+    if getattr(sys, "frozen", False):
+        return None
+    exe = Path(sys.executable).resolve()
+    root = exe.parent.parent
+    if exe.parent.name.lower() == "runtime" and (root / "PC_Setup.exe").is_file() and (root / "app").is_dir():
+        return root
+    return None
+
+
 def resource_dir(name: str) -> Path:
     """configs 또는 templates 폴더 경로. EXE 옆 폴더(사용자 수정본)를 우선한다."""
     exe = _exe_dir()

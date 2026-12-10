@@ -1,6 +1,7 @@
 """PC Setup Manager 자체를 생성된 00_PC_Setup 폴더에 보관한다.
 
 - EXE로 실행 중: EXE 폴더(PC_Setup.exe, configs 등) → <연도>/00_PC_Setup/Release
+- 휴대용 폴더로 실행 중: 폴더 전체(PC_Setup.exe, runtime, app) → <연도>/00_PC_Setup/Release/PC_Setup_Portable
 - 소스로 실행 중: 저장소 폴더(.git 포함) → <연도>/00_PC_Setup/PC_Setup_Manager
 - 현재 프로그램 목록과 폴더 구조 설정을 <연도>/00_PC_Setup/Configs에 날짜별 새 파일로 저장
 - 이미 있는 파일은 내용과 상관없이 건너뛴다 (덮어쓰기·삭제 없음)
@@ -24,6 +25,9 @@ EXCLUDE_SUFFIX = (".pyc", ".pyo", ".tmp")
 def app_source() -> tuple[Path, str]:
     if getattr(sys, "frozen", False):
         return Path(sys.executable).resolve().parent, "exe"
+    portable = paths.portable_root()
+    if portable:
+        return portable.resolve(), "portable"
     return paths._bundle_root().resolve(), "source"
 
 
@@ -103,7 +107,8 @@ class CopyTree(Action):
 def build_archive_plan(target: FolderTarget) -> Plan:
     src, kind = app_source()
     setup = target.year_root / "00_PC_Setup"
-    dst = setup / ("Release" if kind == "exe" else "PC_Setup_Manager")
+    dst = {"exe": setup / "Release", "portable": setup / "Release" / "PC_Setup_Portable"}.get(
+        kind, setup / "PC_Setup_Manager")
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     actions: list[Action] = [
         CopyTree(src, dst),
@@ -112,7 +117,7 @@ def build_archive_plan(target: FolderTarget) -> Plan:
         CreateFile(setup / "Configs" / f"folder_layouts_{stamp}.json",
                    json.dumps(layouts.load_active_dict(), ensure_ascii=False, indent=2) + "\n"),
     ]
-    kind_txt = "실행 파일(EXE)" if kind == "exe" else "소스 코드(Git 이력 포함)"
+    kind_txt = {"exe": "실행 파일(EXE)", "portable": "휴대용 폴더 버전"}.get(kind, "소스 코드(Git 이력 포함)")
     plan = Plan(f"PC Setup Manager 보관 → {setup}",
                 notes=[f"{kind_txt}을 복사합니다. 이미 있는 파일은 덮어쓰지 않습니다.",
                        "현재 프로그램 목록과 폴더 구조 설정을 Configs에 새 파일로 저장합니다."])

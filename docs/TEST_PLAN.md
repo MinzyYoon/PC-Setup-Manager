@@ -78,3 +78,14 @@
 | X-3 | 테스트 경로에서 2026 생성 → 연도 2027로 바꿔 생성 | 2027에 같은 구조 생성, Library는 2026 경로 재사용 (2027에 Library 없음) |
 | X-4 | Library 경로…로 기존 Library 폴더 지정 | 미리보기에 "기존 경로 그대로 사용" 표시, 새로 만들지 않음 |
 | X-5 | 회사 모드 | Library 관련 표시 없음, Career/Personal/Library 미생성 |
+
+
+## 휴대용 폴더 버전 (v0.3.1, Python 없는 PC)
+
+| ID | 확인 | 기대 결과 |
+|---|---|---|
+| PT-1 | Python이 없는 PC에 PC_Setup_Portable 폴더를 복사하고 PC_Setup.exe 실행 | 메인 화면이 뜬다 (SmartScreen 경고 시 추가 정보 > 실행) |
+| PT-2 | PowerShell: `(Start-Process .\PC_Setup.exe -ArgumentList '--self-test' -Wait -PassThru).ExitCode` | 0 |
+| PT-3 | 테스트 경로 + "폴더만" 실행 | 테스트 경로에만 폴더 생성, 결과 창 표시 |
+| PT-4 | 프로그램 관리, 폴더 구조 관리 창 열기 | 한글이 깨지지 않고 열린다 |
+| PT-5 | runtime 폴더 이름을 바꾸고 PC_Setup.exe 실행 | "runtime\pythonw.exe를 찾을 수 없습니다" 안내 (복구 후 원래 이름으로) |
