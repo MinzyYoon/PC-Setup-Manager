@@ -1,0 +1,75 @@
+# 프로그램 검증 결과
+
+- 검증일: 2026-12-10
+- 기준 파일: `configs/programs.json` (schema_version 1)
+- 1차 검증 방법: winget 공식 커뮤니티 저장소(microsoft/winget-pkgs)를 미러링하는 winstall.app, wingetly.io에서 패키지 ID 존재와 게시자 확인
+- 한계: 이 개발 환경(Linux)에서는 winget 공식 소스에 직접 접속할 수 없어서 미러로 확인했습니다. **무인 설치 실동작은 Windows에서 `scripts/verify_programs.ps1`로 2차 검증**한 뒤 이 문서를 갱신합니다.
+
+## 설치 방식 기준
+
+| 방식 | 의미 | 결과 표시 |
+|---|---|---|
+| AUTO | winget으로 자동 다운로드 및 무인 설치 | 성공 / 실패 / 기존 설치됨 |
+| SEMI_AUTO | winget으로 설치 후 로그인·라이선스·설정이 필요 | 설치 성공 시 **추가 설정 필요** + 체크리스트 |
+| MANUAL | 자동화하지 않음. 공식 다운로드 링크와 설치 가이드 제공 | **수동 설치 필요** (이미 설치돼 있으면 기존 설치됨) |
+
+## 요약
+
+- 전체 34개: AUTO 19 · SEMI_AUTO 8 · MANUAL 7
+- winget ID 확인 27개, winget에 없음 3개(알캡처, PureRef, Nsight Graphics), 설계상 수동 4개(Unreal Engine, Photoshop, Substance Painter/Designer)
+- 명세에서 바뀐 점
+  - Photoshop / Substance는 Creative Cloud 앱을 통해서만 설치되므로 **Adobe Creative Cloud(SEMI_AUTO)** 항목을 추가하고 각 앱은 MANUAL로 분류
+  - Visual Studio Community는 최신 **2026** ID(`Microsoft.VisualStudio.Community`)를 기본으로 하고, Unreal 버전이 2026을 지원하지 않으면 2022(`Microsoft.VisualStudio.2022.Community`)로 바꿀 수 있게 대체 ID를 기록
+  - Git LFS는 Git for Windows에 포함되어 있어서 보통 '기존 설치됨'으로 처리
+  - GitLens는 winget이 아닌 VS Code 확장 설치 방식
+  - "MCP 관련 개발 환경"은 이번 MVP 목록에서 제외 (Node.js, Python 설치로 기본 요건은 충족)
+- ChatGPT는 winget 소스의 `OpenAI.ChatGPT`(MSIX)로 확인되어 Microsoft Store 소스를 쓰지 않음
+
+## 프로그램별 결과 (schema v2, 2026-12-10)
+
+| 카테고리 | 프로그램 | 설치 방식 | 실행 수단 | winget ID / 확장 ID | 패키지 조회 | 필수 | 개인 기본 체크 | 회사 | 관리자 | 확인 사항 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 기본 프로그램 | Google Chrome | AUTO | winget | `Google.Chrome` | id_confirmed_via_mirror | ★ | ✓ | 후보 | 예 |  |
+| 기본 프로그램 | 알캡처 | MANUAL | manual | - | not_found | ★ | ✓ | 후보 |  | 알툴즈 기업 사용 라이선스 조건 확인 |
+| 기본 프로그램 | 7-Zip | AUTO | winget | `7zip.7zip` | id_confirmed_via_mirror | ★ | ✓ | 후보 | 예 |  |
+| 기본 프로그램 | Everything | AUTO | winget | `voidtools.Everything` | id_confirmed_via_mirror | ★ | ✓ | 후보 |  |  |
+| 기본 프로그램 | Microsoft PowerToys | AUTO | winget | `Microsoft.PowerToys` | id_confirmed_via_mirror | ★ | ✓ | 후보 |  |  |
+| 기본 프로그램 | Notepad++ | AUTO | winget | `Notepad++.Notepad++` | id_confirmed_via_mirror | ★ | ✓ | 후보 | 예 |  |
+| 기본 프로그램 | PureRef | MANUAL | manual | - | not_found |  |  | 후보 |  | 개인 라이선스는 개인 용도 전용. 회사 사용은 Small business(3인 이하) 또는 Business 라이선스 필요 |
+| 기본 프로그램 | OBS Studio | AUTO | winget | `OBSProject.OBSStudio` | id_confirmed_via_mirror |  |  | 후보 | 예 | 회사 화면 녹화 정책 확인 |
+| 기본 프로그램 | VLC | AUTO | winget | `VideoLAN.VLC` | id_confirmed_via_mirror |  |  | 후보 | 예 |  |
+| 기본 프로그램 | ShareX | AUTO | winget | `ShareX.ShareX` | id_confirmed_via_mirror |  |  | 후보 |  | 회사 화면 캡처/업로드 정책 확인 (ShareX 업로드 기능 비활성화 권장) |
+| 개발 및 버전 관리 | Git for Windows | AUTO | winget | `Git.Git` | id_confirmed_via_mirror | ★ | ✓ | 후보 | 예 |  |
+| 개발 및 버전 관리 | Git LFS | AUTO | winget | `GitHub.GitLFS` | id_confirmed_via_mirror |  |  | 후보 | 예 |  |
+| 개발 및 버전 관리 | GitHub Desktop | SEMI_AUTO | winget | `GitHub.GitHubDesktop` | id_confirmed_via_mirror |  | ✓ | - |  | GitHub 계정 로그인 필요 |
+| 개발 및 버전 관리 | Visual Studio Code | AUTO | winget | `Microsoft.VisualStudioCode` | id_confirmed_via_mirror | ★ | ✓ | 후보 |  |  |
+| 개발 및 버전 관리 | GitLens (VS Code 확장) | AUTO | vscode_extension | `eamodio.gitlens` | n/a |  |  | 후보 |  |  |
+| 개발 및 버전 관리 | Visual Studio Community | SEMI_AUTO | winget | `Microsoft.VisualStudio.2022.Community`, `Microsoft.VisualStudio.Community` | id_confirmed_via_mirror |  |  | 후보 | 예 | Visual Studio Community는 기업 사용 제한이 있음(일정 규모 이상 기업은 Professional/Enterprise 필요). 회사 라이선스 정책 확인 |
+| 개발 및 버전 관리 | Python | AUTO | winget | `Python.Python.3.13`, `Python.Python.3.12`, `Python.Python.3.11` | id_confirmed_via_mirror | ★ | ✓ | 후보 |  |  |
+| 개발 및 버전 관리 | Node.js LTS | AUTO | winget | `OpenJS.NodeJS.LTS` | id_confirmed_via_mirror |  | ✓ | 후보 | 예 |  |
+| 개발 및 버전 관리 | Windows Terminal | AUTO | winget | `Microsoft.WindowsTerminal` | id_confirmed_via_mirror | ★ | ✓ | 후보 |  |  |
+| 개발 및 버전 관리 | CMake | AUTO | winget | `Kitware.CMake` | id_confirmed_via_mirror |  |  | 후보 | 예 |  |
+| 개발 및 버전 관리 | Perforce P4V | SEMI_AUTO | winget | `Perforce.P4V` | id_confirmed_via_mirror |  |  | 후보 | 예 | 회사 Perforce 서버/계정 정책 확인 |
+| Technical Artist | Epic Games Launcher | SEMI_AUTO | winget | `EpicGames.EpicGamesLauncher` | id_confirmed_via_mirror |  |  | 후보 | 예 | 회사 Epic 계정 사용 정책 확인 |
+| Technical Artist | Unreal Engine | MANUAL | manual | - | n/a |  |  | 후보 |  | 회사는 사내 엔진 또는 소스 커스텀 빌드를 쓸 수 있음. 런처 설치 대신 사내 가이드를 따름 |
+| Technical Artist | Blender | AUTO | winget | `BlenderFoundation.Blender`, `BlenderFoundation.Blender.LTS.4.5`, `BlenderFoundation.Blender.LTS.4.2` | id_confirmed_via_mirror |  |  | 후보 | 예 |  |
+| Technical Artist | Adobe Creative Cloud | SEMI_AUTO | winget | `Adobe.CreativeCloud` | id_confirmed_via_mirror |  |  | 후보 |  | 회사 Adobe 계정/배포 방식 확인 |
+| Technical Artist | Adobe Photoshop | MANUAL | manual | - | n/a |  |  | 후보 |  | 회사 Adobe 라이선스 확인 |
+| Technical Artist | Substance 3D Painter | MANUAL | manual | - | n/a |  |  | 후보 |  | 회사 Adobe 라이선스 확인 |
+| Technical Artist | Substance 3D Designer | MANUAL | manual | - | n/a |  |  | 후보 |  | 회사 Adobe 라이선스 확인 |
+| Technical Artist | RenderDoc | AUTO | winget | `BaldurKarlsson.RenderDoc` | id_confirmed_via_mirror |  | ✓ | 후보 | 예 |  |
+| Technical Artist | NVIDIA Nsight Graphics | MANUAL | manual | - | not_found |  |  | 후보 |  | NVIDIA 개발자 계정 필요할 수 있음 |
+| Technical Artist | Microsoft PIX | AUTO | winget | `Microsoft.PIX` | id_confirmed_via_mirror |  |  | 후보 | 예 |  |
+| AI 개발 환경 | Cursor | SEMI_AUTO | winget | `Anysphere.Cursor` | id_confirmed_via_mirror |  | ✓ | - |  | 계정 로그인, 유료 플랜 선택 |
+| AI 개발 환경 | Claude Code | SEMI_AUTO | winget | `Anthropic.ClaudeCode` | id_confirmed_via_mirror |  | ✓ | - |  | Claude 계정 로그인 |
+| AI 개발 환경 | ChatGPT | SEMI_AUTO | winget | `OpenAI.ChatGPT` | id_confirmed_via_mirror |  |  | - |  | OpenAI 계정 로그인 |
+
+- 회사 후보 항목의 승인 상태는 모두 **UNVERIFIED**(확인 전, 선택 불가)로 시작합니다. GUI의 "회사 승인 상태 편집"에서 바꿉니다.
+- 버전 선택: Python(3.13 기본, 3.12, 3.11), Visual Studio(2022 기본, 2026), Blender(최신 기본, 4.5 LTS, 4.2 LTS). 3.12, 3.11, LTS ID는 winget 카탈로그 검색 결과 기준이며 B단계 조회 스크립트로 재확인합니다.
+- Visual Studio: Epic 공식 문서 기준 UE 5.5~5.7 기본 VS 2022(17.14), VS 2026은 5.7 실험적, 5.8부터 지원 → 2022 기본.
+- PureRef: 개인 라이선스는 개인 용도 전용, 회사는 Small business(3인 이하) 또는 Business 라이선스 필요.
+
+## Windows 2차 검증 (두 단계로 분리)
+
+1. **패키지 조회** `scripts/verify_packages.ps1` — 설치하지 않음. `winget show --id <ID> -e --source winget`으로 존재, 게시자, 설치 유형(msi/exe/inno/msix), 범위(user/machine) 확인 → `verification.package_query`
+2. **실제 설치 테스트** `scripts/test_install.ps1` — **사용자 확인 후에만 실행**, Windows Sandbox 권장. `--silent` 설치 중 창/UAC 여부, 종료 코드 확인 → `verification.silent_install`

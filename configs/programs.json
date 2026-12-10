@@ -1,0 +1,1656 @@
+{
+  "schema_version": 2,
+  "install_types": {
+    "AUTO": "winget으로 자동 다운로드 및 무인 설치",
+    "SEMI_AUTO": "자동 설치 후 로그인, 라이선스, 추가 설정 등 사용자 개입 필요",
+    "MANUAL": "공식 다운로드 페이지 안내 및 수동 설치 체크리스트 제공"
+  },
+  "installer_methods": {
+    "winget": "winget install",
+    "vscode_extension": "code --install-extension",
+    "manual": "공식 다운로드 페이지 안내"
+  },
+  "company_approval_values": {
+    "UNVERIFIED": "확인 전 (선택 불가)",
+    "APPROVED": "승인됨 (선택 가능)",
+    "REJECTED": "사용 불가 (숨김)"
+  },
+  "categories": [
+    {
+      "key": "basic",
+      "name": "기본 프로그램"
+    },
+    {
+      "key": "dev",
+      "name": "개발 및 버전 관리"
+    },
+    {
+      "key": "ta",
+      "name": "Technical Artist"
+    },
+    {
+      "key": "ai",
+      "name": "AI 개발 환경"
+    }
+  ],
+  "programs": [
+    {
+      "key": "chrome",
+      "name": "Google Chrome",
+      "category": "basic",
+      "required": true,
+      "default_selected": {
+        "personal": true,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": ""
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Google.Chrome",
+        "source": "winget"
+      },
+      "official_url": "https://www.google.com/chrome/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Google Chrome$"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [
+        "Chrome 다운로드 경로를 99_Temp/Downloads로 변경 (설정 > 다운로드)"
+      ],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": ""
+      }
+    },
+    {
+      "key": "alcapture",
+      "name": "알캡처",
+      "category": "basic",
+      "required": true,
+      "default_selected": {
+        "personal": true,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "알툴즈 기업 사용 라이선스 조건 확인"
+      },
+      "install_type": "MANUAL",
+      "installer": {
+        "method": "manual"
+      },
+      "official_url": "https://altools.co.kr/product/ALCAPTURE",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "알캡처|ALCapture"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "not_found",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": "winget 카탈로그에서 찾지 못함. 공식 사이트 설치"
+      }
+    },
+    {
+      "key": "7zip",
+      "name": "7-Zip",
+      "category": "basic",
+      "required": true,
+      "default_selected": {
+        "personal": true,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": ""
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "7zip.7zip",
+        "source": "winget"
+      },
+      "official_url": "https://www.7-zip.org/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^7-Zip"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": ""
+      }
+    },
+    {
+      "key": "everything",
+      "name": "Everything",
+      "category": "basic",
+      "required": true,
+      "default_selected": {
+        "personal": true,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": ""
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "voidtools.Everything",
+        "source": "winget"
+      },
+      "official_url": "https://www.voidtools.com/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Everything"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": ""
+      }
+    },
+    {
+      "key": "powertoys",
+      "name": "Microsoft PowerToys",
+      "category": "basic",
+      "required": true,
+      "default_selected": {
+        "personal": true,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": ""
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Microsoft.PowerToys",
+        "source": "winget",
+        "scope": "user"
+      },
+      "official_url": "https://learn.microsoft.com/windows/powertoys/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^PowerToys"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": ""
+      }
+    },
+    {
+      "key": "notepadpp",
+      "name": "Notepad++",
+      "category": "basic",
+      "required": true,
+      "default_selected": {
+        "personal": true,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": ""
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Notepad++.Notepad++",
+        "source": "winget"
+      },
+      "official_url": "https://notepad-plus-plus.org/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Notepad\\+\\+"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": ""
+      }
+    },
+    {
+      "key": "pureref",
+      "name": "PureRef",
+      "category": "basic",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "개인 라이선스는 개인 용도 전용. 회사 사용은 Small business(3인 이하) 또는 Business 라이선스 필요"
+      },
+      "install_type": "MANUAL",
+      "installer": {
+        "method": "manual"
+      },
+      "official_url": "https://www.pureref.com/download.php",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^PureRef"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [],
+      "license_login": {
+        "required": true,
+        "note": "개인 용도 무료/후원. 상업적 사용은 Small business 또는 Business 라이선스"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "not_found",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": "winget 카탈로그에서 찾지 못함. 공식 사이트에서 다운로드(기부 금액 0 선택 가능)"
+      }
+    },
+    {
+      "key": "obs",
+      "name": "OBS Studio",
+      "category": "basic",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 화면 녹화 정책 확인"
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "OBSProject.OBSStudio",
+        "source": "winget"
+      },
+      "official_url": "https://obsproject.com/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^OBS Studio"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [
+        "녹화 경로를 99_Temp/Recordings로 변경 (설정 > 출력)"
+      ],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": ""
+      }
+    },
+    {
+      "key": "vlc",
+      "name": "VLC",
+      "category": "basic",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": ""
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "VideoLAN.VLC",
+        "source": "winget"
+      },
+      "official_url": "https://www.videolan.org/vlc/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^VLC media player"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": ""
+      }
+    },
+    {
+      "key": "sharex",
+      "name": "ShareX",
+      "category": "basic",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 화면 캡처/업로드 정책 확인 (ShareX 업로드 기능 비활성화 권장)"
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "ShareX.ShareX",
+        "source": "winget"
+      },
+      "official_url": "https://getsharex.com/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^ShareX"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [
+        "캡처 저장 경로를 99_Temp/Captures로 변경 (작업 설정 > 경로)"
+      ],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": ""
+      }
+    },
+    {
+      "key": "git",
+      "name": "Git for Windows",
+      "category": "dev",
+      "required": true,
+      "default_selected": {
+        "personal": true,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": ""
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Git.Git",
+        "source": "winget"
+      },
+      "official_url": "https://git-scm.com/download/win",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Git$|^Git version"
+        },
+        {
+          "type": "command",
+          "command": "git --version"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [
+        "git config --global user.name / user.email 설정 (회사 PC는 기존 값 확인)"
+      ],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": "Git for Windows에는 Git LFS가 포함되어 있음"
+      }
+    },
+    {
+      "key": "gitlfs",
+      "name": "Git LFS",
+      "category": "dev",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": ""
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "GitHub.GitLFS",
+        "source": "winget"
+      },
+      "official_url": "https://git-lfs.com/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Git LFS"
+        },
+        {
+          "type": "command",
+          "command": "git lfs version"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [
+        "git lfs install 실행"
+      ],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [
+        "git"
+      ],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": "Git for Windows 설치 시 보통 이미 포함 → 감지되면 건너뜀"
+      }
+    },
+    {
+      "key": "githubdesktop",
+      "name": "GitHub Desktop",
+      "category": "dev",
+      "required": false,
+      "default_selected": {
+        "personal": true,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": false,
+        "approval": "UNVERIFIED",
+        "note": ""
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "GitHub.GitHubDesktop",
+        "source": "winget",
+        "scope": "user"
+      },
+      "official_url": "https://desktop.github.com/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^GitHub Desktop"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [
+        "GitHub 계정 로그인 (공식 브라우저 인증)"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "GitHub 계정 로그인 필요"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": ""
+      }
+    },
+    {
+      "key": "vscode",
+      "name": "Visual Studio Code",
+      "category": "dev",
+      "required": true,
+      "default_selected": {
+        "personal": true,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": ""
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Microsoft.VisualStudioCode",
+        "source": "winget",
+        "scope": "user",
+        "override": "/VERYSILENT /NORESTART /MERGETASKS=!runcode,addcontextmenufiles,addcontextmenufolders,addtopath"
+      },
+      "official_url": "https://code.visualstudio.com/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Microsoft Visual Studio Code"
+        },
+        {
+          "type": "command",
+          "command": "code --version"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": ""
+      }
+    },
+    {
+      "key": "gitlens",
+      "name": "GitLens (VS Code 확장)",
+      "category": "dev",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": ""
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "vscode_extension",
+        "extension_id": "eamodio.gitlens"
+      },
+      "official_url": "https://marketplace.visualstudio.com/items?itemName=eamodio.gitlens",
+      "detect": [
+        {
+          "type": "vscode_extension",
+          "extension_id": "eamodio.gitlens"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [
+        "vscode"
+      ],
+      "verification": {
+        "package_query": "n/a",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": "winget 대상 아님. code --install-extension 으로 설치"
+      }
+    },
+    {
+      "key": "visualstudio",
+      "name": "Visual Studio Community",
+      "category": "dev",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "Visual Studio Community는 기업 사용 제한이 있음(일정 규모 이상 기업은 Professional/Enterprise 필요). 회사 라이선스 정책 확인"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": null,
+        "source": "winget",
+        "override": "--passive --wait --norestart --add Microsoft.VisualStudio.Workload.NativeGame --add Microsoft.VisualStudio.Workload.NativeDesktop --add Microsoft.VisualStudio.Workload.ManagedDesktop --includeRecommended"
+      },
+      "official_url": "https://visualstudio.microsoft.com/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Visual Studio (Community|Professional|Enterprise) 20(22|26)"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [
+        "Microsoft 계정 로그인 (Community 라이선스 유지)",
+        "사용하는 Unreal Engine 버전의 권장 VS 버전/SDK 확인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "Community 라이선스 조건 확인. 회사에서는 Community 사용 가능 여부를 IT에 확인"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": "설치 시간 길고 재부팅이 필요할 수 있음"
+      },
+      "versions": {
+        "default": "2022",
+        "options": [
+          {
+            "key": "2022",
+            "label": "VS 2022 (UE 5.2~5.8 지원, 권장)",
+            "winget_id": "Microsoft.VisualStudio.2022.Community"
+          },
+          {
+            "key": "2026",
+            "label": "VS 2026 (UE 5.8 이상, 5.7은 실험적)",
+            "winget_id": "Microsoft.VisualStudio.Community"
+          }
+        ],
+        "note": "Epic 공식 문서 기준: UE 5.5~5.7 기본은 VS 2022 17.14, VS 2026은 5.7 실험적, 5.8부터 지원"
+      }
+    },
+    {
+      "key": "python",
+      "name": "Python",
+      "category": "dev",
+      "required": true,
+      "default_selected": {
+        "personal": true,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": ""
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": null,
+        "source": "winget",
+        "scope": "user"
+      },
+      "official_url": "https://www.python.org/downloads/windows/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Python 3\\.\\d+\\.\\d+ \\(64-bit\\)$|^Python 3\\.\\d+\\.\\d+ Core"
+        },
+        {
+          "type": "command",
+          "command": "python --version"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [
+        "PATH에 python, pip가 잡혔는지 확인"
+      ],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": ""
+      },
+      "versions": {
+        "default": "3.13",
+        "options": [
+          {
+            "key": "3.13",
+            "label": "Python 3.13",
+            "winget_id": "Python.Python.3.13"
+          },
+          {
+            "key": "3.12",
+            "label": "Python 3.12",
+            "winget_id": "Python.Python.3.12"
+          },
+          {
+            "key": "3.11",
+            "label": "Python 3.11 (UE 내장 Python과 동일 계열)",
+            "winget_id": "Python.Python.3.11"
+          }
+        ]
+      }
+    },
+    {
+      "key": "nodejs",
+      "name": "Node.js LTS",
+      "category": "dev",
+      "required": false,
+      "default_selected": {
+        "personal": true,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": ""
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "OpenJS.NodeJS.LTS",
+        "source": "winget"
+      },
+      "official_url": "https://nodejs.org/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Node\\.js"
+        },
+        {
+          "type": "command",
+          "command": "node --version"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": ""
+      }
+    },
+    {
+      "key": "terminal",
+      "name": "Windows Terminal",
+      "category": "dev",
+      "required": true,
+      "default_selected": {
+        "personal": true,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": ""
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Microsoft.WindowsTerminal",
+        "source": "winget"
+      },
+      "official_url": "https://aka.ms/terminal",
+      "detect": [
+        {
+          "type": "appx",
+          "name": "Microsoft.WindowsTerminal"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": "Windows 11에 기본 포함 → 대부분 '기존 설치됨'"
+      }
+    },
+    {
+      "key": "cmake",
+      "name": "CMake",
+      "category": "dev",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": ""
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Kitware.CMake",
+        "source": "winget"
+      },
+      "official_url": "https://cmake.org/download/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^CMake"
+        },
+        {
+          "type": "command",
+          "command": "cmake --version"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": ""
+      }
+    },
+    {
+      "key": "p4v",
+      "name": "Perforce P4V",
+      "category": "dev",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 Perforce 서버/계정 정책 확인"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Perforce.P4V",
+        "source": "winget"
+      },
+      "official_url": "https://www.perforce.com/downloads/helix-visual-client-p4v",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Helix Visual Client|^P4V"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [
+        "회사 Perforce 서버 주소, 계정, 워크스페이스 설정"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "서버 계정 필요"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": ""
+      }
+    },
+    {
+      "key": "epic",
+      "name": "Epic Games Launcher",
+      "category": "ta",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 Epic 계정 사용 정책 확인"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "EpicGames.EpicGamesLauncher",
+        "source": "winget"
+      },
+      "official_url": "https://store.epicgames.com/download",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Epic Games Launcher"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [
+        "Epic 계정 로그인",
+        "런처에서 Unreal Engine 버전 설치"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "Epic 계정 로그인 필요"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": ""
+      }
+    },
+    {
+      "key": "unreal",
+      "name": "Unreal Engine",
+      "category": "ta",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사는 사내 엔진 또는 소스 커스텀 빌드를 쓸 수 있음. 런처 설치 대신 사내 가이드를 따름"
+      },
+      "install_type": "MANUAL",
+      "installer": {
+        "method": "manual"
+      },
+      "official_url": "https://www.unrealengine.com/download",
+      "detect": [
+        {
+          "type": "path",
+          "paths": [
+            "%ProgramFiles%\\Epic Games\\UE_*"
+          ]
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [
+        "Unreal Insights는 엔진에 포함 (Engine/Binaries/Win64/UnrealInsights.exe 확인)",
+        "회사 PC는 사내 엔진/커스텀 빌드 여부 먼저 확인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "Epic 계정 및 EULA"
+      },
+      "depends_on": [
+        "epic"
+      ],
+      "verification": {
+        "package_query": "n/a",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": "Epic Games Launcher에서 설치"
+      }
+    },
+    {
+      "key": "blender",
+      "name": "Blender",
+      "category": "ta",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": ""
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": null,
+        "source": "winget"
+      },
+      "official_url": "https://www.blender.org/download/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^[Bb]lender"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": ""
+      },
+      "versions": {
+        "default": "latest",
+        "options": [
+          {
+            "key": "latest",
+            "label": "최신 버전",
+            "winget_id": "BlenderFoundation.Blender"
+          },
+          {
+            "key": "lts-4.5",
+            "label": "4.5 LTS",
+            "winget_id": "BlenderFoundation.Blender.LTS.4.5"
+          },
+          {
+            "key": "lts-4.2",
+            "label": "4.2 LTS",
+            "winget_id": "BlenderFoundation.Blender.LTS.4.2"
+          }
+        ]
+      }
+    },
+    {
+      "key": "creativecloud",
+      "name": "Adobe Creative Cloud",
+      "category": "ta",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 Adobe 계정/배포 방식 확인"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Adobe.CreativeCloud",
+        "source": "winget"
+      },
+      "official_url": "https://www.adobe.com/creativecloud/desktop-app.html",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Adobe Creative Cloud$"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [
+        "Adobe 계정 로그인",
+        "Creative Cloud에서 Photoshop / Substance 3D 설치"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "Adobe 구독/라이선스 필요"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": "회사는 Adobe 배포 방식이 따로 있을 수 있음"
+      }
+    },
+    {
+      "key": "photoshop",
+      "name": "Adobe Photoshop",
+      "category": "ta",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 Adobe 라이선스 확인"
+      },
+      "install_type": "MANUAL",
+      "installer": {
+        "method": "manual"
+      },
+      "official_url": "https://www.adobe.com/products/photoshop.html",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Adobe Photoshop"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [],
+      "license_login": {
+        "required": true,
+        "note": "Adobe 구독"
+      },
+      "depends_on": [
+        "creativecloud"
+      ],
+      "verification": {
+        "package_query": "n/a",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": "Creative Cloud 앱에서 설치"
+      }
+    },
+    {
+      "key": "substance_painter",
+      "name": "Substance 3D Painter",
+      "category": "ta",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 Adobe 라이선스 확인"
+      },
+      "install_type": "MANUAL",
+      "installer": {
+        "method": "manual"
+      },
+      "official_url": "https://www.adobe.com/products/substance3d/apps/painter.html",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Substance 3D Painter|^Adobe Substance 3D Painter"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [],
+      "license_login": {
+        "required": true,
+        "note": "Adobe 구독/라이선스"
+      },
+      "depends_on": [
+        "creativecloud"
+      ],
+      "verification": {
+        "package_query": "n/a",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": "Creative Cloud 앱에서 설치"
+      }
+    },
+    {
+      "key": "substance_designer",
+      "name": "Substance 3D Designer",
+      "category": "ta",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 Adobe 라이선스 확인"
+      },
+      "install_type": "MANUAL",
+      "installer": {
+        "method": "manual"
+      },
+      "official_url": "https://www.adobe.com/products/substance3d/apps/designer.html",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Substance 3D Designer|^Adobe Substance 3D Designer"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [],
+      "license_login": {
+        "required": true,
+        "note": "Adobe 구독/라이선스"
+      },
+      "depends_on": [
+        "creativecloud"
+      ],
+      "verification": {
+        "package_query": "n/a",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": "Creative Cloud 앱에서 설치"
+      }
+    },
+    {
+      "key": "renderdoc",
+      "name": "RenderDoc",
+      "category": "ta",
+      "required": false,
+      "default_selected": {
+        "personal": true,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": ""
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "BaldurKarlsson.RenderDoc",
+        "source": "winget"
+      },
+      "official_url": "https://renderdoc.org/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^RenderDoc"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": ""
+      }
+    },
+    {
+      "key": "nsight",
+      "name": "NVIDIA Nsight Graphics",
+      "category": "ta",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": ""
+      },
+      "install_type": "MANUAL",
+      "installer": {
+        "method": "manual"
+      },
+      "official_url": "https://developer.nvidia.com/nsight-graphics",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^NVIDIA Nsight Graphics"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [],
+      "license_login": {
+        "required": true,
+        "note": "NVIDIA 개발자 계정 필요할 수 있음"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "not_found",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": "winget 카탈로그에서 찾지 못함. NVIDIA 공식 페이지 설치"
+      }
+    },
+    {
+      "key": "pix",
+      "name": "Microsoft PIX",
+      "category": "ta",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": ""
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Microsoft.PIX",
+        "source": "winget"
+      },
+      "official_url": "https://devblogs.microsoft.com/pix/download/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^PIX"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": ""
+      }
+    },
+    {
+      "key": "cursor",
+      "name": "Cursor",
+      "category": "ai",
+      "required": false,
+      "default_selected": {
+        "personal": true,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": false,
+        "approval": "UNVERIFIED",
+        "note": ""
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Anysphere.Cursor",
+        "source": "winget",
+        "scope": "user"
+      },
+      "official_url": "https://cursor.com/download",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Cursor"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [
+        "Cursor 계정 로그인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "계정 로그인, 유료 플랜 선택"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": ""
+      }
+    },
+    {
+      "key": "claudecode",
+      "name": "Claude Code",
+      "category": "ai",
+      "required": false,
+      "default_selected": {
+        "personal": true,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": false,
+        "approval": "UNVERIFIED",
+        "note": ""
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Anthropic.ClaudeCode",
+        "source": "winget"
+      },
+      "official_url": "https://code.claude.com/docs/en/setup",
+      "detect": [
+        {
+          "type": "command",
+          "command": "claude --version"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [
+        "터미널에서 claude 실행 후 로그인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "Claude 계정 로그인"
+      },
+      "depends_on": [
+        "git"
+      ],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": ""
+      }
+    },
+    {
+      "key": "chatgpt",
+      "name": "ChatGPT",
+      "category": "ai",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": false,
+        "approval": "UNVERIFIED",
+        "note": ""
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "OpenAI.ChatGPT",
+        "source": "winget"
+      },
+      "official_url": "https://openai.com/chatgpt/download/",
+      "detect": [
+        {
+          "type": "appx",
+          "name": "OpenAI.ChatGPT*"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [
+        "ChatGPT 계정 로그인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "OpenAI 계정 로그인"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": "MSIX 패키지, 무인 설치 지원"
+      }
+    }
+  ]
+}
