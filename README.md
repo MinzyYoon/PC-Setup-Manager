@@ -47,6 +47,15 @@ $env:PYTHONPATH = "src"
 .\.venv\Scripts\python -m pc_setup_manager
 ```
 
+## EXE 만들기 (Python 없는 PC용)
+
+`PC_Setup.exe` 하나만 복사하면 Python 없이 실행됩니다. EXE를 만드는 방법은 둘 중 하나입니다.
+
+1. **GitHub Actions (권장, 내 PC에 설치 없음)**: 저장소의 Actions > Build EXE > Run workflow → 완료 후 Artifacts에서 `PC_Setup` 다운로드
+2. **Python 있는 Windows PC에서**: `powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -ReleaseDir "D:\2026\00_PC_Setup\Release"`
+
+EXE는 관리자 권한을 요청하지 않습니다. EXE 옆에 `configs\`, `templates\` 폴더를 두면 포함된 기본값 대신 그것을 씁니다.
+
 ## 설정 파일
 
 | 파일 | 내용 |

@@ -1,5 +1,14 @@
 # 변경 이력
 
+## [Unreleased] · C단계 EXE 빌드 준비
+
+### 추가
+- `packaging/PC_Setup.spec`: 단일 EXE(PC_Setup.exe), 콘솔 창 없음, 관리자 권한 요청 안 함, 기본 설정·템플릿 포함
+- `scripts/build.ps1`: Python 있는 Windows PC에서 테스트 → 빌드 → EXE self-test → Release 복사(덮어쓰기 없음)
+- `.github/workflows/build.yml`: GitHub Windows 서버에서 빌드 (Python 없는 PC용 EXE를 Artifacts로 제공)
+- `PC_Setup.exe --self-test`: 포함된 설정·템플릿·Qt 로드만 확인 (파일 생성 없음)
+- Linux에서 같은 spec으로 빌드해 self-test 통과 확인 (Windows EXE는 아직 미빌드)
+
 ## [0.3.0] - 2026-12-10 · 폴더 구조 관리 + 실행 범위 + 앱 보관
 
 ### 추가

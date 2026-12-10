@@ -12,7 +12,9 @@
 - [ ] `winget list`를 감지 방법에 추가할지 결정 (현재는 속도 때문에 미사용)
 
 ## C단계
-- [ ] PyInstaller 빌드 스크립트 (`scripts/build.ps1`), `00_PC_Setup\Release` 배포
+- [x] PyInstaller 빌드 스크립트 (`scripts/build.ps1`, `packaging/PC_Setup.spec`), `00_PC_Setup\Release` 배포
+- [x] GitHub Actions Windows 빌드 (`.github/workflows/build.yml`)
+- [ ] 실제 Windows EXE 빌드 (GitHub 연결 후 Actions, 또는 Python 있는 PC에서 build.ps1)
 - [ ] Python 미설치 PC / Sandbox에서 EXE 실행 테스트
 
 ## 보류 (이번 범위 아님)

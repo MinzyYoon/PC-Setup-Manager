@@ -100,3 +100,10 @@ def test_package_verified_tied_to_ids(config_dir):
     git = next(p for p in d["programs"] if p["key"] == "git")
     git["installer"]["winget_id"] = "Evil.Package"  # JSON 직접 수정
     assert not cfg.parse_catalog(d).by_key("git").package_verified
+
+
+def test_self_test_reads_bundled_defaults(capsys):
+    from pc_setup_manager.main import self_test
+
+    assert self_test() == 0
+    assert "self-test OK" in capsys.readouterr().out
