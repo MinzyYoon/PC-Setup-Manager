@@ -62,18 +62,6 @@ def test_company_mode_excludes_career_personal(config_dir):
     assert "00_PC_Setup/Release" in company.folders
 
 
-def test_user_overrides_roundtrip(config_dir):
-    cfg.save_user_overrides(personal_default_selected=["git", "vscode"],
-                            company_approval={"git": "APPROVED", "vlc": "REJECTED", "bad": "NOPE"})
-    cat = cfg.load_catalog(config_dir)
-    assert [p.key for p in cat.programs if p.default_selected["personal"]] == ["git", "vscode"]
-    assert cat.by_key("git").selectable_in("company")
-    assert not cat.by_key("vlc").visible_in("company")
-    # 저장해도 원본 programs.json은 바뀌지 않음
-    raw = json.loads((config_dir / "programs.json").read_text(encoding="utf-8"))
-    assert all(p["company"]["approval"] == "UNVERIFIED" for p in raw["programs"])
-
-
 @pytest.mark.parametrize("mutate, msg", [
     (lambda d: d["programs"][0].update(install_type="FOO"), "install_type"),
     (lambda d: d["programs"][0]["installer"].update(method="choco"), "installer.method"),
@@ -81,7 +69,33 @@ def test_user_overrides_roundtrip(config_dir):
     (lambda d: d["programs"][0].update(depends_on=["nope"]), "depends_on"),
 ])
 def test_validation_errors(config_dir, mutate, msg):
-    d = json.loads((config_dir / "programs.json").read_text(encoding="utf-8"))
+    d = json.loads((config_dir / "defaults" / "programs.json").read_text(encoding="utf-8"))
     mutate(d)
     with pytest.raises(cfg.ConfigError, match=msg):
         cfg.parse_catalog(d)
+
+
+@pytest.mark.parametrize("mutate, msg", [
+    (lambda p: p["installer"].update(command="calc.exe"), "허용하지 않는"),
+    (lambda p: p["installer"].update(override="/S & del C:\\x"), "사용할 수 없는 문자"),
+    (lambda p: p["installer"].update(override="--force"), "우회"),
+    (lambda p: p["installer"].update(source="mysource"), "공식"),
+    (lambda p: p.update(detect=[{"type": "command", "command": "powershell -c evil"}]), "허용 목록"),
+    (lambda p: p.update(official_url="http://example.com"), "https"),
+    (lambda p: p.update(key="Bad Key"), "key"),
+])
+def test_no_arbitrary_commands(config_dir, mutate, msg):
+    d = json.loads((config_dir / "defaults" / "programs.json").read_text(encoding="utf-8"))
+    git = next(p for p in d["programs"] if p["key"] == "git")
+    mutate(git)
+    with pytest.raises(cfg.ConfigError, match=msg):
+        cfg.parse_catalog(d)
+
+
+def test_package_verified_tied_to_ids(config_dir):
+    d = json.loads((config_dir / "defaults" / "programs.json").read_text(encoding="utf-8"))
+    cat = cfg.parse_catalog(d)
+    assert cat.by_key("git").package_verified and cat.by_key("visualstudio").package_verified
+    git = next(p for p in d["programs"] if p["key"] == "git")
+    git["installer"]["winget_id"] = "Evil.Package"  # JSON 직접 수정
+    assert not cfg.parse_catalog(d).by_key("git").package_verified

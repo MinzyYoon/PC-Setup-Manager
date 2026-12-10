@@ -3,12 +3,13 @@ from __future__ import annotations
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QBrush, QColor
-from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QHeaderView, QLabel, QTableWidget,
-                               QTableWidgetItem, QVBoxLayout)
+from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QHeaderView, QLabel, QPushButton,
+                               QTableWidget, QTableWidgetItem, QVBoxLayout)
 
-from ..core.actions import Check, Plan
+from ..core.actions import Check, Plan, Status
+from ..core.installer import open_url
 from ..core.config import APPROVAL_VALUES, Program
-from .theme import APPROVAL_LABEL, INSTALL_TYPE_LABEL
+from .theme import APPROVAL_LABEL, INSTALL_TYPE_COLOR
 
 CHECK_LABEL = {Check.TODO: "새로 생성", Check.DONE: "건너뜀 (이미 있음)", Check.CONFLICT: "실행 안 함 (이름 충돌)"}
 CHECK_COLOR = {Check.TODO: "#2e9d5b", Check.DONE: "#8a8f98", Check.CONFLICT: "#d0453a"}
@@ -17,24 +18,25 @@ CHECK_COLOR = {Check.TODO: "#2e9d5b", Check.DONE: "#8a8f98", Check.CONFLICT: "#d
 class PlanDialog(QDialog):
     """실행 전 변경 사항 확인. confirm=False면 미리보기 전용."""
 
-    def __init__(self, plan: Plan, programs: list[tuple[Program, str | None]], mode: str,
-                 confirm: bool, parent=None):
+    def __init__(self, folder_plan: Plan, install_plan: Plan, mode: str, confirm: bool, env_text: str = "",
+                 parent=None):
         super().__init__(parent)
         self.setWindowTitle("실행 계획 확인" if confirm else "실행 계획 미리보기")
-        self.resize(900, 620)
+        self.resize(980, 680)
         lay = QVBoxLayout(self)
 
-        todo, done, conflict = plan.count(Check.TODO), plan.count(Check.DONE), plan.count(Check.CONFLICT)
-        head = QLabel(f"<b>{plan.title}</b><br>새로 생성 {todo}개 · 건너뜀 {done}개 · 충돌 {conflict}개"
+        todo, done, conflict = (folder_plan.count(Check.TODO), folder_plan.count(Check.DONE),
+                                folder_plan.count(Check.CONFLICT))
+        head = QLabel(f"<b>1. {folder_plan.title}</b> — 새로 생성 {todo}개 · 건너뜀 {done}개 · 충돌 {conflict}개"
                       "<br>기존 파일과 폴더는 삭제하거나 덮어쓰지 않습니다.")
         head.setWordWrap(True)
         lay.addWidget(head)
 
-        t = QTableWidget(len(plan.items), 3)
+        t = QTableWidget(len(folder_plan.items), 3)
         t.setHorizontalHeaderLabels(["작업", "경로", "상태"])
         t.verticalHeader().setVisible(False)
         t.setEditTriggers(QTableWidget.NoEditTriggers)
-        for r, item in enumerate(plan.items):
+        for r, item in enumerate(folder_plan.items):
             kind = "폴더" if item.action.category == "folder" else "파일"
             t.setItem(r, 0, QTableWidgetItem(kind))
             t.setItem(r, 1, QTableWidgetItem(str(getattr(item.action, "path", item.action.id))))
@@ -45,17 +47,29 @@ class PlanDialog(QDialog):
         t.resizeColumnsToContents()
         lay.addWidget(t, 3)
 
-        lay.addWidget(QLabel(f"<b>선택한 프로그램 {len(programs)}개</b> — 설치는 B단계에서 연결됩니다. "
-                             "이번 실행에서는 프로그램을 설치하지 않습니다."))
-        pt = QTableWidget(len(programs), 4)
-        pt.setHorizontalHeaderLabels(["프로그램", "설치 방식", "버전", "참고"])
+        n_install = sum(1 for i in install_plan.items if i.check is Check.TODO
+                        and i.action.program.install_type != "MANUAL")
+        n_manual = sum(1 for i in install_plan.items if i.action.program.install_type == "MANUAL")
+        lay.addWidget(QLabel(f"<b>2. 프로그램 {len(install_plan.items)}개</b> — 설치 시도 {n_install}개 · "
+                             f"수동 안내 {n_manual}개 · 기존 설치됨 {install_plan.count(Check.DONE)}개"
+                             + (f"<br>{env_text}" if env_text else "")
+                             + "<br>설치 프로그램이 관리자 권한(UAC)을 요청하면 Windows 확인 창이 뜹니다. "
+                               "하나가 실패해도 다음 프로그램으로 계속 진행합니다."))
+        pt = QTableWidget(len(install_plan.items), 4)
+        pt.setHorizontalHeaderLabels(["프로그램", "계획", "버전", "참고"])
         pt.verticalHeader().setVisible(False)
         pt.setEditTriggers(QTableWidget.NoEditTriggers)
-        for r, (p, ver) in enumerate(programs):
+        for r, item in enumerate(install_plan.items):
+            p = item.action.program
             pt.setItem(r, 0, QTableWidgetItem(p.name))
-            pt.setItem(r, 1, QTableWidgetItem(INSTALL_TYPE_LABEL[p.install_type]))
-            vlabel = next((v.label for v in p.versions if v.key == ver), "")
-            pt.setItem(r, 2, QTableWidgetItem(vlabel))
+            plan_txt = item.check_message
+            if item.check is Check.TODO and p.installer.get("method") == "winget":
+                plan_txt += f" ({item.action.winget_id})"
+            c = QTableWidgetItem(plan_txt)
+            c.setForeground(QBrush(QColor(INSTALL_TYPE_COLOR.get(p.install_type, "#888") if item.check is Check.TODO
+                                          else CHECK_COLOR[Check.DONE])))
+            pt.setItem(r, 1, c)
+            pt.setItem(r, 2, QTableWidgetItem(item.action.version_label()))
             notes = []
             if p.requires_admin:
                 notes.append("관리자 권한")
@@ -66,16 +80,85 @@ class PlanDialog(QDialog):
             pt.setItem(r, 3, QTableWidgetItem(" · ".join(notes)))
         pt.horizontalHeader().setSectionResizeMode(3, QHeaderView.Stretch)
         pt.resizeColumnsToContents()
-        lay.addWidget(pt, 2)
+        lay.addWidget(pt, 3)
 
         if confirm:
             box = QDialogButtonBox()
-            ok = box.addButton("폴더 생성 실행" if todo else "확인 (변경 없음)", QDialogButtonBox.AcceptRole)
-            ok.setEnabled(True)
+            box.addButton("설치 시작", QDialogButtonBox.AcceptRole)
             box.addButton("취소", QDialogButtonBox.RejectRole)
         else:
             box = QDialogButtonBox(QDialogButtonBox.Close)
         box.accepted.connect(self.accept)
+        box.rejected.connect(self.reject)
+        lay.addWidget(box)
+
+
+RESULT_ORDER = [Status.SUCCESS, Status.FAILED, Status.ALREADY_EXISTS, Status.MANUAL_REQUIRED, Status.NEEDS_SETUP,
+                Status.CANCELLED]
+RESULT_LABEL = {Status.SUCCESS: "성공", Status.FAILED: "실패", Status.ALREADY_EXISTS: "기존 설치됨",
+                Status.MANUAL_REQUIRED: "수동 설치 필요", Status.NEEDS_SETUP: "추가 설정 필요",
+                Status.CANCELLED: "취소됨"}
+RESULT_COLOR = {Status.SUCCESS: "#2e9d5b", Status.FAILED: "#d0453a", Status.ALREADY_EXISTS: "#8a8f98",
+                Status.MANUAL_REQUIRED: "#4a7bd0", Status.NEEDS_SETUP: "#d08a1c", Status.CANCELLED: "#8a8f98"}
+
+
+class ResultDialog(QDialog):
+    """설치 결과: 성공 / 실패 / 기존 설치됨 / 수동 설치 필요 / 추가 설정 필요."""
+
+    RETRY = 2
+
+    def __init__(self, items: list, folder_summary: str, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("설치 결과")
+        self.resize(1000, 640)
+        lay = QVBoxLayout(self)
+        items = sorted(items, key=lambda i: RESULT_ORDER.index(i.result.status))
+        cnt = {s: sum(1 for i in items if i.result.status is s) for s in RESULT_ORDER}
+        reboot = sum(1 for i in items if i.result.needs_reboot)
+        summary = " · ".join(f"<span style='color:{RESULT_COLOR[s]}'>{RESULT_LABEL[s]} {cnt[s]}</span>"
+                             for s in RESULT_ORDER[:5])
+        head = QLabel(f"<b>{summary}</b>" + (f" · <b style='color:#d0453a'>재부팅 필요 {reboot}</b>" if reboot else "")
+                      + f"<br>폴더: {folder_summary}")
+        head.setWordWrap(True)
+        lay.addWidget(head)
+
+        t = QTableWidget(len(items), 5)
+        t.setHorizontalHeaderLabels(["결과", "프로그램", "버전 / 경로", "내용", "다음 할 일"])
+        t.verticalHeader().setVisible(False)
+        t.setEditTriggers(QTableWidget.NoEditTriggers)
+        for r, item in enumerate(items):
+            res = item.result
+            p = item.action.program
+            lab = RESULT_LABEL[res.status] + (" ⟳재부팅" if res.needs_reboot else "")
+            c = QTableWidgetItem(lab)
+            c.setForeground(QBrush(QColor(RESULT_COLOR[res.status])))
+            t.setItem(r, 0, c)
+            t.setItem(r, 1, QTableWidgetItem(p.name))
+            vp = " · ".join(x for x in (res.details.get("version", ""), res.details.get("path", "")) if x)
+            t.setItem(r, 2, QTableWidgetItem(vp))
+            msg = QTableWidgetItem(res.message)
+            if res.details.get("output"):
+                msg.setToolTip(res.details["output"])
+            t.setItem(r, 3, msg)
+            if res.status is Status.MANUAL_REQUIRED and p.official_url:
+                btn = QPushButton("공식 페이지 열기")
+                btn.clicked.connect(lambda _=False, u=p.official_url: open_url(u))
+                t.setCellWidget(r, 4, btn)
+            elif res.status is Status.NEEDS_SETUP or (res.status is Status.SUCCESS and p.post_install):
+                todo = QTableWidgetItem(" / ".join(p.post_install))
+                todo.setToolTip("\n".join("☐ " + x for x in p.post_install))
+                t.setItem(r, 4, todo)
+        t.horizontalHeader().setSectionResizeMode(3, QHeaderView.Stretch)
+        t.resizeColumnsToContents()
+        t.setColumnWidth(4, 260)
+        lay.addWidget(t)
+
+        box = QDialogButtonBox()
+        self.n_failed = cnt[Status.FAILED] + cnt[Status.CANCELLED]
+        if self.n_failed:
+            retry = box.addButton(f"실패 항목 재시도 ({self.n_failed})", QDialogButtonBox.ActionRole)
+            retry.clicked.connect(lambda: self.done(self.RETRY))
+        box.addButton("닫기", QDialogButtonBox.RejectRole)
         box.rejected.connect(self.reject)
         lay.addWidget(box)
 

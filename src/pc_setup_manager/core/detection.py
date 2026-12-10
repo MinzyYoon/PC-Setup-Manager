@@ -43,6 +43,20 @@ class UninstallEntry:
     icon: str
 
 
+def find_vscode_cli() -> str | None:
+    """code 명령 위치. 같은 실행 중 VS Code를 막 설치해 PATH에 없을 때도 기본 설치 경로에서 찾는다."""
+    found = shutil.which("code")
+    if found:
+        return found
+    if IS_WINDOWS:
+        for base in (os.environ.get("LOCALAPPDATA", "") + r"\Programs\Microsoft VS Code",
+                     os.environ.get("ProgramFiles", "") + r"\Microsoft VS Code"):
+            cand = os.path.join(base, "bin", "code.cmd")
+            if os.path.isfile(cand):
+                return cand
+    return None
+
+
 def _run(cmd: list[str], timeout: int = 15) -> tuple[int, str]:
     flags = 0x08000000 if IS_WINDOWS else 0  # CREATE_NO_WINDOW
     try:
@@ -162,7 +176,7 @@ class Detector:
     def _probe_vscode_extension(self, probe: dict) -> Detection | None:
         if self._vscode_ext is None:
             self._vscode_ext = {}
-            code_exe = shutil.which("code")
+            code_exe = find_vscode_cli()
             if code_exe:
                 rc, out = self._run([code_exe, "--list-extensions", "--show-versions"])
                 if rc == 0:

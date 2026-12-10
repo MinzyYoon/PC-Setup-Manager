@@ -5,7 +5,8 @@
 ## 규칙
 - 기존 파일/폴더를 삭제하거나 덮어쓰는 코드를 추가하지 않는다. 파일 생성은 `open(..., "x")`.
 - 시스템에 영향을 주는 작업은 `core/actions.py`의 Action으로 만들고, 실행 전에 계획 화면으로 보여준다.
-- 프로그램 목록과 폴더 구조는 `configs/*.json`에서 관리한다. 코드에 하드코딩하지 않는다.
+- 프로그램 목록: 기본 `configs/defaults/programs.json`(수정 금지, 복원용), 사용 목록 `%APPDATA%\PCSetupManager\programs.json`. 코드에 하드코딩하지 않는다.
+- 설치 수단은 winget / vscode_extension / manual만. 임의 명령·스크립트 실행 기능을 추가하지 않는다.
 - OS 의존 코드(레지스트리, 드라이브, 명령 실행)는 `core/detection.py`, `core/drives.py`처럼 분리하고, 테스트는 가짜 입력으로 한다.
 - 회사 모드에서 보안 정책이나 관리자 권한을 우회하는 옵션을 넣지 않는다.
 - 사용자 대상 문구와 문서는 한국어.

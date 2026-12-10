@@ -45,6 +45,8 @@ class Check(str, Enum):
 class ActionResult:
     status: Status
     message: str = ""
+    needs_reboot: bool = False
+    details: dict = field(default_factory=dict)  # 버전, 경로, 공식 URL, 설치 후 체크리스트 등
 
 
 class Action(ABC):

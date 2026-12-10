@@ -1,21 +1,20 @@
 # TODO
 
-## A단계 남은 확인 (Windows)
-- [ ] Windows 11에서 `scripts/run_dev.ps1` 실행, `docs/TEST_PLAN.md` A단계 체크리스트 확인
+## Windows 확인 (사용자)
+- [ ] `scripts\run_dev.ps1` 실행, `docs/TEST_PLAN.md`의 A단계·프로그램 관리 항목 확인
+- [ ] `scripts\verify_packages.ps1` 실행 (조회만, 설치 없음) → 결과 공유
+- [ ] 실제 설치 테스트 `scripts\test_install.ps1` (**사용자 확인 후**, Windows Sandbox 권장)
 - [ ] 실제 드라이브 구성 확인 후 저장소 로컬 경로 확정 (`<작업 SSD>:\2026\00_PC_Setup\PC_Setup_Manager`)
-- [ ] GitHub `PC-Setup-Manager` Private 저장소 연결 (사용자 확인 후)
+- [ ] GitHub `PC-Setup-Manager` Private 저장소 연결 (GitHub 계정 연결 + 사용자 확인 후)
 
-## B단계 (프로그램 설치 자동화)
-- [ ] `scripts/verify_packages.ps1`: winget 패키지 조회만 (설치 없음)
-- [ ] `scripts/test_install.ps1`: 실제 설치 테스트 (사용자 확인 후, 가능하면 Windows Sandbox)
-- [ ] winget 감지 추가, 설치 실행, 종료 코드 해석
-- [ ] 결과 5분류 화면, 수동 설치 체크리스트, 추가 설정 체크리스트
-- [ ] 회사 모드 관리자 권한/정책 차단 처리
-- [ ] VS Code 확장 설치 (GitLens)
+## B단계 남은 일
+- [ ] 실제 설치 결과로 설치 감지(레지스트리 이름 패턴) 보정
+- [ ] `winget list`를 감지 방법에 추가할지 결정 (현재는 속도 때문에 미사용)
 
 ## C단계
-- [ ] PyInstaller 빌드 스크립트, Release 폴더 배포
-- [ ] Python 미설치 PC 테스트
+- [ ] PyInstaller 빌드 스크립트 (`scripts/build.ps1`), `00_PC_Setup\Release` 배포
+- [ ] Python 미설치 PC / Sandbox에서 EXE 실행 테스트
 
 ## 보류 (이번 범위 아님)
 - 백업, 아카이빙, 프로젝트 관리, 라이브러리 관리, GitHub 자동 연동, Windows 환경설정 변경
+- 앱 안에서 프로그램 직접 제거 (현재는 Windows '설치된 앱' 화면 연결만)

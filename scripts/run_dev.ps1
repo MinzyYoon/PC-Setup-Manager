@@ -1,4 +1,4 @@
-# 개발용 실행: Python 가상환경을 만들고 앱을 실행합니다. 시스템 설정은 바꾸지 않습니다.
+﻿# 개발용 실행: Python 가상환경을 만들고 앱을 실행합니다. 시스템 설정은 바꾸지 않습니다.
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root

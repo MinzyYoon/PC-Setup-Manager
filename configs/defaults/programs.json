@@ -77,7 +77,10 @@
         "package_query": "id_confirmed_via_mirror",
         "silent_install": "untested",
         "checked_at": "2026-12-10",
-        "note": ""
+        "note": "",
+        "verified_ids": [
+          "Google.Chrome"
+        ]
       }
     },
     {
@@ -163,7 +166,10 @@
         "package_query": "id_confirmed_via_mirror",
         "silent_install": "untested",
         "checked_at": "2026-12-10",
-        "note": ""
+        "note": "",
+        "verified_ids": [
+          "7zip.7zip"
+        ]
       }
     },
     {
@@ -207,7 +213,10 @@
         "package_query": "id_confirmed_via_mirror",
         "silent_install": "untested",
         "checked_at": "2026-12-10",
-        "note": ""
+        "note": "",
+        "verified_ids": [
+          "voidtools.Everything"
+        ]
       }
     },
     {
@@ -252,7 +261,10 @@
         "package_query": "id_confirmed_via_mirror",
         "silent_install": "untested",
         "checked_at": "2026-12-10",
-        "note": ""
+        "note": "",
+        "verified_ids": [
+          "Microsoft.PowerToys"
+        ]
       }
     },
     {
@@ -296,7 +308,10 @@
         "package_query": "id_confirmed_via_mirror",
         "silent_install": "untested",
         "checked_at": "2026-12-10",
-        "note": ""
+        "note": "",
+        "verified_ids": [
+          "Notepad++.Notepad++"
+        ]
       }
     },
     {
@@ -384,7 +399,10 @@
         "package_query": "id_confirmed_via_mirror",
         "silent_install": "untested",
         "checked_at": "2026-12-10",
-        "note": ""
+        "note": "",
+        "verified_ids": [
+          "OBSProject.OBSStudio"
+        ]
       }
     },
     {
@@ -428,7 +446,10 @@
         "package_query": "id_confirmed_via_mirror",
         "silent_install": "untested",
         "checked_at": "2026-12-10",
-        "note": ""
+        "note": "",
+        "verified_ids": [
+          "VideoLAN.VLC"
+        ]
       }
     },
     {
@@ -474,7 +495,10 @@
         "package_query": "id_confirmed_via_mirror",
         "silent_install": "untested",
         "checked_at": "2026-12-10",
-        "note": ""
+        "note": "",
+        "verified_ids": [
+          "ShareX.ShareX"
+        ]
       }
     },
     {
@@ -524,7 +548,10 @@
         "package_query": "id_confirmed_via_mirror",
         "silent_install": "untested",
         "checked_at": "2026-12-10",
-        "note": "Git for Windows에는 Git LFS가 포함되어 있음"
+        "note": "Git for Windows에는 Git LFS가 포함되어 있음",
+        "verified_ids": [
+          "Git.Git"
+        ]
       }
     },
     {
@@ -576,7 +603,10 @@
         "package_query": "id_confirmed_via_mirror",
         "silent_install": "untested",
         "checked_at": "2026-12-10",
-        "note": "Git for Windows 설치 시 보통 이미 포함 → 감지되면 건너뜀"
+        "note": "Git for Windows 설치 시 보통 이미 포함 → 감지되면 건너뜀",
+        "verified_ids": [
+          "GitHub.GitLFS"
+        ]
       }
     },
     {
@@ -623,7 +653,10 @@
         "package_query": "id_confirmed_via_mirror",
         "silent_install": "untested",
         "checked_at": "2026-12-10",
-        "note": ""
+        "note": "",
+        "verified_ids": [
+          "GitHub.GitHubDesktop"
+        ]
       }
     },
     {
@@ -673,7 +706,10 @@
         "package_query": "id_confirmed_via_mirror",
         "silent_install": "untested",
         "checked_at": "2026-12-10",
-        "note": ""
+        "note": "",
+        "verified_ids": [
+          "Microsoft.VisualStudioCode"
+        ]
       }
     },
     {
@@ -766,7 +802,11 @@
         "package_query": "id_confirmed_via_mirror",
         "silent_install": "untested",
         "checked_at": "2026-12-10",
-        "note": "설치 시간 길고 재부팅이 필요할 수 있음"
+        "note": "설치 시간 길고 재부팅이 필요할 수 있음",
+        "verified_ids": [
+          "Microsoft.VisualStudio.2022.Community",
+          "Microsoft.VisualStudio.Community"
+        ]
       },
       "versions": {
         "default": "2022",
@@ -833,7 +873,12 @@
         "package_query": "id_confirmed_via_mirror",
         "silent_install": "untested",
         "checked_at": "2026-12-10",
-        "note": ""
+        "note": "",
+        "verified_ids": [
+          "Python.Python.3.11",
+          "Python.Python.3.12",
+          "Python.Python.3.13"
+        ]
       },
       "versions": {
         "default": "3.13",
@@ -901,7 +946,10 @@
         "package_query": "id_confirmed_via_mirror",
         "silent_install": "untested",
         "checked_at": "2026-12-10",
-        "note": ""
+        "note": "",
+        "verified_ids": [
+          "OpenJS.NodeJS.LTS"
+        ]
       }
     },
     {
@@ -945,7 +993,10 @@
         "package_query": "id_confirmed_via_mirror",
         "silent_install": "untested",
         "checked_at": "2026-12-10",
-        "note": "Windows 11에 기본 포함 → 대부분 '기존 설치됨'"
+        "note": "Windows 11에 기본 포함 → 대부분 '기존 설치됨'",
+        "verified_ids": [
+          "Microsoft.WindowsTerminal"
+        ]
       }
     },
     {
@@ -993,7 +1044,10 @@
         "package_query": "id_confirmed_via_mirror",
         "silent_install": "untested",
         "checked_at": "2026-12-10",
-        "note": ""
+        "note": "",
+        "verified_ids": [
+          "Kitware.CMake"
+        ]
       }
     },
     {
@@ -1039,7 +1093,10 @@
         "package_query": "id_confirmed_via_mirror",
         "silent_install": "untested",
         "checked_at": "2026-12-10",
-        "note": ""
+        "note": "",
+        "verified_ids": [
+          "Perforce.P4V"
+        ]
       }
     },
     {
@@ -1086,7 +1143,10 @@
         "package_query": "id_confirmed_via_mirror",
         "silent_install": "untested",
         "checked_at": "2026-12-10",
-        "note": ""
+        "note": "",
+        "verified_ids": [
+          "EpicGames.EpicGamesLauncher"
+        ]
       }
     },
     {
@@ -1179,7 +1239,12 @@
         "package_query": "id_confirmed_via_mirror",
         "silent_install": "untested",
         "checked_at": "2026-12-10",
-        "note": ""
+        "note": "",
+        "verified_ids": [
+          "BlenderFoundation.Blender",
+          "BlenderFoundation.Blender.LTS.4.2",
+          "BlenderFoundation.Blender.LTS.4.5"
+        ]
       },
       "versions": {
         "default": "latest",
@@ -1246,7 +1311,10 @@
         "package_query": "id_confirmed_via_mirror",
         "silent_install": "untested",
         "checked_at": "2026-12-10",
-        "note": "회사는 Adobe 배포 방식이 따로 있을 수 있음"
+        "note": "회사는 Adobe 배포 방식이 따로 있을 수 있음",
+        "verified_ids": [
+          "Adobe.CreativeCloud"
+        ]
       }
     },
     {
@@ -1422,7 +1490,10 @@
         "package_query": "id_confirmed_via_mirror",
         "silent_install": "untested",
         "checked_at": "2026-12-10",
-        "note": ""
+        "note": "",
+        "verified_ids": [
+          "BaldurKarlsson.RenderDoc"
+        ]
       }
     },
     {
@@ -1508,7 +1579,10 @@
         "package_query": "id_confirmed_via_mirror",
         "silent_install": "untested",
         "checked_at": "2026-12-10",
-        "note": ""
+        "note": "",
+        "verified_ids": [
+          "Microsoft.PIX"
+        ]
       }
     },
     {
@@ -1555,7 +1629,10 @@
         "package_query": "id_confirmed_via_mirror",
         "silent_install": "untested",
         "checked_at": "2026-12-10",
-        "note": ""
+        "note": "",
+        "verified_ids": [
+          "Anysphere.Cursor"
+        ]
       }
     },
     {
@@ -1603,7 +1680,10 @@
         "package_query": "id_confirmed_via_mirror",
         "silent_install": "untested",
         "checked_at": "2026-12-10",
-        "note": ""
+        "note": "",
+        "verified_ids": [
+          "Anthropic.ClaudeCode"
+        ]
       }
     },
     {
@@ -1649,7 +1729,10 @@
         "package_query": "id_confirmed_via_mirror",
         "silent_install": "untested",
         "checked_at": "2026-12-10",
-        "note": "MSIX 패키지, 무인 설치 지원"
+        "note": "MSIX 패키지, 무인 설치 지원",
+        "verified_ids": [
+          "OpenAI.ChatGPT"
+        ]
       }
     }
   ]

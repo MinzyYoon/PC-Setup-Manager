@@ -1,0 +1,10 @@
+<Configuration>
+  <MappedFolders>
+    <MappedFolder>
+      <!-- 저장소 폴더 경로로 바꾸세요 -->
+      <HostFolder>D:\2026\00_PC_Setup\PC_Setup_Manager</HostFolder>
+      <SandboxFolder>C:\PCSM</SandboxFolder>
+      <ReadOnly>true</ReadOnly>
+    </MappedFolder>
+  </MappedFolders>
+</Configuration>

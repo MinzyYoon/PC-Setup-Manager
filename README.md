@@ -2,9 +2,9 @@
 
 개인 PC와 회사 PC에 같은 작업 폴더 구조를 만들고, 필요한 프로그램을 골라 설치하는 Windows 도구입니다.
 
-현재 단계: **A단계 (GUI + 폴더 생성)**. 프로그램 설치 자동화는 B단계에서 연결합니다.
+현재 버전: **0.2.0** (A단계 GUI·폴더 생성 + B단계 설치 자동화 + 프로그램 관리). Windows 실기 확인 대기 중.
 
-## 할 수 있는 것 (A단계)
+## 할 수 있는 것
 
 - 한 화면에서 모드(개인/회사), 작업 드라이브(자동 감지), 연도, 프로그램, 버전 선택
 - 연도별 폴더 구조 미리보기와 생성 (회사 모드는 03_Career, 04_Personal 제외)
@@ -13,6 +13,10 @@
 - 설치 구성 저장/불러오기, 개인 기본 선택 저장, 회사 승인 상태 편집
 - 실행 로그 (`%APPDATA%\PCSetupManager\Logs`, 연도 폴더의 `00_PC_Setup\Logs`에 사본)
 - 테스트 경로 모드: 실제 드라이브 대신 지정한 폴더에 생성
+- 설치 시작: 폴더 생성 후 프로그램 설치. 결과는 성공 / 실패 / 기존 설치됨 / 수동 설치 필요 / 추가 설정 필요로 표시, 실패 항목 재시도
+- 프로그램 관리: 목록 추가·수정·삭제(필수 포함), 카테고리, 버전·옵션, winget ID 검증, JSON 가져오기/내보내기, 최초 기본 목록 복원
+  - 체크 해제 = 이번 설치에서만 제외 / 목록 삭제 = 저장된 목록에서 제거 (PC의 프로그램은 제거하지 않음)
+  - 실제 제거는 "설치된 앱 관리(제거)" 버튼으로 Windows 설정 화면을 열어 진행
 
 ## 안전 원칙
 
@@ -41,13 +45,22 @@ $env:PYTHONPATH = "src"
 
 | 파일 | 내용 |
 |---|---|
-| `configs/programs.json` | 프로그램 목록 (34개), 설치 방식, 버전, 회사 후보/승인 |
+| `configs/defaults/programs.json` | 최초 기본 프로그램 목록 34개 (복원용, 수정하지 않음) |
+| `%APPDATA%\PCSetupManager\programs.json` | 실제 사용하는 목록 (프로그램 관리 화면에서 편집, 업데이트 후에도 유지) |
+| `%APPDATA%\PCSetupManager\Backups\` | 목록 저장 때마다 이전 목록 백업 |
+| `%APPDATA%\PCSetupManager\Presets\` | 설치 구성(프리셋) 기본 위치 |
 | `configs/personal.json` | 개인 PC 폴더 구조 |
 | `configs/company.json` | 회사 PC 폴더 구조 |
-| `%APPDATA%\PCSetupManager\user_programs.json` | GUI에서 저장한 개인 기본 선택, 회사 승인 상태 |
 
 ## 문서
 
 - `docs/01_REQUIREMENTS_ANALYSIS.md`, `docs/02_ARCHITECTURE.md`, `docs/03_DEVELOPMENT_PLAN.md`
-- `docs/PROGRAM_VERIFICATION.md`: 프로그램 검증 결과
+- `docs/PROGRAM_VERIFICATION.md`: 프로그램 검증 결과 (Python 3.12/3.11, Blender LTS ID도 2026-12-10 확인)
 - `docs/DECISIONS.md`, `docs/TEST_PLAN.md`, `docs/TEST_RESULTS.md`, `TODO.md`, `CHANGELOG.md`
+
+## Windows 검증 스크립트
+
+| 스크립트 | 하는 일 |
+|---|---|
+| `scripts\verify_packages.ps1` | winget 패키지 **조회만** (설치 없음) |
+| `scripts\test_install.ps1 -Ids A,B` | 실제 설치 테스트. '설치'를 입력해야 실행. Windows Sandbox 권장 (`scripts\sandbox\README.md`) |

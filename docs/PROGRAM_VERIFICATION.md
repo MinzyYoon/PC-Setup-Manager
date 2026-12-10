@@ -1,7 +1,7 @@
 # 프로그램 검증 결과
 
 - 검증일: 2026-12-10
-- 기준 파일: `configs/programs.json` (schema_version 1)
+- 기준 파일: `configs/defaults/programs.json` (schema_version 2, 최초 기본 목록)
 - 1차 검증 방법: winget 공식 커뮤니티 저장소(microsoft/winget-pkgs)를 미러링하는 winstall.app, wingetly.io에서 패키지 ID 존재와 게시자 확인
 - 한계: 이 개발 환경(Linux)에서는 winget 공식 소스에 직접 접속할 수 없어서 미러로 확인했습니다. **무인 설치 실동작은 Windows에서 `scripts/verify_programs.ps1`로 2차 검증**한 뒤 이 문서를 갱신합니다.
 

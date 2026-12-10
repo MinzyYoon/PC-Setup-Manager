@@ -42,3 +42,20 @@ class ExecWorker(QRunnable):
     def run(self) -> None:
         summary = self.executor.run(self.plan, lambda i, t, item: self.signals.progress.emit(i, t, item))
         self.signals.done.emit(summary)
+
+
+class EnvSignals(QObject):
+    done = Signal(object)  # EnvInfo
+
+
+class EnvWorker(QRunnable):
+    """winget 버전, 관리자 그룹 여부 확인 (읽기 전용)."""
+
+    def __init__(self):
+        super().__init__()
+        self.signals = EnvSignals()
+
+    def run(self) -> None:
+        from ..core.installer import probe_environment
+        from ..core.winget import WingetClient
+        self.signals.done.emit(probe_environment(WingetClient()))

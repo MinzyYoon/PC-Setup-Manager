@@ -15,24 +15,28 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox,
 
 from .. import APP_NAME, __version__
 from ..core import config as cfg
+from ..core import catalog_store as store
 from ..core import paths
 from ..core.actions import STATUS_LABEL, Check, Plan, Status
 from ..core.detection import Detection
 from ..core.drives import list_drives, suggest_work_drive
 from ..core.executor import Executor
 from ..core.folder_manager import FolderTarget, build_folder_plan, preview_rows
+from ..core.installer import EnvInfo, InstallContext, append_install_report, build_install_plan
 from ..core.preset import ProgramChoice, SetupPreset, default_preset_name, load_preset, save_preset
 from ..core.run_log import RunLogger
-from .dialogs import CHECK_COLOR, ApprovalDialog, PlanDialog
+from .program_manager import ProgramManagerDialog
+from .uninstall import open_installed_apps
+from .dialogs import CHECK_COLOR, RESULT_COLOR, RESULT_LABEL, ApprovalDialog, PlanDialog, ResultDialog
 from .theme import APPROVAL_LABEL, INSTALL_TYPE_COLOR, INSTALL_TYPE_LABEL, apply_theme
-from .workers import DetectWorker, ExecWorker
+from .workers import DetectWorker, EnvWorker, ExecWorker
 
 COL_NAME, COL_TYPE, COL_VER, COL_STATUS, COL_PATH, COL_NOTE = range(6)
 ROLE_KEY = Qt.UserRole + 1
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, config_dir: Path | None = None, templates_dir: Path | None = None):
+    def __init__(self, config_dir: Path | None = None, templates_dir: Path | None = None):  # noqa: D401
         super().__init__()
         self.setWindowTitle(f"{APP_NAME} {__version__}")
         self.resize(1280, 820)
@@ -43,13 +47,18 @@ class MainWindow(QMainWindow):
         self.version_combos: dict[str, QComboBox] = {}
         self.items_by_key: dict[str, QTreeWidgetItem] = {}
         self.plan: Plan | None = None
+        self.env: EnvInfo | None = None
+        self.executor: Executor | None = None
         self.running = False
-        self.catalog = cfg.load_catalog(self.config_dir)
+        self.catalog_data = store.load_active_dict()
+        self.catalog = cfg.parse_catalog(self.catalog_data)
         self.modes = {m: cfg.load_mode(m, self.config_dir) for m in cfg.MODES}
         self._build_ui()
         self._load_drives()
         self._rebuild_programs()
         self.refresh_preview()
+        self._start_env_probe()
+        self.start_detection()
 
     # ------------------------------------------------------------------ UI
     def _build_ui(self) -> None:
@@ -106,6 +115,8 @@ class MainWindow(QMainWindow):
         self.lbl_target = QLabel()
         self.lbl_target.setTextInteractionFlags(Qt.TextSelectableByMouse)
         row2.addWidget(self.lbl_target, 2)
+        self.lbl_env = QLabel("환경 확인 중…")
+        row2.addWidget(self.lbl_env)
         th.addLayout(row2)
         v.addWidget(top)
 
@@ -144,7 +155,10 @@ class MainWindow(QMainWindow):
         self.btn_save_defaults.clicked.connect(self._save_personal_defaults)
         self.btn_approval = QPushButton("회사 승인 상태 편집")
         self.btn_approval.clicked.connect(self._edit_approvals)
-        for b in (self.btn_detect, self.btn_defaults, self.btn_save_defaults, self.btn_approval):
+        self.btn_manage = QPushButton("프로그램 관리…")
+        self.btn_manage.setToolTip("설치 목록 자체를 편집합니다 (추가, 수정, 목록에서 삭제, 카테고리, 가져오기/내보내기, 기본 목록 복원)")
+        self.btn_manage.clicked.connect(self._open_manager)
+        for b in (self.btn_detect, self.btn_defaults, self.btn_save_defaults, self.btn_approval, self.btn_manage):
             prow.addWidget(b)
         prow.addStretch(1)
         self.lbl_prog_sum = QLabel()
@@ -160,18 +174,26 @@ class MainWindow(QMainWindow):
         b_save.clicked.connect(self._save_preset)
         b_load = QPushButton("구성 불러오기")
         b_load.clicked.connect(self._load_preset)
+        b_apps = QPushButton("설치된 앱 관리(제거)…")
+        b_apps.setToolTip("Windows 설정의 '설치된 앱' 화면을 엽니다. 이 앱은 프로그램을 직접 제거하지 않습니다.")
+        b_apps.clicked.connect(lambda: open_installed_apps(self))
         b_logs = QPushButton("로그 폴더 열기")
         b_logs.clicked.connect(lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(paths.app_log_dir()))))
-        for b in (b_save, b_load, b_logs):
+        for b in (b_save, b_load, b_logs, b_apps):
             brow.addWidget(b)
         brow.addStretch(1)
         self.btn_preview = QPushButton("실행 계획 보기")
         self.btn_preview.clicked.connect(lambda: self._show_plan(confirm=False))
-        self.btn_run = QPushButton("폴더 생성 실행")
+        self.btn_stop = QPushButton("중지")
+        self.btn_stop.setToolTip("지금 설치 중인 프로그램이 끝나면 멈춥니다.")
+        self.btn_stop.setEnabled(False)
+        self.btn_stop.clicked.connect(self._stop)
+        self.btn_run = QPushButton("설치 시작")
         self.btn_run.setDefault(True)
         self.btn_run.setStyleSheet("font-weight: bold; padding: 6px 18px;")
         self.btn_run.clicked.connect(lambda: self._show_plan(confirm=True))
         brow.addWidget(self.btn_preview)
+        brow.addWidget(self.btn_stop)
         brow.addWidget(self.btn_run)
         v.addLayout(brow)
 
@@ -333,8 +355,8 @@ class MainWindow(QMainWindow):
                 "회사 모드: 기본으로 선택된 프로그램이 없습니다. 사내 정책과 라이선스를 확인해 '승인됨'으로 바꾼 "
                 f"프로그램만 직접 선택할 수 있습니다. (현재 승인 {n_ok}개) Career, Personal 폴더는 만들지 않습니다.")
         else:
-            self.lbl_mode_hint.setText("개인 모드: ★필수와 기본 체크 항목이 선택되어 있습니다. "
-                                       "선택을 바꾼 뒤 '현재 선택을 개인 기본값으로 저장'하면 다음 실행부터 적용됩니다.")
+            self.lbl_mode_hint.setText("개인 모드: ★필수와 기본 체크 항목이 선택되어 있습니다. 체크 해제는 이번 설치에서만 "
+                                       "제외합니다. 목록 자체를 바꾸려면 '프로그램 관리'를 사용하세요.")
         self._update_prog_summary()
 
     def _note_for(self, p: cfg.Program, mode: str) -> str:
@@ -380,24 +402,50 @@ class MainWindow(QMainWindow):
     def _apply_selection_defaults(self) -> None:
         self._rebuild_programs()
 
+    def _save_catalog(self, data: dict) -> bool:
+        try:
+            self.catalog, backup = store.save_active(data, previous=self.catalog_data)
+        except (cfg.ConfigError, OSError) as e:
+            QMessageBox.critical(self, "저장 실패", str(e))
+            return False
+        self.catalog_data = store.load_active_dict()
+        self.append_log(f"프로그램 목록 저장 (백업: {backup})")
+        return True
+
     def _save_personal_defaults(self) -> None:
-        keys = [p.key for p, _ in self.selected_programs()]
-        path = cfg.save_user_overrides(personal_default_selected=keys)
-        for p in self.catalog.programs:
-            p.default_selected["personal"] = p.key in keys
-        self.append_log(f"개인 기본 선택 {len(keys)}개 저장: {path}")
-        QMessageBox.information(self, "저장됨", f"개인 PC 기본 선택 {len(keys)}개를 저장했습니다.\n{path}")
+        import copy
+        keys = {p.key for p, _ in self.selected_programs()}
+        data = copy.deepcopy(self.catalog_data)
+        for p in data["programs"]:
+            if p.get("available", {}).get("personal", True):
+                p.setdefault("default_selected", {})["personal"] = p["key"] in keys
+        if self._save_catalog(data):
+            QMessageBox.information(self, "저장됨", f"개인 PC 기본 선택 {len(keys)}개를 저장했습니다.")
 
     def _edit_approvals(self) -> None:
+        import copy
         dlg = ApprovalDialog(self.catalog.programs, self)
         if dlg.exec():
             vals = dlg.values()
-            path = cfg.save_user_overrides(company_approval=vals)
-            for p in self.catalog.programs:
-                if p.key in vals:
-                    p.company_approval = vals[p.key]
-            self.append_log(f"회사 승인 상태 저장: {path}")
-            self._rebuild_programs()
+            data = copy.deepcopy(self.catalog_data)
+            for p in data["programs"]:
+                if p["key"] in vals:
+                    p.setdefault("company", {})["approval"] = vals[p["key"]]
+            if self._save_catalog(data):
+                self._rebuild_programs()
+
+    def _open_manager(self) -> None:
+        if self.running:
+            return
+        choices = self.current_preset().programs
+        dlg = ProgramManagerDialog(self.catalog_data, self)
+        dlg.exec()
+        if dlg.saved:
+            self.catalog_data = store.load_active_dict()
+            self.catalog = cfg.parse_catalog(self.catalog_data)
+            self._rebuild_programs(choices)
+            self.append_log("프로그램 목록이 변경되어 화면을 새로 고쳤습니다")
+            self.start_detection()
 
     # ---------------------------------------------------------- detection
     def start_detection(self) -> None:
@@ -498,52 +546,125 @@ class MainWindow(QMainWindow):
         self._rebuild_programs(preset.programs)
         self.refresh_preview()
 
+    # ----------------------------------------------------------------- env
+    def _start_env_probe(self) -> None:
+        w = EnvWorker()
+        w.signals.done.connect(self._on_env)
+        self.pool.start(w)
+
+    def _on_env(self, env: EnvInfo) -> None:
+        self.env = env
+        self.lbl_env.setText(self.env_text())
+        self.append_log(self.env_text())
+
+    def env_text(self) -> str:
+        if self.env is None:
+            return "환경 확인 중…"
+        wg = f"winget {self.env.winget_version}" if self.env.winget_version else "winget 없음 (수동 설치 안내로 전환)"
+        adm = {True: "관리자 그룹: 예", False: "관리자 그룹: 아니요", None: "관리자 그룹: 확인 불가"}[self.env.is_admin_member]
+        return f"{wg} · {adm}"
+
     # ----------------------------------------------------------------- run
-    def _show_plan(self, confirm: bool) -> None:
+    def _new_context(self) -> InstallContext:
+        return InstallContext(mode=self.mode, known=dict(self.detections), env=self.env)
+
+    def _show_plan(self, confirm: bool, retry_choices=None) -> None:
         if self.running:
             return
-        self.refresh_preview()
-        if self.plan is None:
-            QMessageBox.warning(self, "대상 없음", "작업 드라이브 또는 테스트 경로를 선택하세요.")
-            return
-        dlg = PlanDialog(self.plan, self.selected_programs(), self.mode, confirm, self)
-        if confirm and dlg.exec():
-            self.run_plan()
-        elif not confirm:
+        if retry_choices is None:
+            self.refresh_preview()
+            if self.plan is None:
+                QMessageBox.warning(self, "대상 없음", "작업 드라이브 또는 테스트 경로를 선택하세요.")
+                return
+            folder_plan = self.plan
+            choices = self.selected_programs()
+        else:
+            folder_plan = Plan("재시도: 폴더 작업 없음")
+            choices = retry_choices
+        ctx = self._new_context()
+        install_plan = build_install_plan(choices, ctx)
+        dlg = PlanDialog(folder_plan, install_plan, self.mode, confirm, self.env_text(), self)
+        if confirm:
+            if dlg.exec():
+                self.run_plan(folder_plan, install_plan)
+        else:
             dlg.exec()
 
-    def run_plan(self) -> None:
-        plan = self.plan
-        if plan is None:
+    def run_plan(self, folder_plan: Plan | None = None, install_plan: Plan | None = None) -> None:
+        folder_plan = folder_plan if folder_plan is not None else self.plan
+        if install_plan is None:
+            install_plan = build_install_plan(self.selected_programs(), self._new_context())
+        if folder_plan is None:
             return
+        combined = Plan(f"{folder_plan.title} + {install_plan.title}", folder_plan.items + install_plan.items)
+        self._last_folder_plan, self._last_install_plan = folder_plan, install_plan
         t = self.target()
         self.running = True
         self.btn_run.setEnabled(False)
-        self.logger = RunLogger("folders")
-        self.logger.info(f"{APP_NAME} {__version__} 폴더 생성 시작: {t.year_root} 모드={self.mode}"
-                         + (" (테스트 경로)" if self.chk_test.isChecked() else ""))
-        self.progress.setMaximum(len(plan.items))
+        self.btn_stop.setEnabled(True)
+        self.logger = RunLogger("setup")
+        self.logger.info(f"{APP_NAME} {__version__} 실행: 대상={t.year_root if t else '-'} 모드={self.mode}"
+                         + (" (테스트 경로)" if self.chk_test.isChecked() else "") + f" / {self.env_text()}")
+        self.progress.setMaximum(max(len(combined.items), 1))
         self.progress.setValue(0)
-        w = ExecWorker(plan, Executor(self.logger))
+        self.executor = Executor(self.logger)
+        w = ExecWorker(combined, self.executor)
         w.signals.progress.connect(self._on_exec_progress)
         w.signals.done.connect(self._on_exec_done)
         self.pool.start(w)
 
+    def _stop(self) -> None:
+        if self.executor:
+            self.executor.cancel()
+            self.append_log("중지 요청: 현재 작업이 끝나면 멈춥니다")
+            self.btn_stop.setEnabled(False)
+
     def _on_exec_progress(self, i: int, total: int, item) -> None:
         self.progress.setValue(i)
         r = item.result
-        if r and r.status in (Status.SUCCESS, Status.FAILED):
+        if item.action.category == "program" and r:
+            key = item.action.program.key
+            it = self.items_by_key.get(key)
+            if it is not None:
+                it.setText(COL_STATUS, RESULT_LABEL.get(r.status, r.status.value))
+                it.setForeground(COL_STATUS, QBrush(QColor(RESULT_COLOR.get(r.status, "#888"))))
+                if r.details.get("path"):
+                    it.setText(COL_PATH, r.details["path"])
+            if r.status in (Status.ALREADY_EXISTS, Status.SUCCESS, Status.NEEDS_SETUP) and r.details.get("version"):
+                self.detections[key] = Detection(True, r.details.get("version", ""), r.details.get("path", ""), "install")
+            self.lbl_result.setText(f"{i} / {total} · {item.action.program.name}: {RESULT_LABEL.get(r.status)}")
+            self.append_log(f"{RESULT_LABEL.get(r.status)}: {item.action.program.name} {r.message}")
+        elif r and r.status in (Status.SUCCESS, Status.FAILED):
             self.append_log(f"{STATUS_LABEL[r.status]}: {item.action.describe()} {r.message}")
 
     def _on_exec_done(self, summary: Counter) -> None:
         self.running = False
         self.btn_run.setEnabled(True)
-        text = (f"완료 — 성공 {summary[Status.SUCCESS]} · 건너뜀(이미 있음) {summary[Status.ALREADY_EXISTS]}"
-                f" · 실패 {summary[Status.FAILED]}")
+        self.btn_stop.setEnabled(False)
+        fp, ip = self._last_folder_plan, self._last_install_plan
+        f_ok = sum(1 for i in fp.items if i.result and i.result.status is Status.SUCCESS)
+        f_skip = sum(1 for i in fp.items if i.result and i.result.status is Status.ALREADY_EXISTS)
+        f_fail = sum(1 for i in fp.items if i.result and i.result.status is Status.FAILED)
+        folder_summary = f"생성 {f_ok} · 건너뜀 {f_skip} · 실패 {f_fail}"
+        prog = Counter(i.result.status for i in ip.items if i.result)
+        text = (f"완료 — 폴더 {folder_summary} / 프로그램 성공 {prog[Status.SUCCESS]} · 실패 {prog[Status.FAILED]}"
+                f" · 기존 설치됨 {prog[Status.ALREADY_EXISTS]} · 수동 설치 필요 {prog[Status.MANUAL_REQUIRED]}"
+                f" · 추가 설정 필요 {prog[Status.NEEDS_SETUP]}")
         self.lbl_result.setText(text)
         self.logger.info(text)
         t = self.target()
+        if t:
+            append_install_report(t.year_root / "00_PC_Setup" / "INSTALL_LIST.md", ip, self.modes[self.mode].display_name)
         copied = self.logger.copy_to(t.year_root / "00_PC_Setup" / "Logs") if t else None
         self.append_log(text)
         self.append_log(f"로그: {copied or self.logger.text_path}")
         self.refresh_preview()
+        if ip.items and not getattr(self, "_headless", False):
+            self._show_results(fp, ip, folder_summary)
+
+    def _show_results(self, fp: Plan, ip: Plan, folder_summary: str) -> None:
+        dlg = ResultDialog([i for i in ip.items if i.result], folder_summary, self)
+        if dlg.exec() == ResultDialog.RETRY:
+            failed = [(i.action.program, i.action.version_key) for i in ip.items
+                      if i.result and i.result.status in (Status.FAILED, Status.CANCELLED)]
+            self._show_plan(confirm=True, retry_choices=failed)

@@ -1,0 +1,147 @@
+"""winget 실행과 종료 코드 해석.
+
+- 출력 텍스트는 시스템 언어에 따라 달라지므로 판단은 종료 코드로만 한다.
+- 보안 우회 옵션(--force, --ignore-security-hash, --ignore-local-archive-malware-scan)은 사용하지 않는다.
+- 종료 코드 출처: microsoft/winget-cli doc/windows/package-manager/winget/returnCodes.md
+"""
+from __future__ import annotations
+
+import os
+import subprocess
+from dataclasses import dataclass
+from enum import Enum
+from typing import Callable
+
+IS_WINDOWS = os.name == "nt"
+FORBIDDEN_ARGS = {"--force", "--ignore-security-hash", "--ignore-local-archive-malware-scan"}
+COMMON_ARGS = ["--accept-source-agreements", "--disable-interactivity"]
+
+Runner = Callable[[list[str], int], tuple[int, str]]
+
+
+class Outcome(str, Enum):
+    SUCCESS = "SUCCESS"
+    ALREADY_INSTALLED = "ALREADY_INSTALLED"
+    REBOOT_REQUIRED = "REBOOT_REQUIRED"   # 설치는 됐고 재부팅 필요
+    NOT_FOUND = "NOT_FOUND"
+    BLOCKED_BY_POLICY = "BLOCKED_BY_POLICY"
+    NEEDS_ADMIN = "NEEDS_ADMIN"
+    CANCELLED = "CANCELLED"
+    RETRY_LATER = "RETRY_LATER"           # 다른 설치 진행 중, 앱 사용 중 등
+    FAILED = "FAILED"
+
+
+@dataclass(frozen=True)
+class CodeInfo:
+    outcome: Outcome
+    message: str
+
+
+CODES: dict[int, CodeInfo] = {
+    0x0: CodeInfo(Outcome.SUCCESS, "성공"),
+    0x8A150014: CodeInfo(Outcome.NOT_FOUND, "패키지를 찾을 수 없음"),
+    0x8A150016: CodeInfo(Outcome.FAILED, "여러 패키지가 검색됨 (ID 확인 필요)"),
+    0x8A150010: CodeInfo(Outcome.FAILED, "이 PC에 맞는 설치 파일이 없음"),
+    0x8A150011: CodeInfo(Outcome.FAILED, "설치 파일 해시 불일치 (보안상 설치 중단)"),
+    0x8A15002D: CodeInfo(Outcome.FAILED, "설치 파일 보안 검사 실패"),
+    0x8A150008: CodeInfo(Outcome.FAILED, "설치 파일 다운로드 실패"),
+    0x8A150019: CodeInfo(Outcome.NEEDS_ADMIN, "관리자 권한이 필요함"),
+    0x8A15001B: CodeInfo(Outcome.BLOCKED_BY_POLICY, "Microsoft Store가 정책으로 차단됨"),
+    0x8A15001C: CodeInfo(Outcome.BLOCKED_BY_POLICY, "Microsoft Store 앱이 정책으로 차단됨"),
+    0x8A15003A: CodeInfo(Outcome.BLOCKED_BY_POLICY, "그룹 정책으로 차단됨"),
+    0x8A150041: CodeInfo(Outcome.FAILED, "패키지 약관 미동의"),
+    0x8A150046: CodeInfo(Outcome.FAILED, "소스 약관 미동의"),
+    0x8A150056: CodeInfo(Outcome.FAILED, "관리자 권한으로는 설치할 수 없는 프로그램"),
+    0x8A15002B: CodeInfo(Outcome.ALREADY_INSTALLED, "이미 최신 버전이 설치됨"),
+    0x8A150061: CodeInfo(Outcome.ALREADY_INSTALLED, "이미 설치됨"),
+    0x8A150101: CodeInfo(Outcome.RETRY_LATER, "프로그램이 실행 중임. 종료 후 다시 시도"),
+    0x8A150102: CodeInfo(Outcome.RETRY_LATER, "다른 설치가 진행 중임"),
+    0x8A150103: CodeInfo(Outcome.RETRY_LATER, "파일이 사용 중임"),
+    0x8A150104: CodeInfo(Outcome.FAILED, "필요한 구성 요소가 없음"),
+    0x8A150105: CodeInfo(Outcome.FAILED, "디스크 공간 부족"),
+    0x8A150106: CodeInfo(Outcome.RETRY_LATER, "메모리 부족"),
+    0x8A150107: CodeInfo(Outcome.RETRY_LATER, "네트워크 연결 필요"),
+    0x8A150108: CodeInfo(Outcome.FAILED, "설치 중 오류 (제조사 지원 필요)"),
+    0x8A150109: CodeInfo(Outcome.REBOOT_REQUIRED, "재부팅하면 설치가 완료됨"),
+    0x8A15010A: CodeInfo(Outcome.FAILED, "재부팅 후 다시 설치해야 함"),
+    0x8A15010B: CodeInfo(Outcome.REBOOT_REQUIRED, "설치 완료를 위해 재부팅 예정"),
+    0x8A15010C: CodeInfo(Outcome.CANCELLED, "사용자가 설치를 취소함 (UAC 거부 포함)"),
+    0x8A15010D: CodeInfo(Outcome.ALREADY_INSTALLED, "다른 버전이 이미 설치됨"),
+    0x8A15010E: CodeInfo(Outcome.ALREADY_INSTALLED, "더 높은 버전이 이미 설치됨"),
+    0x8A15010F: CodeInfo(Outcome.BLOCKED_BY_POLICY, "조직 정책으로 설치가 차단됨. 관리자에게 문의"),
+    0x8A150110: CodeInfo(Outcome.FAILED, "의존 패키지 설치 실패"),
+    0x8A150111: CodeInfo(Outcome.RETRY_LATER, "다른 프로그램이 사용 중임"),
+    0x8A150113: CodeInfo(Outcome.FAILED, "이 시스템에서 지원하지 않음"),
+    0x8A150115: CodeInfo(Outcome.FAILED, "설치 프로그램 자체 오류"),
+    1223: CodeInfo(Outcome.CANCELLED, "사용자가 UAC 권한 요청을 거부함"),  # ERROR_CANCELLED
+}
+
+
+def normalize_code(code: int) -> int:
+    return code & 0xFFFFFFFF
+
+
+def interpret(code: int) -> CodeInfo:
+    c = normalize_code(code)
+    return CODES.get(c, CodeInfo(Outcome.FAILED, f"알 수 없는 오류 (0x{c:08X})"))
+
+
+def default_runner(cmd: list[str], timeout: int) -> tuple[int, str]:
+    flags = 0x08000000 if IS_WINDOWS else 0  # CREATE_NO_WINDOW
+    try:
+        cp = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout,
+                            encoding="utf-8", errors="replace", creationflags=flags)
+        return cp.returncode, (cp.stdout or "") + (cp.stderr or "")
+    except FileNotFoundError:
+        return -2, "winget을 찾을 수 없음"
+    except subprocess.TimeoutExpired:
+        return -3, f"{timeout}초 안에 끝나지 않음"
+    except OSError as e:
+        return -1, str(e)
+
+
+class WingetClient:
+    def __init__(self, runner: Runner | None = None, exe: str = "winget"):
+        self.run = runner or default_runner
+        self.exe = exe
+
+    def version(self) -> str | None:
+        code, out = self.run([self.exe, "--version"], 30)
+        return out.strip() if code == 0 and out.strip() else None
+
+    def is_installed(self, package_id: str) -> bool | None:
+        code, _ = self.run([self.exe, "list", "--id", package_id, "--exact", *COMMON_ARGS], 120)
+        c = normalize_code(code)
+        if c == 0:
+            return True
+        if c == 0x8A150014:
+            return False
+        return None
+
+    def show(self, package_id: str) -> tuple[bool, str]:
+        """패키지 조회만 (설치하지 않음)."""
+        code, out = self.run([self.exe, "show", "--id", package_id, "--exact", "--source", "winget", *COMMON_ARGS], 120)
+        return normalize_code(code) == 0, out
+
+    @staticmethod
+    def install_args(package_id: str, scope: str | None = None, override: str | None = None,
+                     version: str | None = None) -> list[str]:
+        args = ["install", "--id", package_id, "--exact", "--source", "winget", "--silent", "--no-upgrade",
+                "--accept-package-agreements", *COMMON_ARGS]
+        if scope in ("user", "machine"):
+            args += ["--scope", scope]
+        if version:
+            args += ["--version", version]
+        if override:
+            args += ["--override", override]
+        bad = FORBIDDEN_ARGS.intersection(args)
+        if bad:
+            raise ValueError(f"허용하지 않는 옵션: {bad}")
+        return args
+
+    def install(self, package_id: str, scope: str | None = None, override: str | None = None,
+                version: str | None = None, timeout: int = 3600) -> tuple[int, CodeInfo, str]:
+        code, out = self.run([self.exe, *self.install_args(package_id, scope, override, version)], timeout)
+        if code in (-1, -2, -3):
+            return code, CodeInfo(Outcome.FAILED, out), out
+        return code, interpret(code), out

@@ -1,6 +1,6 @@
 # 03. 개발 계획 및 작업 목록
 
-- 문서 버전: v0.4 (2026-12-10) — 필드 분리(schema v2), 버전 선택, 검증 2단계 분리 반영, A단계 구현 완료(Linux 테스트)
+- 문서 버전: v0.5 (2026-12-10) — B단계 설치 연결 + 프로그램 관리 구현 완료 (Linux 테스트), Windows 확인 대기
 - 이전 버전: v0.1 (전체 기능 기준 계획) → 아래 7절에 "추후 확장"으로 보존
 - 표기: [L] = 이 Linux 환경에서 개발·테스트 가능 / [W] = Windows 실기 확인 필요
 
@@ -105,31 +105,39 @@
 - [x] `configs/programs.json` 초안: 이름, 카테고리, 필수 여부, 개인/회사 사용 여부, 설치 방식, winget ID, 공식 URL, 확인 방식, 추가 옵션, 관리자 권한, 설치 후 설정, 라이선스/로그인 (34개)
 - [x] winget ID 1차 검증 (winget-pkgs 미러 기준) → `docs/PROGRAM_VERIFICATION.md`
 - [x] schema v2: required / default_selected(개인·회사) / company(candidate·approval) / install_type / installer.method / versions 분리
-- [ ] `scripts/verify_packages.ps1`: 패키지 조회만 (설치 없음) [W]
-- [ ] `scripts/test_install.ps1`: 실제 설치 테스트, **사용자 확인 후** 실행, Windows Sandbox 권장 [W]
+- [x] `scripts/verify_packages.ps1`: 패키지 조회만 (설치 없음). 작성 완료, Windows 실행 대기 [W]
+- [x] `scripts/test_install.ps1`: 작성 완료. 실행은 **사용자 확인 후**, Windows Sandbox 권장 [W]
 - [ ] 검증 실패 항목은 MANUAL로 전환 (억지로 자동화하지 않음)
 
 **B2. 설치 상태 감지** [L 로직 · W 실동작]
-- [ ] winget 존재/버전 확인. 없거나 정책으로 꺼져 있으면 전체를 MANUAL 안내 모드로 전환
-- [ ] `detect.method`별 감지: winget 종료 코드 / 레지스트리 Uninstall 키 / 명령 / 경로 / VS Code 확장 (한국어 출력 파싱에 의존하지 않음)
-- [ ] 관리자 그룹 여부 확인 (회사 모드 권한 판단용)
+- [x] winget 존재/버전 확인. 없거나 정책으로 꺼져 있으면 전체를 MANUAL 안내 모드로 전환
+- [x] `detect.method`별 감지: winget 종료 코드 / 레지스트리 Uninstall 키 / 명령 / 경로 / VS Code 확장 (한국어 출력 파싱에 의존하지 않음)
+- [x] 관리자 그룹 여부 확인 (회사 모드 권한 판단용)
 
 **B3. 프로그램 체크박스 UI** [L]
-- [ ] 카테고리별 접이식 목록, 설치 방식 배지(AUTO / SEMI_AUTO / MANUAL), 현재 상태 배지, 관리자 권한 아이콘
-- [ ] 개인 모드: `required=true` 기본 체크 / 회사 모드: `modes.company=true`만 표시, 기본 체크 없음
-- [ ] MANUAL 항목: 체크 시 설치 대신 "수동 설치 체크리스트"에 추가
+- [x] 카테고리별 접이식 목록, 설치 방식 배지(AUTO / SEMI_AUTO / MANUAL), 현재 상태 배지, 관리자 권한 아이콘
+- [x] 개인 모드: `required=true` 기본 체크 / 회사 모드: `modes.company=true`만 표시, 기본 체크 없음
+- [x] MANUAL 항목: 체크 시 설치 대신 "수동 설치 체크리스트"에 추가
 
 **B4. 설치 실행** [L 로직 · W 실동작]
-- [ ] AUTO / SEMI_AUTO: winget 설치 (+ scope, override), VS Code 확장은 `code --install-extension`
-- [ ] 종료 코드 해석 → 성공 / 실패 / 기존 설치됨 / 재부팅 필요
-- [ ] 실패해도 다음 프로그램 계속, 의존 항목 실패 시 사유와 함께 건너뜀, 실패 항목만 재시도
-- [ ] 회사 모드: 관리자 아님 + `requires_admin` → 실행하지 않고 "IT 요청 필요", 정책 차단 감지 시 중단 사유 기록, 우회 옵션 없음
+- [x] AUTO / SEMI_AUTO: winget 설치 (+ scope, override), VS Code 확장은 `code --install-extension`
+- [x] 종료 코드 해석 → 성공 / 실패 / 기존 설치됨 / 재부팅 필요
+- [x] 실패해도 다음 프로그램 계속, 의존 항목 실패 시 사유와 함께 건너뜀, 실패 항목만 재시도
+- [x] 회사 모드: 관리자 아님 + `requires_admin` → 실행하지 않고 "IT 요청 필요", 정책 차단 감지 시 중단 사유 기록, 우회 옵션 없음
 
 **B5. 결과 화면과 기록** [L]
-- [ ] 결과를 다섯 묶음으로 표시: 성공 / 실패 / 기존 설치됨 / 수동 설치 필요 / 추가 설정 필요
-- [ ] 수동 설치 필요: 공식 링크 열기 버튼 + 설치 가이드 + 완료 체크박스
-- [ ] 추가 설정 필요: `post_install` 체크리스트
-- [ ] 결과를 로그와 `00_PC_Setup/INSTALL_LIST.md`에 기록 (새 섹션 추가, 기존 내용 보존)
+- [x] 결과를 다섯 묶음으로 표시: 성공 / 실패 / 기존 설치됨 / 수동 설치 필요 / 추가 설정 필요
+- [x] 수동 설치 필요: 공식 링크 열기 버튼 + 설치 가이드 + 완료 체크박스
+- [x] 추가 설정 필요: `post_install` 체크리스트
+- [x] 결과를 로그와 `00_PC_Setup/INSTALL_LIST.md`에 기록 (새 섹션 추가, 기존 내용 보존)
+
+**B6. 프로그램 관리 (2026-12-10 추가 요구)** [L]
+- [x] 목록 저장소: 기본(보존) / 사용(%APPDATA%) / 백업, EXE 재빌드 없이 편집
+- [x] 추가·수정·복제·목록 삭제(필수 포함), 카테고리, 필수/기본 체크/사용 모드/회사 승인, 설치 방식·수단, winget ID·URL·범위·옵션·버전, 감지 방법
+- [x] winget ID 검증(조회만), 미검증 항목 자동 설치 금지
+- [x] JSON 내보내기/가져오기, 최초 기본 목록 복원, 저장 전 검증과 백업
+- [x] 임의 명령 금지, 회사 승인 우회 방지
+- [x] 실제 제거는 Windows '설치된 앱' 화면 연결만
 
 **B 완료 기준**: 개인 모드에서 AUTO 3개 이상 설치 성공, 이미 설치된 것은 기존 설치됨, SEMI_AUTO는 추가 설정 체크리스트, MANUAL은 링크와 가이드가 표시되고, 하나가 실패해도 나머지가 끝까지 진행됨.
 

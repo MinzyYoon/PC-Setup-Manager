@@ -1,0 +1,96 @@
+import copy
+import json
+
+import pytest
+
+from pc_setup_manager.core import catalog_store as store
+from pc_setup_manager.core.config import ConfigError
+
+
+def test_first_run_copies_defaults_and_defaults_untouched():
+    before = store.defaults_path().read_bytes()
+    data = store.load_active_dict()
+    assert store.active_path().exists() and len(data["programs"]) == 34
+    data["programs"] = data["programs"][:3]
+    store.save_active(data, previous=store.load_active_dict())
+    assert store.defaults_path().read_bytes() == before  # 기본 목록 보존
+    assert len(store.load_active_dict()["programs"]) == 3
+
+
+def test_save_validates_and_backs_up():
+    cur = store.load_active_dict()
+    bad = copy.deepcopy(cur)
+    bad["programs"][0]["install_type"] = "NOPE"
+    with pytest.raises(ConfigError):
+        store.save_active(bad, previous=cur)
+    assert store.load_active_dict() == cur  # 실패 시 변경 없음
+    new = copy.deepcopy(cur)
+    new["programs"][0]["name"] = "Chrome 수정"
+    _, backup = store.save_active(new, previous=cur)
+    assert backup and json.loads(backup.read_text(encoding="utf-8")) == cur
+    assert store.load_active_dict()["programs"][0]["name"] == "Chrome 수정"
+
+
+def test_company_approval_cannot_be_bypassed():
+    cur = store.load_active_dict()
+    approved = copy.deepcopy(cur)
+    for p in approved["programs"]:
+        if p["key"] in ("git", "vlc"):
+            p["company"]["approval"] = "APPROVED"
+    store.save_active(approved, previous=cur)
+    cur = store.load_active_dict()
+    assert next(p for p in cur["programs"] if p["key"] == "git")["company"]["approval"] == "APPROVED"
+
+    edited = copy.deepcopy(cur)
+    git = next(p for p in edited["programs"] if p["key"] == "git")
+    git["installer"]["winget_id"] = "Other.Git"           # 설치 정의 변경
+    vlc = next(p for p in edited["programs"] if p["key"] == "vlc")
+    vlc["name"] = "VLC Player"                            # 이름만 변경
+    new = store.new_program_template("mytool", "My Tool", "basic")
+    new["company"].update(candidate=True, approval="APPROVED")
+    new["default_selected"]["company"] = True
+    new["official_url"] = "https://example.com/download"
+    edited["programs"].append(new)
+    store.save_active(edited, previous=cur)
+    saved = {p["key"]: p for p in store.load_active_dict()["programs"]}
+    assert saved["git"]["company"]["approval"] == "UNVERIFIED"
+    assert saved["git"]["verification"]["package_query"] == "unverified"
+    assert saved["vlc"]["company"]["approval"] == "APPROVED"
+    assert saved["mytool"]["company"]["approval"] == "UNVERIFIED"
+    assert saved["mytool"]["default_selected"]["company"] is False
+
+
+def test_new_auto_program_not_trusted_until_verified():
+    cur = store.load_active_dict()
+    data = copy.deepcopy(cur)
+    p = store.new_program_template("newapp", "New App", "basic")
+    p.update(install_type="AUTO", installer={"method": "winget", "winget_id": "Vendor.NewApp", "source": "winget"},
+             official_url="https://example.com")
+    p["verification"]["package_query"] = "verified"  # 거짓 표시
+    data["programs"].append(p)
+    cat, _ = store.save_active(data, previous=cur)
+    assert not cat.by_key("newapp").package_verified
+    data = store.load_active_dict()
+    np_ = next(x for x in data["programs"] if x["key"] == "newapp")
+    store.mark_verified(np_, True)
+    cat, _ = store.save_active(data, previous=store.load_active_dict())
+    assert cat.by_key("newapp").package_verified
+
+
+def test_export_import_restore(tmp_path):
+    cur = store.load_active_dict()
+    out = store.export_to(cur, tmp_path / "e.json")
+    with pytest.raises(FileExistsError):
+        store.export_to(cur, out)
+    tampered = json.loads(out.read_text(encoding="utf-8"))
+    for p in tampered["programs"]:
+        p["company"]["approval"] = "APPROVED"
+        if p["key"] == "chrome":
+            p["installer"]["winget_id"] = "Fake.Chrome"
+    (tmp_path / "t.json").write_text(json.dumps(tampered), encoding="utf-8")
+    data, reset = store.import_from(tmp_path / "t.json", cur)
+    chrome = next(p for p in data["programs"] if p["key"] == "chrome")
+    assert chrome["company"]["approval"] == "UNVERIFIED" and "chrome" in reset
+    store.save_active({**cur, "programs": cur["programs"][:2]}, previous=cur)
+    cat, backup = store.restore_defaults()
+    assert len(cat.programs) == 34 and backup.exists()
