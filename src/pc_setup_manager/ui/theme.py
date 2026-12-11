@@ -44,6 +44,8 @@ def stylesheet(dark: bool) -> str:
     QPushButton#primary {{ background: {ACCENT}; color: white; border: none; font-weight: 600; padding: 9px 30px; }}
     QPushButton#primary:hover {{ background: #2563eb; }}
     QPushButton#primary:disabled {{ background: #93b4ea; }}
+    QPushButton#launch {{ background: #16a34a; color: white; border: none; font-weight: 600; padding: 7px 22px; }}
+    QPushButton#launch:hover {{ background: #15803d; }}
     QComboBox, QLineEdit, QSpinBox {{ background: {c['input']}; border: 1px solid {c['border']}; border-radius: 8px; padding: 5px 8px; }}
     QComboBox:hover, QLineEdit:focus, QSpinBox:focus {{ border-color: {ACCENT}; }}
     QComboBox::drop-down {{ border: none; width: 26px; }}

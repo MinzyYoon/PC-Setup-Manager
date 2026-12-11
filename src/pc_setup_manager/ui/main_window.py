@@ -225,8 +225,12 @@ class MainWindow(QMainWindow):
         self.lbl_info.setWordWrap(True)
         self.lbl_info.setTextFormat(Qt.RichText)
         il.addWidget(self.lbl_info, 1)
-        self.btn_launch = QPushButton("실행")
-        self.btn_launch.setEnabled(False)
+        self.lbl_launch = QLabel()
+        self.lbl_launch.setStyleSheet("color: #d08a1c;")
+        il.addWidget(self.lbl_launch)
+        self.btn_launch = QPushButton("▶  실행")
+        self.btn_launch.setObjectName("launch")
+        self.btn_launch.setVisible(False)
         self.btn_launch.setToolTip("설치된 프로그램을 실행합니다")
         self.btn_launch.clicked.connect(self._launch_selected)
         il.addWidget(self.btn_launch)
@@ -387,11 +391,16 @@ class MainWindow(QMainWindow):
         if p is None:
             self._info_url = ""
             self.btn_site.setEnabled(False)
-            self.btn_launch.setEnabled(False)
+            self.btn_launch.setVisible(False)
+            self.lbl_launch.setText("")
             return
         self._info_key = p.key
         d = self.detections.get(p.key)
-        self.btn_launch.setEnabled(bool(d and d.installed))
+        installed = bool(d and d.installed)
+        self.btn_launch.setVisible(installed)
+        self.lbl_launch.setText("" if installed else
+                                ("미설치 · 체크하고 설치하면 실행할 수 있어요" if d and d.installed is False
+                                 else ("설치 여부 확인 불가" if d else "설치 상태 검사 전")))
         from html import escape
         tags = [INSTALL_TYPE_LABEL[p.install_type]]
         if p.required:
