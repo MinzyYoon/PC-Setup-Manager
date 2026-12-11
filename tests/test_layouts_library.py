@@ -142,3 +142,16 @@ def test_portable_root_detection(tmp_path, monkeypatch):
     assert self_archive.app_source() == (root.resolve(), "portable")
     (root / "PC_Setup.exe").unlink()
     assert paths.portable_root() is None
+
+
+def test_folder_presets_valid_for_both_modes(config_dir):
+    from pc_setup_manager.core import folder_presets, layouts
+
+    presets = folder_presets.load()
+    assert [p.key for p in presets] == ["standard", "simple", "artist", "ta", "developer"]
+    modes = layouts.load_active()
+    for p in presets:
+        personal, _ = folder_presets.build_mode(p, "personal", modes["personal"])
+        company, removed = folder_presets.build_mode(p, "company", modes["company"])
+        assert "00_PC_Setup" in personal.folders and not company.library.enabled
+        assert all("personal" not in f.lower() and "career" not in f.lower() for f in company.folders)

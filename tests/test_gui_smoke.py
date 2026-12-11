@@ -224,7 +224,7 @@ def test_winget_search_fills_id_and_verifies(app, monkeypatch):
     assert "Igara.Aseprite" in p["verification"].get("verified_ids", [])
 
 
-def test_year_folder_toggle(app, tmp_path, config_dir, templates_dir):
+def test_root_folder_and_folder_presets(app, tmp_path, config_dir, templates_dir):
     from pc_setup_manager.core.preset import SetupPreset
     from pc_setup_manager.ui.main_window import MainWindow
 
@@ -232,14 +232,24 @@ def test_year_folder_toggle(app, tmp_path, config_dir, templates_dir):
     w._headless = True
     w.chk_test.setChecked(True)
     w.ed_test.setText(str(tmp_path))
-    w.refresh_preview()
-    assert w.target().year_root.name == str(w.sp_year.value())
     w.ed_root.setText("Workspace")
-    w.chk_year.setChecked(False)
-    assert w.target().year_root == tmp_path / "Workspace" and w.sp_year.isHidden()
-    p = w.current_preset()
-    assert p.use_year is False and p.root_name == "Workspace"
+    w.refresh_preview()
+    assert w.target().year_root == tmp_path / "Workspace"
+    w.ed_root.setText("")
+    assert w.target().year_root == tmp_path
     w.ed_root.setText("a/b")
     assert w.target() is None
-    w.apply_preset(SetupPreset(mode="personal", test_root=str(tmp_path)))
-    assert w.chk_year.isChecked()
+    w.ed_root.setText("2026")
+    # 폴더 구조 프리셋: 개발자 → Repos 폴더, 회사 모드에서는 Personal 제외
+    w.cb_fpreset.setCurrentIndex(w.cb_fpreset.findData("developer"))
+    w._on_folder_preset()
+    descs = [i.action.describe() for i in w.plan.items]
+    assert any("02_Repos" in d for d in descs) and any("06_Personal" in d for d in descs)
+    w.rb_company.setChecked(True)
+    w.refresh_preview()
+    descs = [i.action.describe() for i in w.plan.items]
+    assert any("02_Repos" in d for d in descs) and not any("Personal" in d for d in descs)
+    assert "제외" in w.lbl_fpreset.text()
+    # 이전 형식(연도 사용) 구성 파일은 연도를 최상위 폴더 이름으로
+    w.apply_preset(SetupPreset(mode="personal", year=2027, test_root=str(tmp_path)))
+    assert w.ed_root.text() == "2027"
