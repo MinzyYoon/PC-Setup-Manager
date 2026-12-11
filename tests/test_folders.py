@@ -16,7 +16,7 @@ def _run(mode, tmp_path, config_dir, templates_dir, year=2026):
 def test_personal_structure(tmp_path, config_dir, templates_dir):
     plan, summary = _run("personal", tmp_path, config_dir, templates_dir)
     root = tmp_path / "2026"
-    for d in ("00_PC_Setup/Logs", "00_PC_Setup/Release", "01_Work", "02_Projects", "03_Career",
+    for d in ("00_PC_Setup/Logs", "00_PC_Setup/Release", "01_Work", "02_Projects", "03_Documents",
               "04_Personal", "99_Temp/Downloads", "99_Temp/Captures"):
         assert (root / d).is_dir(), d
     readme = (root / "00_PC_Setup/README.md").read_text(encoding="utf-8")

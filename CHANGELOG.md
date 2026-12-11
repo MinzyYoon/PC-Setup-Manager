@@ -1,5 +1,11 @@
 # 변경 이력
 
+## [0.3.36] - 2026-12-11 · 기본 폴더 구조 일반화 + PC_Minzy 프리셋
+
+### 변경
+- 기본 폴더 구조를 일반적인 구조로: 01_Work, 02_Projects, 03_Documents, 04_Personal, 05_Archive, 99_Temp(Downloads·Captures·Recordings·Unsorted). Library 없음
+- 기존 구조는 폴더 구조 프리셋 'PC_Minzy'로 이동 (03_Career, 04_Personal/Photos·Videos·Documents, 누적 Library 포함)
+
 ## [0.3.35] - 2026-12-11 · 00_PC_Setup 단순화
 
 ### 변경

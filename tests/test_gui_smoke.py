@@ -110,6 +110,7 @@ def test_run_scopes(app, tmp_path, config_dir, templates_dir):
     w.chk_test.setChecked(True)
     w.ed_test.setText(str(tmp_path))
     w.sp_year.setValue(2026)
+    w.cb_fpreset.setCurrentIndex(w.cb_fpreset.findData("pc_minzy"))  # Library가 있는 구조
     w.refresh_preview()
     from pc_setup_manager.core.actions import Plan
     from pc_setup_manager.core.installer import build_install_plan
@@ -133,14 +134,14 @@ def test_folder_editor_save(app, monkeypatch):
     from pc_setup_manager.core import layouts
     from pc_setup_manager.ui.folder_editor import FolderLayoutDialog
 
-    monkeypatch.setattr(QInputDialog, "getText", staticmethod(lambda *a, **k: ("05_Archive", True)))
+    monkeypatch.setattr(QInputDialog, "getText", staticmethod(lambda *a, **k: ("06_Extra", True)))
     monkeypatch.setattr(QMessageBox, "question", staticmethod(lambda *a, **k: QMessageBox.Yes))
     monkeypatch.setattr(QMessageBox, "information", staticmethod(lambda *a, **k: None))
     dlg = FolderLayoutDialog(layouts.load_active_dict())
     tab = dlg.mode_tabs["personal"]
     tab.add_top()
     top = [tab.tree.topLevelItem(i).text(0) for i in range(tab.tree.topLevelItemCount())]
-    assert "05_Archive" in top
+    assert "06_Extra" in top
     item = next(tab.tree.topLevelItem(i) for i in range(tab.tree.topLevelItemCount())
                 if tab.tree.topLevelItem(i).text(0) == "04_Personal")
     tab.tree.setCurrentItem(item)
@@ -148,7 +149,7 @@ def test_folder_editor_save(app, monkeypatch):
     dlg._save()
     assert dlg.saved
     f = layouts.load_active()["personal"].folders
-    assert "05_Archive" in f and "04_Personal" not in f
+    assert "06_Extra" in f and "04_Personal" not in f
 
 
 def test_role_preset_and_required_column(app, config_dir, templates_dir):

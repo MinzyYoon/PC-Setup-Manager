@@ -59,7 +59,7 @@ def test_company_mode_excludes_career_personal(config_dir):
     company = layouts.load_mode("company", config_dir)
     personal = layouts.load_mode("personal", config_dir)
     assert not any(f.startswith(("03_Career", "04_Personal")) for f in company.folders)
-    assert "03_Career" in personal.folders and "04_Personal" in personal.folders
+    assert "04_Personal" in personal.folders and "03_Documents" in personal.folders
     assert "00_PC_Setup/Release" in company.folders
 
 

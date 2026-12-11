@@ -22,8 +22,14 @@ def test_creates_everything_without_existing_parents(tmp_path, templates_dir):
     assert s[Status.FAILED] == 0 and (base / "2026" / "99_Temp" / "Unsorted").is_dir()
 
 
+def _minzy(mode="personal"):
+    from pc_setup_manager.core import folder_presets
+    fp = next(p for p in folder_presets.load() if p.key == "pc_minzy")
+    return folder_presets.build_mode(fp, mode, layouts.load_active()[mode])[0]
+
+
 def test_library_created_once_and_reused_next_year(tmp_path, templates_dir):
-    mode = layouts.load_active()["personal"]
+    mode = _minzy()
     plan, _ = _run(mode, tmp_path, 2026, templates_dir)
     lib = plan.meta["library_target"]
     assert lib == tmp_path / "2026" / "02_Projects" / "00_Library"
@@ -149,10 +155,19 @@ def test_folder_presets_valid_for_both_modes(config_dir):
     from pc_setup_manager.core import folder_presets, layouts
 
     presets = folder_presets.load()
-    assert [p.key for p in presets] == ["standard", "simple", "artist", "ta", "developer"]
+    assert [p.key for p in presets] == ["standard", "simple", "artist", "ta", "developer", "pc_minzy"]
     modes = layouts.load_active()
     for p in presets:
         personal, _ = folder_presets.build_mode(p, "personal", modes["personal"])
         company, removed = folder_presets.build_mode(p, "company", modes["company"])
         assert "00_PC_Setup" in personal.folders and not company.library.enabled
         assert all("personal" not in f.lower() and "career" not in f.lower() for f in company.folders)
+
+
+def test_pc_minzy_preset_keeps_original_structure():
+    m = _minzy()
+    for f in ("03_Career", "04_Personal/Photos", "04_Personal/Videos", "99_Temp/Recordings"):
+        assert f in m.folders
+    assert m.library.enabled
+    c = _minzy("company")
+    assert not any(f.startswith(("03_Career", "04_Personal")) for f in c.folders) and not c.library.enabled

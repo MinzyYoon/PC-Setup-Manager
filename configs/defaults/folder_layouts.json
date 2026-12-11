@@ -10,8 +10,9 @@
         "00_PC_Setup/Release",
         "01_Work",
         "02_Projects",
-        "03_Career",
+        "03_Documents",
         "04_Personal",
+        "05_Archive",
         "99_Temp",
         "99_Temp/Downloads",
         "99_Temp/Captures",
@@ -23,8 +24,7 @@
         "00_PC_Setup/INSTALL_LIST.md": "pc_setup/INSTALL_LIST.md"
       },
       "library": {
-        "enabled": true,
-        "default_relative": "02_Projects/00_Library",
+        "enabled": false,
         "subfolders": []
       }
     },
@@ -37,6 +37,8 @@
         "00_PC_Setup/Release",
         "01_Work",
         "02_Projects",
+        "03_Documents",
+        "05_Archive",
         "99_Temp",
         "99_Temp/Downloads",
         "99_Temp/Captures",
