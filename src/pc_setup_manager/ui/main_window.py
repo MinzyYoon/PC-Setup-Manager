@@ -265,6 +265,14 @@ class MainWindow(QMainWindow):
             self.cb_filter.addItem(lab, key)
         self.cb_filter.currentIndexChanged.connect(self._apply_filter)
         prow.addWidget(self.cb_filter)
+        self.btn_all = QPushButton("전체 선택")
+        self.btn_all.setToolTip("지금 목록에 보이는 프로그램을 모두 체크합니다 (보기 필터 기준, 회사 PC는 승인된 것만)")
+        self.btn_all.clicked.connect(lambda: self.set_all_checked(True))
+        prow.addWidget(self.btn_all)
+        self.btn_none = QPushButton("전체 해제")
+        self.btn_none.setToolTip("지금 목록에 보이는 프로그램의 체크를 모두 뺍니다")
+        self.btn_none.clicked.connect(lambda: self.set_all_checked(False))
+        prow.addWidget(self.btn_none)
         prow.addStretch(1)
         self.lbl_prog_sum = QLabel()
         prow.addWidget(self.lbl_prog_sum)
@@ -1113,6 +1121,22 @@ class MainWindow(QMainWindow):
         if p.official_url:
             lines.append("공식: " + p.official_url)
         return "\n".join(lines)
+
+    def set_all_checked(self, on: bool) -> int:
+        """목록에 보이는(필터 통과) 선택 가능한 프로그램을 모두 체크/해제. 바뀐 개수를 돌려준다."""
+        n = 0
+        self.tree_prog.blockSignals(True)
+        for it in self.items_by_key.values():
+            if it.isHidden() or (it.parent() and it.parent().isHidden()) or not (it.flags() & Qt.ItemIsEnabled):
+                continue
+            want = Qt.Checked if on else Qt.Unchecked
+            if it.checkState(COL_NAME) != want:
+                it.setCheckState(COL_NAME, want)
+                n += 1
+        self.tree_prog.blockSignals(False)
+        self.tree_prog.viewport().update()
+        self._update_prog_summary()
+        return n
 
     def _on_prog_item_changed(self, *_):
         self._update_prog_summary()

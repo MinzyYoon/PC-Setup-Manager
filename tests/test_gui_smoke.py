@@ -415,3 +415,21 @@ def test_update_button_and_preset_menu(app, config_dir, templates_dir):
     w._on_update_checked(None, "offline", quiet=True)  # 실패해도 조용히
     texts = [a.text() for a in w.btn_role_menu.menu().actions()]
     assert "프리셋 내보내기 (파일로 저장)…" in texts and "프리셋 가져오기 (파일에서)…" in texts
+
+
+def test_select_all_and_none(app, config_dir, templates_dir):
+    w = MainWindow(config_dir, templates_dir)
+    w._headless = True
+    w.set_all_checked(True)
+    assert len(w.selected_programs()) == len(w.items_by_key)
+    w.set_all_checked(False)
+    assert w.selected_programs() == []
+    # 보기 필터에 걸린 것만
+    w.cb_filter.setCurrentIndex(w.cb_filter.findData("installed"))
+    w.set_all_checked(True)
+    assert w.selected_programs() == []  # 설치 감지 전이라 설치됨 항목 없음
+    w.cb_filter.setCurrentIndex(0)
+    # 회사 PC는 승인된 것만
+    w.rb_company.setChecked(True)
+    w.set_all_checked(True)
+    assert all(p.selectable_in("company") for p, _ in w.selected_programs())
