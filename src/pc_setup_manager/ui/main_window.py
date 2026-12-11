@@ -1612,6 +1612,55 @@ class MainWindow(QMainWindow):
             except OSError:
                 pass
 
+    # ----------------------------------------------------------- 중단된 설치 이어하기
+    @staticmethod
+    def pending_path() -> Path:
+        return paths.user_data_dir() / "_pending_install.json"
+
+    def _save_pending(self, install_plan: Plan) -> None:
+        """설치 시작 시 선택을 저장해 둔다. 정상적으로 끝나면 지우고, 앱이 중간에 꺼지면 다음 실행 때 이어서 할 수 있다."""
+        if not any(i.check is Check.TODO for i in install_plan.items):
+            return
+        p = self.pending_path()
+        try:
+            p.unlink(missing_ok=True)
+            save_preset(self.current_preset(), p)
+        except OSError as e:
+            self.append_log(f"이어하기 정보를 저장하지 못했어요: {e}")
+
+    def _clear_pending(self) -> None:
+        try:
+            self.pending_path().unlink(missing_ok=True)
+        except OSError:
+            pass
+
+    def offer_pending_resume(self, ask=None) -> bool:
+        """지난 설치가 끝나지 않았으면 그때 선택을 불러올지 묻는다. 불러왔으면 True."""
+        p = self.pending_path()
+        if not p.is_file():
+            return False
+        try:
+            preset = load_preset(p)
+        except (cfg.ConfigError, OSError):
+            self._clear_pending()
+            return False
+        n = sum(1 for c in preset.programs.values() if c.selected)
+        when = preset.saved_at.replace("T", " ")[:16]
+        if ask is None:
+            if getattr(self, "_headless", False):
+                return False
+            ask = lambda: QMessageBox.question(  # noqa: E731
+                self, "설치 이어하기",
+                f"지난번 설치({when}, 프로그램 {n}개 선택)가 끝까지 진행되지 않았어요.\n\n"
+                "그때 선택을 다시 불러올까요? 이미 설치된 것은 건너뛰고 남은 것만 설치돼요.\n"
+                "(불러온 뒤 '설치 시작'을 누르면 이어서 진행해요)") == QMessageBox.Yes
+        ok = ask()
+        if ok:
+            self.apply_preset(preset)
+            self.append_log(f"지난번 설치 선택을 불러왔어요 ({when}). '설치 시작'을 누르면 남은 것만 설치해요")
+        self._clear_pending()
+        return bool(ok)
+
     def run_plan(self, folder_plan: Plan | None = None, install_plan: Plan | None = None) -> None:
         folder_plan = folder_plan if folder_plan is not None else self.plan
         if install_plan is None:
@@ -1634,6 +1683,7 @@ class MainWindow(QMainWindow):
         self._run_started = time.monotonic()
         self._run_text = (f"진행 중 0 / {len(combined.items)}", self._next_label(0))
         self._tick.start()
+        self._save_pending(install_plan)
         self._prepare_live_list(combined)
         self._update_status()
         self.executor = Executor(self.logger)
@@ -1817,6 +1867,7 @@ class MainWindow(QMainWindow):
 
     def _on_exec_done(self, summary: Counter) -> None:
         self._tick.stop()
+        self._clear_pending()
         if getattr(self, "_progress_dlg", None) is not None:
             self._progress_dlg.finish()
         self.running = False

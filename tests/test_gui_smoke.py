@@ -459,3 +459,26 @@ def test_live_progress_in_list(app, tmp_path, config_dir, templates_dir):
     dlg = w._progress_dlg
     assert dlg.done == 2 and all("직접 설치" in dlg.items[k].text(1) for k in (first, second))
     assert "설치 끝" in dlg.head.text()
+
+
+def test_pending_install_resume(app, config_dir, templates_dir):
+    from pc_setup_manager.core.actions import Plan
+    from pc_setup_manager.core.installer import build_install_plan
+    w = MainWindow(config_dir, templates_dir)
+    w._headless = True
+    w.set_all_checked(False)
+    w.items_by_key["ocam"].setCheckState(COL_NAME, Qt.Checked)
+    ip = build_install_plan(w.selected_programs(), w._new_context())
+    w._save_pending(ip)
+    assert w.pending_path().is_file()
+    # 앱이 꺼졌다가 다시 켜진 상황
+    w2 = MainWindow(config_dir, templates_dir)
+    w2._headless = True
+    w2.set_all_checked(False)
+    assert w2.offer_pending_resume(ask=lambda: True)
+    assert [p.key for p, _ in w2.selected_programs()] == ["ocam"]
+    assert not w2.pending_path().exists()
+    # 정상 종료하면 지워짐
+    w.run_plan(Plan("없음"), ip)
+    _wait(app, lambda: not w.running)
+    assert not w.pending_path().exists()

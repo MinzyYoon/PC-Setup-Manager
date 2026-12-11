@@ -46,4 +46,6 @@ def main() -> int:
     if resume:
         win.resume_selection(resume)
     win.show()
+    if not resume:
+        win.offer_pending_resume()  # 지난 설치가 중간에 끊겼으면 이어하기 제안
     return app.exec()
