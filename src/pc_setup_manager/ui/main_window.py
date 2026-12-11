@@ -333,7 +333,7 @@ class MainWindow(QMainWindow):
         mm.addSeparator()
         self.act_log = mm.addAction("실행 로그 보기")
         self.act_log.setCheckable(True)
-        self.act_log.toggled.connect(lambda on: self.log.setVisible(on))
+
         mm.addAction("정보 / 라이선스…", self._show_about)
         self.chk_dark = mm.addAction("다크 모드")
         self.chk_dark.setCheckable(True)
@@ -371,12 +371,21 @@ class MainWindow(QMainWindow):
         prow2.addWidget(self.progress, 2)
         self.lbl_result = QLabel("대기 중")
         prow2.addWidget(self.lbl_result, 3)
+        self.btn_log = QToolButton()
+        self.btn_log.setCheckable(True)
+        self.btn_log.setText("로그 ▸")
+        self.btn_log.setToolTip("실행 로그 보기/숨기기")
+        prow2.addWidget(self.btn_log)
         v.addLayout(prow2)
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
-        self.log.setMaximumHeight(150)
+        self.log.setMaximumHeight(170)
         self.log.setVisible(False)
         v.addWidget(self.log)
+        self.btn_log.toggled.connect(self._set_log_visible)
+        self.act_log.toggled.connect(lambda on: self.btn_log.setChecked(on))
+        if app_settings.load().get("show_log"):
+            self.btn_log.setChecked(True)
         self.setCentralWidget(root)
 
         self.lbl_env = QLabel("환경 확인 중…")
@@ -598,6 +607,13 @@ class MainWindow(QMainWindow):
                 QMessageBox.warning(self, "AI 도구 목록", str(e))
         self._fill_ai_tools()
 
+    def _set_log_visible(self, on: bool) -> None:
+        self.log.setVisible(on)
+        self.btn_log.setText("로그 ▾" if on else "로그 ▸")
+        if self.act_log.isChecked() != on:
+            self.act_log.setChecked(on)
+        app_settings.save(show_log=on)
+
     def launch_program(self, key: str) -> str:
         """설치된 프로그램 실행 (시작 메뉴 바로가기 → 실행 파일 → 설치 폴더). 반환: 결과 메시지."""
         from ..core.launcher import find_launch_target
@@ -735,6 +751,8 @@ class MainWindow(QMainWindow):
 
     def append_log(self, msg: str) -> None:
         self.log.appendPlainText(f"[{datetime.now():%H:%M:%S}] {msg}")
+        if hasattr(self, "btn_log") and not self.btn_log.isChecked():
+            self.statusBar().showMessage(msg, 8000)  # 로그를 닫아 둔 상태에서도 최근 한 줄은 아래에 잠깐 표시
 
     def _load_drives(self) -> None:
         current = self.cb_drive.currentData()
@@ -1649,7 +1667,7 @@ class MainWindow(QMainWindow):
     def about_text(self) -> str:
         return (f"<h3>{APP_NAME} {__version__}</h3>"
                 "<p>개인·회사 PC의 폴더 구조와 프로그램 설치를 한 번에 세팅하는 도구입니다.</p>"
-                "<p><b>라이선스</b>: MIT (자유롭게 사용·수정·재배포 가능, 저작권 표시 유지)</p>"
+                "<p>만든 사람: minzyyoon · <b>라이선스</b>: MIT (자유롭게 사용·수정·재배포 가능, 저작권 표시 유지)</p>"
                 "<p><b>함께 들어 있는 구성 요소</b><br>"
                 "· Qt for Python (PySide6) — LGPL-3.0, 수정 없이 사용, 소스: code.qt.io<br>"
                 "· Python 3.13 — PSF License</p>"
