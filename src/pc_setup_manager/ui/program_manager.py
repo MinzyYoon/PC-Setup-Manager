@@ -99,6 +99,10 @@ class ProgramManagerDialog(QDialog):
         self.chk_personal = QCheckBox("개인 PC에서 사용")
         f1.addRow("key", self.lbl_key)
         f1.addRow("이름", self.ed_name)
+        self.ed_desc = QLineEdit()
+        self.ed_desc.setMaxLength(200)
+        self.ed_desc.setPlaceholderText("어떤 프로그램인지 한 줄 설명 (예: 레퍼런스 이미지 무드보드 툴)")
+        f1.addRow("설명", self.ed_desc)
         f1.addRow("카테고리", self.cb_cat)
         f1.addRow("분류", self.chk_required)
         f1.addRow("", self.chk_default)
@@ -292,6 +296,7 @@ class ProgramManagerDialog(QDialog):
         self.form_widget.setEnabled(True)
         self.lbl_key.setText(p["key"])
         self.ed_name.setText(p.get("name", ""))
+        self.ed_desc.setText(p.get("description", ""))
         self.cb_cat.setCurrentIndex(max(self.cb_cat.findData(p.get("category")), 0))
         self.chk_required.setChecked(bool(p.get("required")))
         self.chk_default.setChecked(bool(p.get("default_selected", {}).get("personal")))
@@ -376,6 +381,7 @@ class ProgramManagerDialog(QDialog):
         if p is None:
             return
         p["name"] = self.ed_name.text().strip()
+        p["description"] = self.ed_desc.text().strip()
         p["category"] = self.cb_cat.currentData()
         p["required"] = self.chk_required.isChecked()
         p.setdefault("default_selected", {})["personal"] = self.chk_default.isChecked()

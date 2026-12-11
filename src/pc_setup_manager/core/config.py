@@ -63,6 +63,10 @@ class Program:
     raw: dict[str, Any] = field(default_factory=dict, repr=False)
 
     @property
+    def description(self) -> str:
+        return str(self.raw.get("description", "") or "")
+
+    @property
     def package_verified(self) -> bool:
         """검증된 winget ID인지. 검증 당시 ID 목록(verified_ids)과 지금 ID가 같아야 한다
         (JSON을 직접 고쳐 ID를 바꾸면 자동으로 미검증 처리)."""
@@ -164,6 +168,9 @@ def parse_catalog(data: dict) -> ProgramCatalog:
         if itype == "MANUAL" and method != "manual":
             raise ConfigError(f"{where}: MANUAL 항목의 installer.method는 manual이어야 합니다")
         _validate_installer(where, itype, installer)
+        desc = p.get("description", "")
+        if not isinstance(desc, str) or len(desc) > 200 or "\n" in desc:
+            raise ConfigError(f"{where}: 설명은 200자 이내 한 줄 문자열이어야 합니다")
         url = p.get("official_url", "")
         if url and not URL_RE.match(url):
             raise ConfigError(f"{where}: 공식 다운로드 URL은 https://로 시작하는 올바른 주소여야 합니다")

@@ -49,6 +49,7 @@
     {
       "key": "chrome",
       "name": "Google Chrome",
+      "description": "구글 웹 브라우저. 대부분의 웹 서비스·사내 툴을 여는 기본 브라우저",
       "category": "basic",
       "required": true,
       "default_selected": {
@@ -98,6 +99,7 @@
     {
       "key": "alcapture",
       "name": "알캡처",
+      "description": "이스트소프트의 화면 캡처 프로그램. 영역·스크롤 캡처, 간단한 편집",
       "category": "basic",
       "required": true,
       "default_selected": {
@@ -140,6 +142,7 @@
     {
       "key": "7zip",
       "name": "7-Zip",
+      "description": "무료 압축 프로그램. zip·7z·rar 등 거의 모든 압축 형식 지원",
       "category": "basic",
       "required": true,
       "default_selected": {
@@ -187,6 +190,7 @@
     {
       "key": "everything",
       "name": "Everything",
+      "description": "PC 전체 파일을 이름으로 즉시 찾는 초고속 검색 도구",
       "category": "basic",
       "required": true,
       "default_selected": {
@@ -234,6 +238,7 @@
     {
       "key": "powertoys",
       "name": "Microsoft PowerToys",
+      "description": "마이크로소프트의 윈도우 생산성 도구 모음 (창 배치, 색상 추출, 일괄 이름 변경 등)",
       "category": "basic",
       "required": true,
       "default_selected": {
@@ -282,6 +287,7 @@
     {
       "key": "notepadpp",
       "name": "Notepad++",
+      "description": "가벼운 텍스트·코드 편집기. 로그·설정 파일 확인용",
       "category": "basic",
       "required": true,
       "default_selected": {
@@ -329,6 +335,7 @@
     {
       "key": "pureref",
       "name": "PureRef",
+      "description": "레퍼런스 이미지를 한 화면에 모아 보는 무드보드 툴 (아티스트 필수급)",
       "category": "basic",
       "required": false,
       "default_selected": {
@@ -371,6 +378,7 @@
     {
       "key": "obs",
       "name": "OBS Studio",
+      "description": "무료 화면 녹화·방송 프로그램. 작업 과정 녹화, 데모 영상 제작",
       "category": "basic",
       "required": false,
       "default_selected": {
@@ -420,6 +428,7 @@
     {
       "key": "vlc",
       "name": "VLC",
+      "description": "거의 모든 영상·음성 형식을 재생하는 무료 미디어 플레이어",
       "category": "basic",
       "required": false,
       "default_selected": {
@@ -467,6 +476,7 @@
     {
       "key": "sharex",
       "name": "ShareX",
+      "description": "무료 캡처·GIF 녹화 도구. 캡처 후 자동 업로드·공유",
       "category": "basic",
       "required": false,
       "default_selected": {
@@ -516,6 +526,7 @@
     {
       "key": "bandizip",
       "name": "반디집 (Bandizip)",
+      "description": "국내에서 많이 쓰는 압축 프로그램. 한글 파일명 문제 적음 (기업은 유료)",
       "category": "basic",
       "required": false,
       "default_selected": {
@@ -563,6 +574,7 @@
     {
       "key": "honeyview",
       "name": "꿀뷰 (Honeyview)",
+      "description": "빠른 이미지 뷰어. 폴더 단위 넘겨보기, 압축 파일 안 이미지 보기",
       "category": "basic",
       "required": false,
       "default_selected": {
@@ -610,6 +622,7 @@
     {
       "key": "msoffice",
       "name": "Microsoft 365 (Word·Excel·PowerPoint)",
+      "description": "Word·Excel·PowerPoint·Outlook. 문서·엑셀 작업의 표준",
       "category": "office",
       "required": false,
       "default_selected": {
@@ -659,6 +672,7 @@
     {
       "key": "hancom",
       "name": "한컴오피스 (한글)",
+      "description": "한글(HWP) 문서 작성 프로그램. 공공기관·국내 문서에 필요",
       "category": "office",
       "required": false,
       "default_selected": {
@@ -701,6 +715,7 @@
     {
       "key": "hancom_viewer",
       "name": "한컴오피스 Viewer (무료)",
+      "description": "한글(HWP) 문서를 무료로 열어보고 인쇄하는 뷰어",
       "category": "office",
       "required": false,
       "default_selected": {
@@ -743,6 +758,7 @@
     {
       "key": "acrobat_reader",
       "name": "Adobe Acrobat Reader (PDF)",
+      "description": "PDF 열기·주석·서명용 무료 뷰어",
       "category": "office",
       "required": false,
       "default_selected": {
@@ -790,6 +806,7 @@
     {
       "key": "teamviewer",
       "name": "TeamViewer",
+      "description": "원격 접속·원격 지원 도구. 다른 PC 화면을 보고 조작",
       "category": "office",
       "required": false,
       "default_selected": {
@@ -839,6 +856,7 @@
     {
       "key": "anydesk",
       "name": "AnyDesk",
+      "description": "가벼운 원격 접속 도구. 원격 지원·재택 접속",
       "category": "office",
       "required": false,
       "default_selected": {
@@ -881,6 +899,7 @@
     {
       "key": "discord",
       "name": "Discord",
+      "description": "음성·채팅 커뮤니티 메신저. 게임 업계·인디팀에서 많이 사용",
       "category": "comm",
       "required": false,
       "default_selected": {
@@ -930,6 +949,7 @@
     {
       "key": "slack",
       "name": "Slack",
+      "description": "업무용 채널 메신저. 팀 협업·알림 연동의 표준",
       "category": "comm",
       "required": false,
       "default_selected": {
@@ -979,6 +999,7 @@
     {
       "key": "notion",
       "name": "Notion",
+      "description": "문서·위키·작업 관리를 한곳에. 기획서·회의록·일정 정리",
       "category": "comm",
       "required": false,
       "default_selected": {
@@ -1028,6 +1049,7 @@
     {
       "key": "kakaotalk",
       "name": "카카오톡",
+      "description": "국내 대표 메신저 PC 버전",
       "category": "comm",
       "required": false,
       "default_selected": {
@@ -1077,6 +1099,7 @@
     {
       "key": "teams",
       "name": "Microsoft Teams",
+      "description": "마이크로소프트 업무 메신저·화상회의. Microsoft 365 쓰는 회사에서 사용",
       "category": "comm",
       "required": false,
       "default_selected": {
@@ -1126,6 +1149,7 @@
     {
       "key": "zoom",
       "name": "Zoom",
+      "description": "화상회의 프로그램. 외부 미팅·면접에 자주 사용",
       "category": "comm",
       "required": false,
       "default_selected": {
@@ -1175,6 +1199,7 @@
     {
       "key": "googledrive",
       "name": "Google Drive (데스크톱)",
+      "description": "구글 드라이브를 PC 폴더처럼 동기화",
       "category": "comm",
       "required": false,
       "default_selected": {
@@ -1225,6 +1250,7 @@
     {
       "key": "dropbox",
       "name": "Dropbox",
+      "description": "클라우드 파일 동기화·공유. 외부 협력사와 파일 주고받기",
       "category": "comm",
       "required": false,
       "default_selected": {
@@ -1275,6 +1301,7 @@
     {
       "key": "miro",
       "name": "Miro",
+      "description": "온라인 화이트보드. 아이디어 정리, 플로우차트, 무드보드 협업",
       "category": "comm",
       "required": false,
       "default_selected": {
@@ -1324,6 +1351,7 @@
     {
       "key": "frameio",
       "name": "Frame.io Drive",
+      "description": "영상·이미지 리뷰/피드백 공유 툴 (Adobe). 프레임 단위 코멘트",
       "category": "comm",
       "required": false,
       "default_selected": {
@@ -1373,6 +1401,7 @@
     {
       "key": "jandi",
       "name": "잔디 (JANDI)",
+      "description": "국내 업무용 협업 메신저 (토픽 단위 대화)",
       "category": "comm",
       "required": false,
       "default_selected": {
@@ -1422,6 +1451,7 @@
     {
       "key": "naverworks",
       "name": "네이버웍스 (NAVER WORKS)",
+      "description": "네이버의 업무용 메신저·메일·캘린더",
       "category": "comm",
       "required": false,
       "default_selected": {
@@ -1471,6 +1501,7 @@
     {
       "key": "telegram",
       "name": "Telegram",
+      "description": "빠르고 가벼운 메신저. 해외 커뮤니티·봇 알림용",
       "category": "comm",
       "required": false,
       "default_selected": {
@@ -1520,6 +1551,7 @@
     {
       "key": "google_workspace",
       "name": "Google Workspace (Chat·Meet·Docs, 웹)",
+      "description": "Gmail·Google Chat·Meet·Docs·Sheets. 브라우저에서 사용 (설치 없음)",
       "category": "comm",
       "required": false,
       "default_selected": {
@@ -1559,6 +1591,7 @@
     {
       "key": "jira_confluence",
       "name": "Jira · Confluence (웹)",
+      "description": "Jira(일감·버그 관리)와 Confluence(사내 위키). 브라우저에서 사용",
       "category": "comm",
       "required": false,
       "default_selected": {
@@ -1598,6 +1631,7 @@
     {
       "key": "git",
       "name": "Git for Windows",
+      "description": "버전 관리 시스템 Git과 Git Bash. 코드·설정 이력 관리의 기본",
       "category": "dev",
       "required": true,
       "default_selected": {
@@ -1651,6 +1685,7 @@
     {
       "key": "gitlfs",
       "name": "Git LFS",
+      "description": "Git에서 텍스처·FBX 같은 대용량 파일을 다루기 위한 확장",
       "category": "dev",
       "required": false,
       "default_selected": {
@@ -1706,6 +1741,7 @@
     {
       "key": "githubdesktop",
       "name": "GitHub Desktop",
+      "description": "GitHub를 클릭으로 쓰는 Git 클라이언트. 입문자에게 추천",
       "category": "dev",
       "required": false,
       "default_selected": {
@@ -1756,6 +1792,7 @@
     {
       "key": "vscode",
       "name": "Visual Studio Code",
+      "description": "마이크로소프트의 무료 코드 편집기. 파이썬·셰이더·스크립트 작업",
       "category": "dev",
       "required": true,
       "default_selected": {
@@ -1809,6 +1846,7 @@
     {
       "key": "gitlens",
       "name": "GitLens (VS Code 확장)",
+      "description": "VS Code에서 줄별 작성자·커밋 이력을 보여주는 확장",
       "category": "dev",
       "required": false,
       "default_selected": {
@@ -1854,6 +1892,7 @@
     {
       "key": "visualstudio",
       "name": "Visual Studio Community",
+      "description": "C++ 개발 IDE. Unreal Engine 빌드·디버깅에 필수",
       "category": "dev",
       "required": false,
       "default_selected": {
@@ -1922,6 +1961,7 @@
     {
       "key": "python",
       "name": "Python",
+      "description": "파이썬 언어. DCC 툴 자동화·파이프라인 스크립트",
       "category": "dev",
       "required": true,
       "default_selected": {
@@ -1998,6 +2038,7 @@
     {
       "key": "nodejs",
       "name": "Node.js LTS",
+      "description": "자바스크립트 런타임. 웹 툴·AI CLI(Claude Code 등) 실행에 필요",
       "category": "dev",
       "required": false,
       "default_selected": {
@@ -2049,6 +2090,7 @@
     {
       "key": "terminal",
       "name": "Windows Terminal",
+      "description": "윈도우 공식 터미널. PowerShell·CMD·WSL을 탭으로",
       "category": "dev",
       "required": true,
       "default_selected": {
@@ -2096,6 +2138,7 @@
     {
       "key": "cmake",
       "name": "CMake",
+      "description": "C/C++ 프로젝트 빌드 설정 도구",
       "category": "dev",
       "required": false,
       "default_selected": {
@@ -2147,6 +2190,7 @@
     {
       "key": "p4v",
       "name": "Perforce P4V",
+      "description": "Perforce(헬릭스 코어) 클라이언트. 게임 회사 대용량 버전 관리의 표준",
       "category": "dev",
       "required": false,
       "default_selected": {
@@ -2196,6 +2240,7 @@
     {
       "key": "rider",
       "name": "JetBrains Rider",
+      "description": "JetBrains의 C#·C++ IDE. Unity·Unreal 개발에 인기",
       "category": "dev",
       "required": false,
       "default_selected": {
@@ -2245,6 +2290,7 @@
     {
       "key": "fork",
       "name": "Fork (Git 클라이언트)",
+      "description": "빠르고 깔끔한 Git GUI 클라이언트 (평가판 후 유료)",
       "category": "dev",
       "required": false,
       "default_selected": {
@@ -2293,6 +2339,7 @@
     {
       "key": "sourcetree",
       "name": "Sourcetree",
+      "description": "Atlassian의 무료 Git GUI 클라이언트",
       "category": "dev",
       "required": false,
       "default_selected": {
@@ -2341,6 +2388,7 @@
     {
       "key": "winmerge",
       "name": "WinMerge",
+      "description": "파일·폴더 비교/병합 도구. 설정이나 코드 차이 확인",
       "category": "dev",
       "required": false,
       "default_selected": {
@@ -2388,6 +2436,7 @@
     {
       "key": "dotnet_sdk",
       "name": ".NET SDK 10",
+      "description": ".NET(C#) 개발 도구. 각종 툴 빌드·실행에 필요",
       "category": "dev",
       "required": false,
       "default_selected": {
@@ -2435,6 +2484,7 @@
     {
       "key": "windbg",
       "name": "WinDbg",
+      "description": "마이크로소프트 디버거. 크래시 덤프 분석",
       "category": "dev",
       "required": false,
       "default_selected": {
@@ -2482,6 +2532,7 @@
     {
       "key": "docker",
       "name": "Docker Desktop",
+      "description": "컨테이너 실행 도구. 서버·빌드 환경을 똑같이 재현",
       "category": "dev",
       "required": false,
       "default_selected": {
@@ -2532,6 +2583,7 @@
     {
       "key": "blender",
       "name": "Blender",
+      "description": "무료 오픈소스 3D 툴. 모델링·스컬팅·렌더링·애니메이션",
       "category": "art",
       "required": false,
       "default_selected": {
@@ -2601,6 +2653,7 @@
     {
       "key": "creativecloud",
       "name": "Adobe Creative Cloud",
+      "description": "Adobe 앱(포토샵 등)을 설치·관리하는 런처. Adobe 앱 설치 전 필요",
       "category": "art",
       "required": false,
       "default_selected": {
@@ -2651,6 +2704,7 @@
     {
       "key": "photoshop",
       "name": "Adobe Photoshop",
+      "description": "이미지 편집·텍스처 페인팅의 표준",
       "category": "art",
       "required": false,
       "default_selected": {
@@ -2695,6 +2749,7 @@
     {
       "key": "substance_painter",
       "name": "Substance 3D Painter",
+      "description": "3D 모델에 직접 칠하는 텍스처링 툴 (게임 텍스처 표준)",
       "category": "art",
       "required": false,
       "default_selected": {
@@ -2739,6 +2794,7 @@
     {
       "key": "substance_designer",
       "name": "Substance 3D Designer",
+      "description": "노드 기반 절차적 머티리얼·텍스처 제작 툴",
       "category": "art",
       "required": false,
       "default_selected": {
@@ -2783,6 +2839,7 @@
     {
       "key": "maya",
       "name": "Autodesk Maya",
+      "description": "Autodesk의 3D 애니메이션·모델링 툴. 게임·영화 업계 표준",
       "category": "art",
       "required": false,
       "default_selected": {
@@ -2825,6 +2882,7 @@
     {
       "key": "3dsmax",
       "name": "Autodesk 3ds Max",
+      "description": "Autodesk의 3D 모델링 툴. 배경·하드서피스·건축 시각화에 강함",
       "category": "art",
       "required": false,
       "default_selected": {
@@ -2867,6 +2925,7 @@
     {
       "key": "zbrush",
       "name": "Maxon ZBrush",
+      "description": "디지털 스컬핑 툴. 캐릭터·크리처 고해상도 조형",
       "category": "art",
       "required": false,
       "default_selected": {
@@ -2909,6 +2968,7 @@
     {
       "key": "houdini",
       "name": "SideFX Houdini",
+      "description": "절차적 3D·VFX 툴. 시뮬레이션·이펙트·PCG",
       "category": "art",
       "required": false,
       "default_selected": {
@@ -2951,6 +3011,7 @@
     {
       "key": "marmoset",
       "name": "Marmoset Toolbag",
+      "description": "실시간 렌더러. 포트폴리오 렌더·텍스처 베이킹",
       "category": "art",
       "required": false,
       "default_selected": {
@@ -2993,6 +3054,7 @@
     {
       "key": "krita",
       "name": "Krita",
+      "description": "무료 오픈소스 2D 페인팅 툴. 컨셉아트·일러스트",
       "category": "art",
       "required": false,
       "default_selected": {
@@ -3040,6 +3102,7 @@
     {
       "key": "xnviewmp",
       "name": "XnView MP",
+      "description": "DDS·TGA·EXR 등 텍스처 형식까지 보는 이미지 뷰어·일괄 변환",
       "category": "art",
       "required": false,
       "default_selected": {
@@ -3087,6 +3150,7 @@
     {
       "key": "figma",
       "name": "Figma",
+      "description": "UI·UX 디자인 협업 툴. 화면 시안·와이어프레임",
       "category": "art",
       "required": false,
       "default_selected": {
@@ -3136,6 +3200,7 @@
     {
       "key": "inkscape",
       "name": "Inkscape",
+      "description": "무료 벡터 그래픽 툴 (일러스트레이터 대안). 아이콘·로고",
       "category": "art",
       "required": false,
       "default_selected": {
@@ -3183,6 +3248,7 @@
     {
       "key": "gimp",
       "name": "GIMP 3",
+      "description": "무료 이미지 편집 툴 (포토샵 대안)",
       "category": "art",
       "required": false,
       "default_selected": {
@@ -3230,6 +3296,7 @@
     {
       "key": "illustrator",
       "name": "Adobe Illustrator",
+      "description": "Adobe 벡터 그래픽 툴. 로고·아이콘·UI 리소스",
       "category": "art",
       "required": false,
       "default_selected": {
@@ -3274,6 +3341,7 @@
     {
       "key": "aftereffects",
       "name": "Adobe After Effects",
+      "description": "Adobe 모션그래픽·영상 합성 툴. UI 연출·이펙트 영상",
       "category": "art",
       "required": false,
       "default_selected": {
@@ -3318,6 +3386,7 @@
     {
       "key": "substance_sampler",
       "name": "Substance 3D Sampler",
+      "description": "사진을 스캔해서 PBR 머티리얼로 만드는 툴",
       "category": "art",
       "required": false,
       "default_selected": {
@@ -3362,6 +3431,7 @@
     {
       "key": "marvelous",
       "name": "Marvelous Designer",
+      "description": "의상·천 시뮬레이션 툴. 캐릭터 옷 제작",
       "category": "art",
       "required": false,
       "default_selected": {
@@ -3404,6 +3474,7 @@
     {
       "key": "rizomuv",
       "name": "RizomUV",
+      "description": "전문 UV 펼치기·배치 툴",
       "category": "art",
       "required": false,
       "default_selected": {
@@ -3446,6 +3517,7 @@
     {
       "key": "clipstudio",
       "name": "CLIP STUDIO PAINT",
+      "description": "일러스트·웹툰·애니메이션 드로잉 툴",
       "category": "art",
       "required": false,
       "default_selected": {
@@ -3488,6 +3560,7 @@
     {
       "key": "epic",
       "name": "Epic Games Launcher",
+      "description": "Epic Games 런처. Unreal Engine 설치·Fab 에셋 관리",
       "category": "ta",
       "required": false,
       "default_selected": {
@@ -3538,6 +3611,7 @@
     {
       "key": "unreal",
       "name": "Unreal Engine",
+      "description": "Epic의 게임 엔진 Unreal Engine 5 (런처 또는 소스 빌드)",
       "category": "ta",
       "required": false,
       "default_selected": {
@@ -3587,6 +3661,7 @@
     {
       "key": "renderdoc",
       "name": "RenderDoc",
+      "description": "그래픽스 프레임 캡처·디버깅 툴. 드로우콜·셰이더 분석",
       "category": "ta",
       "required": false,
       "default_selected": {
@@ -3634,6 +3709,7 @@
     {
       "key": "nsight",
       "name": "NVIDIA Nsight Graphics",
+      "description": "NVIDIA GPU 프레임 디버거·프로파일러",
       "category": "ta",
       "required": false,
       "default_selected": {
@@ -3676,6 +3752,7 @@
     {
       "key": "pix",
       "name": "Microsoft PIX",
+      "description": "마이크로소프트 DirectX 12 GPU 디버거·성능 분석 툴",
       "category": "ta",
       "required": false,
       "default_selected": {
@@ -3723,6 +3800,7 @@
     {
       "key": "unityhub",
       "name": "Unity Hub",
+      "description": "Unity 엔진 버전·프로젝트 관리 런처",
       "category": "ta",
       "required": false,
       "default_selected": {
@@ -3773,6 +3851,7 @@
     {
       "key": "godot",
       "name": "Godot Engine",
+      "description": "무료 오픈소스 게임 엔진. 가볍고 2D에 강함",
       "category": "ta",
       "required": false,
       "default_selected": {
@@ -3815,6 +3894,7 @@
     {
       "key": "cursor",
       "name": "Cursor",
+      "description": "AI 코드 편집기 (VS Code 기반). AI와 함께 코드 작성",
       "category": "ai",
       "required": false,
       "default_selected": {
@@ -3865,6 +3945,7 @@
     {
       "key": "claudecode",
       "name": "Claude Code",
+      "description": "Anthropic의 터미널용 AI 코딩 도우미",
       "category": "ai",
       "required": false,
       "default_selected": {
@@ -3916,6 +3997,7 @@
     {
       "key": "chatgpt",
       "name": "ChatGPT",
+      "description": "OpenAI ChatGPT 데스크톱 앱",
       "category": "ai",
       "required": false,
       "default_selected": {
@@ -3965,6 +4047,7 @@
     {
       "key": "copilot",
       "name": "GitHub Copilot (VS Code 확장)",
+      "description": "VS Code에서 코드 자동완성·AI 채팅 (GitHub Copilot)",
       "category": "ai",
       "required": false,
       "default_selected": {

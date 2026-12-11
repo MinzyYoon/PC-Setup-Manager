@@ -178,3 +178,14 @@ def test_status_cards_and_filter(app, config_dir, templates_dir):
     assert not w.items_by_key["git"].isHidden() and w.items_by_key["chrome"].isHidden()
     w.cb_filter.setCurrentIndex(w.cb_filter.findData("selected"))
     assert w.items_by_key["maya"].isHidden() and not w.items_by_key["chrome"].isHidden()
+
+
+def test_program_info_panel(app, config_dir, templates_dir):
+    from pc_setup_manager.ui.main_window import COL_NOTE, MainWindow
+
+    w = MainWindow(config_dir, templates_dir)
+    w._headless = True
+    it = w.items_by_key["pureref"]
+    assert "무드보드" in it.text(COL_NOTE)
+    w._show_info(it)
+    assert "PureRef" in w.lbl_info.text() and w.btn_site.isEnabled() and w._info_url.startswith("https://")

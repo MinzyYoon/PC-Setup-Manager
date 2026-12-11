@@ -11,7 +11,7 @@ from PySide6.QtCore import QUrl
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox, QFileDialog, QGroupBox,
                                QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMainWindow, QMessageBox,
                                QPlainTextEdit, QProgressBar, QPushButton, QRadioButton, QSpinBox, QSplitter,
-                               QTabWidget, QToolButton, QMenu, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
+                               QTabWidget, QToolButton, QMenu, QFrame, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from .. import APP_NAME, __version__
 from ..core import config as cfg
@@ -156,16 +156,34 @@ class MainWindow(QMainWindow):
         self.lbl_mode_hint.setStyleSheet("color: gray;")
         pl.addWidget(self.lbl_mode_hint)
         self.tree_prog = QTreeWidget()
-        self.tree_prog.setHeaderLabels(["프로그램", "필수", "설치 방식", "버전", "현재 상태", "설치 경로", "참고"])
+        self.tree_prog.setHeaderLabels(["프로그램", "필수", "설치 방식", "버전", "현재 상태", "설치 경로", "설명"])
         self.tree_prog.setColumnWidth(COL_NAME, 280)
         self.tree_prog.setColumnWidth(COL_REQ, 44)
         self.tree_prog.setColumnWidth(COL_TYPE, 80)
         self.tree_prog.setColumnWidth(COL_VER, 230)
         self.tree_prog.setColumnWidth(COL_STATUS, 150)
         self.tree_prog.setColumnHidden(COL_PATH, True)   # 상태 칸 툴팁에 경로 표시
-        self.tree_prog.setColumnHidden(COL_NOTE, True)   # 이름 칸 툴팁에 참고 사항 표시
+        self.tree_prog.setColumnWidth(COL_VER, 200)
+        self.tree_prog.setColumnWidth(COL_STATUS, 120)
         self.tree_prog.itemChanged.connect(self._on_prog_item_changed)
-        pl.addWidget(self.tree_prog)
+        self.tree_prog.currentItemChanged.connect(lambda cur, _prev: self._show_info(cur))
+        pl.addWidget(self.tree_prog, 1)
+
+        # 선택한 프로그램 정보 (설명, 라이선스, 공식 사이트)
+        self.info = QFrame()
+        self.info.setObjectName("card")
+        il = QHBoxLayout(self.info)
+        il.setContentsMargins(14, 10, 14, 10)
+        self.lbl_info = QLabel("프로그램을 클릭하면 어떤 프로그램인지, 라이선스·로그인이 필요한지 여기에 보여요.")
+        self.lbl_info.setWordWrap(True)
+        self.lbl_info.setTextFormat(Qt.RichText)
+        il.addWidget(self.lbl_info, 1)
+        self.btn_site = QPushButton("공식 사이트 열기")
+        self.btn_site.setEnabled(False)
+        self.btn_site.clicked.connect(self._open_site)
+        il.addWidget(self.btn_site)
+        pl.addWidget(self.info)
+        self._info_url = ""
         prow = QHBoxLayout()
         self.btn_detect = QPushButton("설치 상태 검사")
         self.btn_detect.clicked.connect(self.start_detection)
@@ -281,6 +299,34 @@ class MainWindow(QMainWindow):
         self.lbl_env = QLabel("환경 확인 중…")
         self.statusBar().addPermanentWidget(self.lbl_env)
         self._on_test_toggled(False)
+
+    # --------------------------------------------------------------- info
+    def _show_info(self, it) -> None:
+        key = it.data(0, ROLE_KEY) if it is not None else None
+        p = self.catalog.by_key(key) if key else None
+        if p is None:
+            self._info_url = ""
+            self.btn_site.setEnabled(False)
+            return
+        from html import escape
+        tags = [INSTALL_TYPE_LABEL[p.install_type]]
+        if p.required:
+            tags.append("필수")
+        tags += [t for t in self._note_for(p, self.mode).split(" · ") if t]
+        lines = [f"<b>{escape(p.name)}</b> &nbsp;<span style='color:#8b93a1'>{escape(' · '.join(tags))}</span>",
+                 escape(p.description or "설명 없음 ('프로그램 목록 관리 ▾ > 추가·수정·삭제'에서 입력할 수 있어요)")]
+        extra = self._tooltip_for(p, self.mode).splitlines()
+        extra = [x for x in extra if not x.startswith("공식: ")]
+        if extra:
+            lines.append("<span style='color:#8b93a1'>" + escape(" / ".join(extra)) + "</span>")
+        self.lbl_info.setText("<br>".join(lines))
+        self._info_url = p.official_url
+        self.btn_site.setEnabled(bool(p.official_url))
+        self.btn_site.setToolTip(p.official_url)
+
+    def _open_site(self) -> None:
+        if self._info_url.startswith("https://"):
+            QDesktopServices.openUrl(QUrl(self._info_url))
 
     # ------------------------------------------------------------- status
     def _update_status(self) -> None:
@@ -469,8 +515,9 @@ class MainWindow(QMainWindow):
                     c = choices.get(p.key)
                     checked = bool(c and c.selected and selectable)
                 it.setCheckState(COL_NAME, Qt.Checked if checked else Qt.Unchecked)
-                it.setText(COL_NOTE, self._note_for(p, mode))
-                it.setToolTip(COL_NOTE, self._tooltip_for(p, mode))
+                it.setText(COL_NOTE, p.description)
+                it.setForeground(COL_NOTE, QBrush(QColor("#8b93a1")))
+                it.setToolTip(COL_NOTE, p.description)
                 it.setToolTip(COL_NAME, "\n".join(x for x in (self._note_for(p, mode), self._tooltip_for(p, mode)) if x))
                 self.items_by_key[p.key] = it
                 if p.versions:
@@ -498,7 +545,7 @@ class MainWindow(QMainWindow):
                 "승인 상태는 '프로그램 목록 관리 ▾'에서 바꿉니다.")
         else:
             self.lbl_mode_hint.setText("설치할 프로그램을 체크하세요. 체크를 빼면 이번 설치에서만 빠집니다. "
-                                       "이름에 마우스를 올리면 라이선스·로그인 안내가 보입니다.")
+                                       "프로그램을 클릭하면 아래에 설명과 공식 사이트 버튼이 보입니다.")
         self._update_prog_summary()
         self._apply_filter()
 

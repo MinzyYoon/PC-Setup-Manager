@@ -107,3 +107,21 @@ def test_self_test_reads_bundled_defaults(capsys):
 
     assert self_test() == 0
     assert "self-test OK" in capsys.readouterr().out
+
+
+def test_every_default_program_has_description(config_dir):
+    cat = cfg.load_catalog(config_dir)
+    assert all(p.description for p in cat.programs)
+
+
+def test_description_validation():
+    import copy
+    import json
+
+    from pc_setup_manager.core import catalog_store as store
+    from pc_setup_manager.core.config import ConfigError, parse_catalog
+
+    data = copy.deepcopy(store.load_defaults_dict())
+    data["programs"][0]["description"] = "줄\n바꿈"
+    with pytest.raises(ConfigError):
+        parse_catalog(data)

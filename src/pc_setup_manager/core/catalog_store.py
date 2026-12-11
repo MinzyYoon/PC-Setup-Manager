@@ -172,7 +172,7 @@ def mark_verified(p: dict, ok: bool) -> None:
 
 def new_program_template(key: str, name: str, category: str) -> dict:
     return {
-        "key": key, "name": name, "category": category,
+        "key": key, "name": name, "description": "", "category": category,
         "required": False,
         "default_selected": {"personal": False, "company": False},
         "available": {"personal": True},
