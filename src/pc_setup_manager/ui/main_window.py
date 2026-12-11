@@ -1209,7 +1209,14 @@ class MainWindow(QMainWindow):
         if listed is None:
             self.append_log("최신 버전 확인 실패 (winget list) — 설치 여부만 표시합니다")
         else:
-            self.append_log(f"최신 버전 확인: winget 연결 {len(listed)}개, 업데이트 있음 {sum(1 for x in listed if x.available)}개")
+            matched = [k for k in self.items_by_key if (self.update_state(k) or ("",))[0] in ("latest", "update")]
+            names = ", ".join(self.catalog.by_key(k).name for k in matched)
+            self.append_log(f"최신 버전 확인: winget 연결 {len(listed)}개, 업데이트 있음 {sum(1 for x in listed if x.available)}개"
+                            f" · 목록과 일치 {len(matched)}개" + (f" ({names})" if names else ""))
+            unmatched = [x.id for x in listed if not any(
+                winget_mod.match_listed([x], wid) for p in self.catalog.programs for wid in p.all_winget_ids())]
+            if unmatched:
+                self.append_log("winget 연결 중 목록에 없는 ID: " + ", ".join(unmatched[:30]))
 
     def update_state(self, key: str) -> tuple[str, str] | None:
         """설치된 프로그램의 최신 여부. 반환: ('latest'|'update'|'unknown', 새 버전) / 확인 전이면 None."""
