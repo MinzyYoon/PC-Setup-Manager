@@ -165,3 +165,26 @@ def test_unverified_winget_id_is_not_auto_installed(config_dir):
     Executor().run(plan)
     assert plan.items[0].result.status is Status.MANUAL_REQUIRED
     assert not [c for c in fake.calls if c[1] == "install"]
+
+
+def test_location_args_and_validation():
+    import pytest
+    from pc_setup_manager.core.winget import WingetClient, check_location, program_location
+    args = WingetClient.install_args("BlenderFoundation.Blender", location="D:\\Programs\\Blender")
+    assert args[args.index("--location") + 1] == "D:\\Programs\\Blender"
+    assert program_location("D:/Programs/", "Notepad++") == "D:\\Programs\\Notepad++"
+    assert program_location("D:\\", "알캡처 (ALCapture)").startswith("D:\\")
+    for bad in ("Programs", "D:\\a\"b", "\\\\server\\share", "D:\\..\\x", "D:\\a|b"):
+        with pytest.raises(ValueError):
+            check_location(bad)
+
+
+def test_install_root_passed_to_winget(cat):
+    fake = FakeWinget()
+    ctx = _ctx("personal", fake)
+    ctx.install_root = "D:\\Programs"
+    plan = build_install_plan([(cat.by_key("everything"), None)], ctx)
+    Executor().run(plan)
+    call = next(c for c in fake.calls if c[1] == "install")
+    assert call[call.index("--location") + 1].startswith("D:\\Programs\\")
+    assert plan.items[0].result.status is Status.SUCCESS

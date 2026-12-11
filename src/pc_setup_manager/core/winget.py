@@ -236,6 +236,23 @@ def homepage_from_show(out: str) -> str | None:
     return first
 
 
+_LOCATION_RE = re.compile(r"^[A-Za-z]:\\[^\"<>|?*\x00-\x1f]{0,180}$")
+
+
+def check_location(path: str) -> str:
+    """프로그램 설치 경로 검증: 드라이브 문자로 시작하는 절대 경로, 따옴표·특수 문자 금지."""
+    p = path.strip().replace("/", "\\")
+    if not _LOCATION_RE.match(p) or ".." in p.split("\\"):
+        raise ValueError(f"설치 위치가 올바르지 않습니다: {path}")
+    return p.rstrip("\\") if len(p) > 3 else p
+
+
+def program_location(root: str, name: str) -> str:
+    """설치 위치 아래 프로그램별 폴더 (예: D:\\Programs\\Blender)."""
+    safe = re.sub(r"[^\w .+-]", "", name).strip().rstrip(".") or "Program"
+    return check_location(check_location(root).rstrip("\\") + "\\" + safe[:60])
+
+
 class WingetClient:
     def __init__(self, runner: Runner | None = None, exe: str = "winget"):
         self.run = runner or default_runner
@@ -285,7 +302,7 @@ class WingetClient:
 
     @staticmethod
     def install_args(package_id: str, scope: str | None = None, override: str | None = None,
-                     version: str | None = None) -> list[str]:
+                     version: str | None = None, location: str | None = None) -> list[str]:
         args = ["install", "--id", package_id, "--exact", "--source", "winget", "--silent", "--no-upgrade",
                 "--accept-package-agreements", *COMMON_ARGS]
         if scope in ("user", "machine"):
@@ -294,14 +311,17 @@ class WingetClient:
             args += ["--version", version]
         if override:
             args += ["--override", override]
+        if location:
+            args += ["--location", check_location(location)]
         bad = FORBIDDEN_ARGS.intersection(args)
         if bad:
             raise ValueError(f"허용하지 않는 옵션: {bad}")
         return args
 
     def install(self, package_id: str, scope: str | None = None, override: str | None = None,
-                version: str | None = None, timeout: int = 3600) -> tuple[int, CodeInfo, str]:
-        code, out = self.run([self.exe, *self.install_args(package_id, scope, override, version)], timeout)
+                version: str | None = None, timeout: int = 3600,
+                location: str | None = None) -> tuple[int, CodeInfo, str]:
+        code, out = self.run([self.exe, *self.install_args(package_id, scope, override, version, location)], timeout)
         if code in (-1, -2, -3):
             return code, CodeInfo(Outcome.FAILED, out), out
         return code, interpret(code), out

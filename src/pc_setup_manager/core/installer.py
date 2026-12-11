@@ -20,7 +20,7 @@ from pathlib import Path
 from .actions import Action, ActionResult, Check, Plan, Status
 from .config import Program
 from .detection import Detection, Detector, find_vscode_cli
-from .winget import Outcome, WingetClient, default_runner
+from .winget import Outcome, WingetClient, default_runner, program_location
 
 IS_WINDOWS = os.name == "nt"
 FAIL_STATES = (Status.FAILED, Status.MANUAL_REQUIRED, Status.CANCELLED)
@@ -52,6 +52,7 @@ class InstallContext:
     env: EnvInfo | None = None
     policy_blocked: str = ""
     runner: object = default_runner
+    install_root: str | None = None  # 프로그램 설치 위치 (None = 각 프로그램 기본 위치). 지원하는 설치 파일만 따름
 
     def ensure_env(self) -> EnvInfo:
         if self.env is None:
@@ -167,14 +168,17 @@ class InstallProgram(Action):
         if not wid:
             return self._result(Status.FAILED, "winget ID가 설정되지 않음")
 
+        loc = program_location(self.ctx.install_root, p.name) if self.ctx.install_root else None
         code, info, out = self.ctx.winget.install(wid, scope=p.installer.get("scope"),
-                                                  override=p.installer.get("override"))
+                                                  override=p.installer.get("override"), location=loc)
         tail = "\n".join(out.strip().splitlines()[-5:])
         if info.outcome in (Outcome.SUCCESS, Outcome.REBOOT_REQUIRED):
             after = self.ctx.detect(p)
             reboot = info.outcome is Outcome.REBOOT_REQUIRED
             st = Status.NEEDS_SETUP if p.install_type == "SEMI_AUTO" else Status.SUCCESS
             msg = "설치 완료" + (" · 재부팅 필요" if reboot else "")
+            if loc and after.path and not after.path.lower().startswith(loc.lower()):
+                msg += " · 지정한 위치를 지원하지 않아 기본 위치에 설치됨"
             if st is Status.NEEDS_SETUP:
                 msg += " · 추가 설정 필요"
             return self._result(st, msg, needs_reboot=reboot, version=after.version, path=after.path,

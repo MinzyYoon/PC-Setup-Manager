@@ -56,7 +56,8 @@ class PlanDialog(QDialog):
                              f"수동 안내 {n_manual}개 · 기존 설치됨 {install_plan.count(Check.DONE)}개"
                              + (f"<br>{env_text}" if env_text else "")
                              + "<br>설치 프로그램이 관리자 권한(UAC)을 요청하면 Windows 확인 창이 뜹니다. "
-                               "하나가 실패해도 다음 프로그램으로 계속 진행합니다."))
+                               "하나가 실패해도 다음 프로그램으로 계속 진행합니다."
+                             + "".join(f"<br>· {n}" for n in install_plan.notes)))
         pt = QTableWidget(len(install_plan.items), 4)
         pt.setHorizontalHeaderLabels(["프로그램", "계획", "버전", "참고"])
         pt.verticalHeader().setVisible(False)

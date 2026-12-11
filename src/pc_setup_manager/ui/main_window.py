@@ -75,7 +75,7 @@ class MainWindow(QMainWindow):
 
     # ------------------------------------------------------------------ UI
     def _build_ui(self) -> None:
-        """화면: PC 종류(공통) → 상태 카드 → [프로그램 탭: 프로그램 프리셋] / [폴더 탭: 설치 위치·최상위 폴더·폴더 구조] → 실행."""
+        """화면: PC 종류(공통) → 상태 카드 → [프로그램 탭: 프로그램 프리셋] / [폴더 탭: 생성 위치·최상위 폴더·폴더 구조] → 실행."""
         root = QWidget()
         v = QVBoxLayout(root)
         v.setSpacing(10)
@@ -120,9 +120,9 @@ class MainWindow(QMainWindow):
         self.lbl_role.setWordWrap(True)
         rrow.addWidget(self.lbl_role, 1)
 
-        # 폴더 탭에 들어갈 '설치 위치' 줄
+        # 폴더 탭에 들어갈 '생성 위치' 줄 (폴더 구조를 만들 드라이브)
         lrow = QHBoxLayout()
-        lrow.addWidget(QLabel("<b>설치 위치</b>"))
+        lrow.addWidget(QLabel("<b>생성 위치</b>"))
         self.cb_drive = QComboBox()
         self.cb_drive.setMinimumWidth(260)
         self.cb_drive.currentIndexChanged.connect(self.refresh_preview)
@@ -179,6 +179,23 @@ class MainWindow(QMainWindow):
         ptab = QWidget()
         pl = QVBoxLayout(ptab)
         pl.addLayout(rrow)
+        # 프로그램 설치 위치 (비우면 각 프로그램 기본 위치)
+        irow = QHBoxLayout()
+        irow.addWidget(QLabel("<b>설치 위치</b>"))
+        self.ed_install_root = QLineEdit(str(app_settings.load().get("install_root", "") or ""))
+        self.ed_install_root.setPlaceholderText("비우면 기본 위치 (보통 C:\\Program Files)")
+        self.ed_install_root.setToolTip("예: D:\\Programs → D:\\Programs\\Blender 처럼 프로그램별 폴더에 설치합니다.\n"
+                                        "설치 파일이 경로 지정을 지원하는 프로그램만 따르고, 나머지는 기본 위치에 설치됩니다.")
+        self.ed_install_root.setMinimumWidth(300)
+        self.ed_install_root.editingFinished.connect(self._on_install_root)
+        irow.addWidget(self.ed_install_root)
+        btn_iroot = QPushButton("찾아보기…")
+        btn_iroot.clicked.connect(self._browse_install_root)
+        irow.addWidget(btn_iroot)
+        self.lbl_install_root = QLabel("지원하는 프로그램만 이 위치를 따릅니다")
+        self.lbl_install_root.setStyleSheet("color: gray;")
+        irow.addWidget(self.lbl_install_root, 1)
+        pl.addLayout(irow)
         self.lbl_mode_hint = QLabel()
         self.lbl_mode_hint.setWordWrap(True)
         self.lbl_mode_hint.setStyleSheet("color: gray;")
@@ -409,7 +426,7 @@ class MainWindow(QMainWindow):
             self.card_folder.set(f"{self.plan.count(Check.TODO)}개", f"이미 있음 {self.plan.count(Check.DONE)}"
                                  + (f" · 충돌 {self.plan.count(Check.CONFLICT)}" if self.plan.count(Check.CONFLICT) else ""))
         else:
-            self.card_folder.set("-", "설치 위치를 선택하세요")
+            self.card_folder.set("-", "생성 위치를 선택하세요")
         c = self._run_counts
         detail = " · ".join(f"{RESULT_LABEL[k]} {c[k]}" for k in (Status.SUCCESS, Status.FAILED, Status.ALREADY_EXISTS,
                                                                   Status.NEEDS_SETUP, Status.MANUAL_REQUIRED) if c[k])
@@ -479,6 +496,29 @@ class MainWindow(QMainWindow):
         self.ed_test.setEnabled(on)
         self.cb_drive.setEnabled(not on)
         self.refresh_preview()
+
+    def install_root(self) -> str | None:
+        t = self.ed_install_root.text().strip() if hasattr(self, "ed_install_root") else ""
+        if not t:
+            return None
+        try:
+            return winget_mod.check_location(t)
+        except ValueError:
+            return None
+
+    def _on_install_root(self) -> None:
+        t = self.ed_install_root.text().strip()
+        if t and self.install_root() is None:
+            self.lbl_install_root.setText("<span style='color:#dc2626'>경로가 올바르지 않습니다 (예: D:\\Programs)</span>")
+            return
+        self.lbl_install_root.setText("지원하는 프로그램만 이 위치를 따릅니다" if t else "각 프로그램의 기본 위치에 설치합니다")
+        app_settings.save(install_root=self.install_root() or "")
+
+    def _browse_install_root(self) -> None:
+        d = QFileDialog.getExistingDirectory(self, "프로그램 설치 위치", self.ed_install_root.text() or "C:\\")
+        if d:
+            self.ed_install_root.setText(d.replace("/", "\\"))
+            self._on_install_root()
 
     def _browse_test(self) -> None:
         d = QFileDialog.getExistingDirectory(self, "테스트 경로 선택", self.ed_test.text())
@@ -1082,7 +1122,8 @@ class MainWindow(QMainWindow):
 
     # ----------------------------------------------------------------- run
     def _new_context(self) -> InstallContext:
-        return InstallContext(mode=self.mode, known=dict(self.detections), env=self.env)
+        return InstallContext(mode=self.mode, known=dict(self.detections), env=self.env,
+                              install_root=self.install_root())
 
     def _show_plan(self, confirm: bool, retry_choices=None) -> None:
         if self.running:
@@ -1106,6 +1147,9 @@ class MainWindow(QMainWindow):
             choices = retry_choices
         ctx = self._new_context()
         install_plan = build_install_plan(choices, ctx)
+        if ctx.install_root and install_plan.items:
+            install_plan.notes.append(f"프로그램 설치 위치: {ctx.install_root}\\<프로그램 이름> "
+                                      "(지원하는 프로그램만, 나머지는 기본 위치)")
         dlg = PlanDialog(folder_plan, install_plan, self.mode, confirm, self.env_text(), self)
         if confirm:
             if dlg.exec():
@@ -1283,7 +1327,7 @@ class MainWindow(QMainWindow):
     def _refresh_environment(self) -> None:
         t = self.target()
         if t is None:
-            msg = "설치 위치를 먼저 선택하세요"
+            msg = "폴더 생성 위치를 먼저 선택하세요"
         else:
             if not self.detections:
                 self.append_log("설치 상태 검사를 하지 않아 프로그램 목록은 비어 있을 수 있습니다")
