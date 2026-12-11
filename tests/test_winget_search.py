@@ -96,3 +96,12 @@ def test_list_installed_codes():
     from pc_setup_manager.core.winget import WingetClient
     assert WingetClient(lambda c, t: (0, LIST_EN)).list_installed()[0].id == "Google.Chrome.EXE"
     assert WingetClient(lambda c, t: (-1, "")).list_installed() is None
+
+
+def test_parse_progress():
+    from pc_setup_manager.core.winget import parse_progress
+    assert parse_progress("  ██████▌      12.5 MB / 50.0 MB") == 25
+    assert parse_progress("  1.00 GB / 2.00 GB") == 50
+    assert parse_progress("   45%") == 45
+    assert parse_progress("Successfully installed") is None
+    assert parse_progress("Version 1.2.3") is None

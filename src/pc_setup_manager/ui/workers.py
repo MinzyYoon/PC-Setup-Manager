@@ -102,3 +102,8 @@ class UpdateCheckWorker(QRunnable):
             self.signals.done.emit(updater.check(), "")
         except Exception as e:  # noqa: BLE001
             self.signals.done.emit(None, str(e))
+
+
+class ProgressBridge(QObject):
+    """설치 스레드의 winget 진행률(%)을 화면으로 넘긴다."""
+    progress = Signal(object)  # int 0~100 또는 None

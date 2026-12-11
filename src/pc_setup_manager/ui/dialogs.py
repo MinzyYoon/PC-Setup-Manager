@@ -1,11 +1,13 @@
 """실행 계획 확인 창, 회사 승인 상태 편집 창."""
 from __future__ import annotations
 
+from collections import Counter
+
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QBrush, QColor, QGuiApplication
-from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QHeaderView, QLabel, QPushButton,
+from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QHeaderView, QLabel, QProgressBar, QPushButton,
                                QTableWidget, QTableWidgetItem, QTreeWidget, QTreeWidgetItem,
-                               QVBoxLayout)
+                               QHBoxLayout, QVBoxLayout, QWidget)
 
 from ..core.actions import Check, Plan, Status
 from ..core.installer import open_url
@@ -106,71 +108,6 @@ RESULT_COLOR = {Status.SUCCESS: "#2e9d5b", Status.FAILED: "#d0453a", Status.ALRE
                 Status.MANUAL_REQUIRED: "#4a7bd0", Status.NEEDS_SETUP: "#d08a1c", Status.CANCELLED: "#8a8f98"}
 
 
-class ResultDialog(QDialog):
-    """설치 결과: 성공 / 실패 / 기존 설치됨 / 수동 설치 필요 / 추가 설정 필요."""
-
-    RETRY = 2
-
-    def __init__(self, items: list, folder_summary: str, parent=None, launcher=None):
-        super().__init__(parent)
-        self.setWindowTitle("설치 결과")
-        self.resize(1000, 640)
-        lay = QVBoxLayout(self)
-        items = sorted(items, key=lambda i: RESULT_ORDER.index(i.result.status))
-        cnt = {s: sum(1 for i in items if i.result.status is s) for s in RESULT_ORDER}
-        reboot = sum(1 for i in items if i.result.needs_reboot)
-        summary = " · ".join(f"<span style='color:{RESULT_COLOR[s]}'>{RESULT_LABEL[s]} {cnt[s]}</span>"
-                             for s in RESULT_ORDER[:5])
-        head = QLabel(f"<b>{summary}</b>" + (f" · <b style='color:#d0453a'>재부팅 필요 {reboot}</b>" if reboot else "")
-                      + f"<br>폴더: {folder_summary}")
-        head.setWordWrap(True)
-        lay.addWidget(head)
-
-        t = QTableWidget(len(items), 6)
-        t.setHorizontalHeaderLabels(["결과", "프로그램", "버전 / 경로", "내용", "다음 할 일", "실행"])
-        t.verticalHeader().setVisible(False)
-        t.setEditTriggers(QTableWidget.NoEditTriggers)
-        for r, item in enumerate(items):
-            res = item.result
-            p = item.action.program
-            lab = RESULT_LABEL[res.status] + (" ⟳재부팅" if res.needs_reboot else "")
-            c = QTableWidgetItem(lab)
-            c.setForeground(QBrush(QColor(RESULT_COLOR[res.status])))
-            t.setItem(r, 0, c)
-            t.setItem(r, 1, QTableWidgetItem(p.name))
-            vp = " · ".join(x for x in (res.details.get("version", ""), res.details.get("path", "")) if x)
-            t.setItem(r, 2, QTableWidgetItem(vp))
-            msg = QTableWidgetItem(res.message)
-            if res.details.get("output"):
-                msg.setToolTip(res.details["output"])
-            t.setItem(r, 3, msg)
-            if res.status is Status.MANUAL_REQUIRED and p.official_url:
-                btn = QPushButton("공식 페이지 열기")
-                btn.clicked.connect(lambda _=False, u=p.official_url: open_url(u))
-                t.setCellWidget(r, 4, btn)
-            elif res.status is Status.NEEDS_SETUP or (res.status is Status.SUCCESS and p.post_install):
-                todo = QTableWidgetItem(" / ".join(p.post_install))
-                todo.setToolTip("\n".join("☐ " + x for x in p.post_install))
-                t.setItem(r, 4, todo)
-            if launcher and res.status in (Status.SUCCESS, Status.ALREADY_EXISTS, Status.NEEDS_SETUP):
-                run = QPushButton("실행")
-                run.clicked.connect(lambda _=False, k=p.key: launcher(k))
-                t.setCellWidget(r, 5, run)
-        t.horizontalHeader().setSectionResizeMode(3, QHeaderView.Stretch)
-        t.resizeColumnsToContents()
-        t.setColumnWidth(4, 260)
-        lay.addWidget(t)
-
-        box = QDialogButtonBox()
-        self.n_failed = cnt[Status.FAILED] + cnt[Status.CANCELLED]
-        if self.n_failed:
-            retry = box.addButton(f"실패 항목 재시도 ({self.n_failed})", QDialogButtonBox.ActionRole)
-            retry.clicked.connect(lambda: self.done(self.RETRY))
-        box.addButton("닫기", QDialogButtonBox.RejectRole)
-        box.rejected.connect(self.reject)
-        lay.addWidget(box)
-
-
 class ApprovalDialog(QDialog):
     """회사 사용 후보 프로그램의 승인 상태 편집 (사용자 설정 파일에만 저장)."""
 
@@ -268,90 +205,248 @@ class SelectionDialog(QDialog):
         lay.addWidget(bb)
 
 
-class InstallProgressDialog(QDialog):
-    """설치 진행 체크리스트 창 (모달 아님). 설치할 프로그램만 나열하고 하나씩 끝날 때마다 표시를 바꾼다.
-    rows: [(key, 이름)]. 닫아도 설치는 계속되고, 메인 화면 '진행 상태' 카드를 누르면 다시 열린다."""
+# ----------------------------------------------------------------------------- 설치 창 (진행 + 결과)
+STATE_TEXT = {"wait": ("대기", "#8a8f98"), "run": ("설치 중", "#2f7de1")}
+DONE_TEXT = {Status.SUCCESS: ("✔ 완료", "#16a34a"), Status.NEEDS_SETUP: ("✔ 완료 · 할 일 있음", "#d97706"),
+             Status.ALREADY_EXISTS: ("이미 설치됨", "#8a8f98"), Status.FAILED: ("실패", "#dc2626"),
+             Status.MANUAL_REQUIRED: ("직접 설치", "#6366f1"), Status.CANCELLED: ("취소", "#8a8f98")}
+COLS = ["프로그램", "상태", "진행", "걸린 시간", "버전", "경로", "다음 할 일", ""]
+C_NAME, C_STATE, C_BAR, C_TIME, C_VER, C_PATH, C_TODO, C_ACT = range(8)
 
-    MARK = {"wait": ("○  대기", "#8a8f98"), "run": ("▶  설치 중…", "#2f7de1")}
-    DONE = {Status.SUCCESS: ("✔  완료", "#16a34a"), Status.ALREADY_EXISTS: ("✔  이미 설치됨", "#16a34a"),
-            Status.FAILED: ("✖  실패", "#dc2626"), Status.MANUAL_REQUIRED: ("↗  직접 설치", "#6366f1"),
-            Status.NEEDS_SETUP: ("✔  완료 (추가 설정)", "#d97706"), Status.CANCELLED: ("–  취소", "#8a8f98")}
 
-    def __init__(self, rows, skipped: int = 0, on_stop=None, parent=None):
+def result_row(item) -> dict:
+    """실행 결과 항목 → 저장·표시용 dict."""
+    p, r = item.action.program, item.result
+    return {"key": p.key, "name": p.name, "status": r.status.value if r else "wait",
+            "message": r.message if r else "", "output": (r.details.get("output", "") if r else "")[-4000:],
+            "version": r.details.get("version", "") if r else "", "path": r.details.get("path", "") if r else "",
+            "todo": list(p.post_install) if r and (r.status is Status.NEEDS_SETUP or
+                                                    (r.status is Status.SUCCESS and p.post_install)) else [],
+            "url": p.official_url or "", "seconds": None}
+
+
+class InstallDialog(QDialog):
+    """설치 창 하나로 진행과 결과를 함께 보여준다 (모달 아님).
+    - 설치 중: 새로 설치할 프로그램만, 대기 → 설치 중(진행 막대) → ✔ 완료 / 실패 / 직접 설치
+    - 끝나면: 같은 창에 버전·경로·다음 할 일·실행/공식 페이지 버튼, 실패 항목 재시도. 이미 설치된 항목은 맨 아래
+    - 저장된 결과(rows)로 다시 열 수도 있다 (view_only)."""
+
+    def __init__(self, rows: list[dict], skipped: list[dict] | None = None, on_stop=None, launcher=None,
+                 parent=None, finished_at: str = ""):
         super().__init__(parent)
-        self.setWindowTitle("설치 진행")
+        self.setWindowTitle("설치")
         self.setModal(False)
-        self.resize(520, 560)
+        self.resize(620, 600)
+        self.launcher, self.on_retry = launcher, None
+        self.rows = [dict(r) for r in rows]
+        self.skipped = [dict(r) for r in (skipped or [])]
         lay = QVBoxLayout(self)
         self.head = QLabel()
         self.head.setWordWrap(True)
         lay.addWidget(self.head)
-        self.tree = QTreeWidget()
-        self.tree.setHeaderLabels(["프로그램", "상태", "걸린 시간"])
-        self.tree.setRootIsDecorated(False)
-        self.tree.setSelectionMode(QTreeWidget.NoSelection)
-        self.tree.setFocusPolicy(Qt.NoFocus)
-        self.items: dict[str, QTreeWidgetItem] = {}
-        for key, name in rows:
-            it = QTreeWidgetItem([name, "", ""])
-            self.tree.addTopLevelItem(it)
-            self.items[key] = it
-            self._set(it, *self.MARK["wait"])
-        self.tree.header().setSectionResizeMode(0, QHeaderView.Stretch)
-        lay.addWidget(self.tree, 1)
-        self.note = QLabel(f"이미 설치된 {skipped}개는 건너뜁니다." if skipped else "")
+        self.table = QTableWidget(0, len(COLS))
+        self.table.setHorizontalHeaderLabels(COLS)
+        self.table.verticalHeader().setVisible(False)
+        self.table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.table.setSelectionMode(QTableWidget.NoSelection)
+        self.table.setFocusPolicy(Qt.NoFocus)
+        self.table.setShowGrid(False)
+        lay.addWidget(self.table, 1)
+        self.note = QLabel()
         self.note.setStyleSheet("color: gray;")
         lay.addWidget(self.note)
-        bb = QDialogButtonBox()
-        self.btn_stop = bb.addButton("중지", QDialogButtonBox.ActionRole)
+        self.bb = QDialogButtonBox()
+        self.btn_retry = self.bb.addButton("실패 항목 재시도", QDialogButtonBox.ActionRole)
+        self.btn_retry.hide()
+        self.btn_retry.clicked.connect(lambda: self.on_retry and self.on_retry())
+        self.btn_stop = self.bb.addButton("중지", QDialogButtonBox.ActionRole)
         self.btn_stop.setToolTip("지금 설치 중인 프로그램이 끝나면 멈춥니다.")
         if on_stop:
             self.btn_stop.clicked.connect(on_stop)
-        self.btn_close = bb.addButton("창 닫기", QDialogButtonBox.RejectRole)
+        self.btn_close = self.bb.addButton("창 닫기", QDialogButtonBox.RejectRole)
         self.btn_close.setToolTip("창만 닫혀요. 설치는 계속되고, '진행 상태' 카드를 누르면 다시 열려요.")
-        bb.rejected.connect(self.hide)
-        lay.addWidget(bb)
-        self.total, self.done, self.failed = len(rows), 0, 0
+        self.bb.rejected.connect(self.hide)
+        lay.addWidget(self.bb)
+        self._index = {r["key"]: i for i, r in enumerate(self.rows)}
         self._started: dict[str, float] = {}
+        self._bar: QProgressBar | None = None
+        self._bar_key = ""
+        self.finished = False
+        self._fill_rows()
+        self._set_mode(False)
+        if self.skipped:
+            self.note.setText(f"이미 설치된 {len(self.skipped)}개는 건너뜁니다.")
         self._update_head()
+        if finished_at:  # 저장된 결과 다시 보기
+            self.finish(finished_at=finished_at)
 
-    @staticmethod
-    def _set(it, text, color):
-        it.setText(1, text)
-        it.setForeground(1, QBrush(QColor(color)))
+    # ---- 표시
+    def _fill_rows(self) -> None:
+        self.table.setRowCount(len(self.rows))
+        for i, r in enumerate(self.rows):
+            self.table.setItem(i, C_NAME, QTableWidgetItem(r["name"]))
+            for c in (C_STATE, C_TIME, C_VER, C_PATH, C_TODO):
+                self.table.setItem(i, c, QTableWidgetItem(""))
+            self._paint(i)
 
-    def _update_head(self, finished: bool = False):
-        if finished:
-            txt = f"<b>설치 끝 · {self.done} / {self.total}</b>"
+    def _paint(self, i: int) -> None:
+        r = self.rows[i]
+        st = r["status"]
+        text, color = STATE_TEXT.get(st) or DONE_TEXT.get(Status(st), (st, "#888"))
+        it = self.table.item(i, C_STATE)
+        it.setText(text)
+        it.setForeground(QBrush(QColor(color)))
+        if r.get("message") and st not in ("wait", "run"):
+            it.setToolTip(r["message"] + (("\n\n" + r["output"][-1500:]) if r.get("output") else ""))
+        sec = r.get("seconds")
+        self.table.item(i, C_TIME).setText("" if sec is None else
+                                           (f"{sec // 60}분 {sec % 60:02d}초" if sec >= 60 else f"{sec}초"))
+        self.table.item(i, C_VER).setText(r.get("version", ""))
+        self.table.item(i, C_PATH).setText(r.get("path", ""))
+        self.table.item(i, C_PATH).setToolTip(r.get("path", ""))
+        todo = r.get("todo") or []
+        t = self.table.item(i, C_TODO)
+        if st == Status.FAILED.value:
+            t.setText(r.get("message", ""))
+            t.setForeground(QBrush(QColor("#dc2626")))
         else:
-            txt = f"<b>설치 중 · {self.done} / {self.total}</b>"
-        if self.failed:
-            txt += f"  <span style='color:#dc2626'>실패 {self.failed}</span>"
+            t.setText(" / ".join(todo))
+        t.setToolTip("\n".join("☐ " + x for x in todo) if todo else t.text())
+
+    def _set_mode(self, done: bool) -> None:
+        """설치 중에는 진행 관련 열만, 끝나면 결과 열을 보여준다."""
+        for c in (C_BAR,):
+            self.table.setColumnHidden(c, done)
+        for c in (C_VER, C_PATH, C_TODO, C_ACT):
+            self.table.setColumnHidden(c, not done)
+        h = self.table.horizontalHeader()
+        h.setSectionResizeMode(QHeaderView.Interactive)
+        if done:
+            h.setSectionResizeMode(C_TODO, QHeaderView.Stretch)
+            self.table.resizeColumnsToContents()
+            self.table.setColumnWidth(C_PATH, min(self.table.columnWidth(C_PATH), 320))
+            self.table.setColumnWidth(C_TODO, 260)
+        else:
+            h.setSectionResizeMode(C_NAME, QHeaderView.Stretch)
+            self.table.setColumnWidth(C_STATE, 150)
+            self.table.setColumnWidth(C_BAR, 150)
+            self.table.setColumnWidth(C_TIME, 90)
+
+    def _update_head(self) -> None:
+        done = sum(1 for r in self.rows if r["status"] not in ("wait", "run"))
+        failed = sum(1 for r in self.rows if r["status"] == Status.FAILED.value)
+        total = len(self.rows)
+        if self.finished:
+            c = Counter(r["status"] for r in self.rows)
+            parts = [f"<span style='color:#16a34a'>완료 {c[Status.SUCCESS.value] + c[Status.NEEDS_SETUP.value]}</span>"]
+            if failed:
+                parts.append(f"<span style='color:#dc2626'>실패 {failed}</span>")
+            if c[Status.MANUAL_REQUIRED.value]:
+                parts.append(f"<span style='color:#6366f1'>직접 설치 {c[Status.MANUAL_REQUIRED.value]}</span>")
+            if c[Status.CANCELLED.value]:
+                parts.append(f"취소 {c[Status.CANCELLED.value]}")
+            if self.skipped:
+                parts.append(f"<span style='color:#8a8f98'>이미 설치됨 {len(self.skipped)}</span>")
+            txt = "<b>설치 끝</b>  " + " · ".join(parts)
+        else:
+            txt = f"<b>설치 중 · {done} / {total}</b>" + (f"  <span style='color:#dc2626'>실패 {failed}</span>"
+                                                       if failed else "")
         self.head.setText(txt)
 
+    # ---- 진행 갱신
     def set_running(self, key: str, now: float) -> None:
-        it = self.items.get(key)
-        if it is not None:
-            self._started[key] = now
-            self._set(it, *self.MARK["run"])
-            self.tree.scrollToItem(it)
-
-    def set_done(self, key: str, status, now: float) -> None:
-        it = self.items.get(key)
-        if it is None:
+        i = self._index.get(key)
+        if i is None:
             return
-        self._set(it, *self.DONE.get(status, (str(getattr(status, "value", status)), "#888")))
-        if key in self._started:
-            sec = int(now - self._started[key])
-            it.setText(2, f"{sec // 60}분 {sec % 60:02d}초" if sec >= 60 else f"{sec}초")
-        self.done += 1
-        self.failed += status is Status.FAILED
+        self._started[key] = now
+        self.rows[i]["status"] = "run"
+        self._paint(i)
+        box = QWidget()
+        bl = QHBoxLayout(box)
+        bl.setContentsMargins(4, 0, 8, 0)
+        bar = QProgressBar()
+        bar.setRange(0, 0)  # 진행률을 모를 때는 움직이는 막대
+        bar.setTextVisible(False)
+        bar.setFixedHeight(8)
+        bl.addWidget(bar, 0, Qt.AlignVCenter)
+        self._clear_bar()
+        self.table.setCellWidget(i, C_BAR, box)
+        self._bar, self._bar_key = bar, key
+        self.table.scrollToItem(self.table.item(i, C_NAME))
         self._update_head()
 
-    def finish(self) -> None:
-        for it in self.items.values():
-            if it.text(1) in (self.MARK["wait"][0], self.MARK["run"][0]):
-                self._set(it, *self.DONE[Status.CANCELLED])
-        self.btn_stop.setEnabled(False)
+    def _clear_bar(self) -> None:
+        if self._bar_key and self._bar_key in self._index:
+            i = self._index[self._bar_key]
+            w = self.table.cellWidget(i, C_BAR)
+            if w is not None:
+                w.hide()
+            self.table.removeCellWidget(i, C_BAR)
+        self._bar, self._bar_key = None, ""
+
+    def set_progress(self, pct) -> None:
+        """현재 설치 중인 항목의 다운로드 진행률. 다운로드가 끝나면(100) 설치 단계라 다시 움직이는 막대로."""
+        if self._bar is None:
+            return
+        if pct is None or pct >= 100:
+            self._bar.setRange(0, 0)
+        else:
+            self._bar.setRange(0, 100)
+            self._bar.setValue(int(pct))
+
+    def set_done(self, key: str, row: dict, now: float) -> None:
+        i = self._index.get(key)
+        if i is None:
+            return
+        if key in self._started:
+            row["seconds"] = int(now - self._started[key])
+        self.rows[i] = row
+        if self._bar_key == key:
+            self._clear_bar()
+        self._paint(i)
+        self._update_head()
+
+    def finish(self, finished_at: str = "") -> None:
+        self.finished = True
+        self._clear_bar()
+        for r in self.rows:
+            if r["status"] in ("wait", "run"):
+                r["status"] = Status.CANCELLED.value
+        # 이미 설치된 항목은 맨 아래에 회색으로
+        start = len(self.rows)
+        self.rows += self.skipped
+        self.skipped_rows_start = start
+        self._index = {r["key"]: i for i, r in enumerate(self.rows)}
+        self._fill_rows()
+        for i, r in enumerate(self.rows):
+            self._add_action(i, r)
+        self.note.setText((f"마지막 설치: {finished_at}  ·  " if finished_at else "")
+                          + "결과는 더보기 > '지난 설치 결과'에서 다시 볼 수 있어요.")
+        self.btn_stop.hide()
         self.btn_close.setText("닫기")
-        self._update_head(finished=True)
+        n_failed = sum(1 for r in self.rows if r["status"] in (Status.FAILED.value, Status.CANCELLED.value))
+        if n_failed and self.on_retry is not None:
+            self.btn_retry.setText(f"실패 항목 재시도 ({n_failed})")
+            self.btn_retry.show()
+        self._set_mode(True)
+        self._update_head()
+        self.resize(max(self.width(), 1100), self.height())
+
+    def set_retry(self, cb) -> None:
+        self.on_retry = cb
+        n_failed = sum(1 for r in self.rows if r["status"] in (Status.FAILED.value, Status.CANCELLED.value))
+        if self.finished and n_failed:
+            self.btn_retry.setText(f"실패 항목 재시도 ({n_failed})")
+            self.btn_retry.show()
+
+    def _add_action(self, i: int, r: dict) -> None:
+        st = r["status"]
+        if st == Status.MANUAL_REQUIRED.value and r.get("url"):
+            b = QPushButton("공식 페이지")
+            b.clicked.connect(lambda _=False, u=r["url"]: open_url(u))
+            self.table.setCellWidget(i, C_ACT, b)
+        elif self.launcher and st in (Status.SUCCESS.value, Status.ALREADY_EXISTS.value, Status.NEEDS_SETUP.value):
+            b = QPushButton("실행")
+            b.setObjectName("launch")
+            b.clicked.connect(lambda _=False, k=r["key"]: self.launcher(k))
+            self.table.setCellWidget(i, C_ACT, b)

@@ -88,8 +88,65 @@ def interpret(code: int) -> CodeInfo:
     return CODES.get(c, CodeInfo(Outcome.FAILED, f"알 수 없는 오류 (0x{c:08X})"))
 
 
+# 설치 진행률을 받을 함수 (UI가 설정). None이면 진행률을 읽지 않는다. 값: 0~100 또는 None(알 수 없음)
+progress_hook = None
+
+_SIZE_RE = re.compile(r"([\d.]+)\s*(KB|MB|GB)\s*/\s*([\d.]+)\s*(KB|MB|GB)", re.I)
+_PCT_RE = re.compile(r"(?<![\d.])(\d{1,3})\s*%")
+_UNIT = {"KB": 1, "MB": 1024, "GB": 1024 * 1024}
+
+
+def parse_progress(line: str) -> int | None:
+    """winget 출력 한 줄에서 다운로드 진행률(%)을 읽는다. 예: '██▌  12.5 MB / 50.0 MB', '45%'."""
+    m = _SIZE_RE.search(line)
+    if m:
+        done = float(m.group(1)) * _UNIT[m.group(2).upper()]
+        total = float(m.group(3)) * _UNIT[m.group(4).upper()]
+        if total > 0:
+            return max(0, min(100, int(done * 100 / total)))
+    m = _PCT_RE.search(line)
+    if m and int(m.group(1)) <= 100:
+        return int(m.group(1))
+    return None
+
+
+def _stream_runner(cmd: list[str], timeout: int, hook, flags: int) -> tuple[int, str]:
+    """출력을 읽으면서 진행률을 hook에 알린다 (winget은 \r로 진행 막대를 갱신)."""
+    import threading
+    import time as _time
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                            encoding="utf-8", errors="replace", creationflags=flags)
+    out: list[str] = []
+    timer = threading.Timer(timeout, proc.kill)
+    timer.start()
+    start = _time.monotonic()
+    try:
+        for line in proc.stdout:  # 텍스트 모드는 \r도 줄 끝으로 본다
+            out.append(line)
+            pct = parse_progress(line)
+            if pct is not None:
+                hook(pct)
+        proc.wait()
+    finally:
+        timer.cancel()
+    if _time.monotonic() - start >= timeout:
+        return -3, f"{timeout}초 안에 끝나지 않음"
+    text = "".join(out)
+    # 진행 막대 줄은 로그에서 줄인다
+    text = "\n".join(x for x in text.splitlines() if parse_progress(x) is None or len(x) < 8)
+    return proc.returncode, text
+
+
 def default_runner(cmd: list[str], timeout: int) -> tuple[int, str]:
     flags = 0x08000000 if IS_WINDOWS else 0  # CREATE_NO_WINDOW
+    hook = progress_hook
+    if hook is not None and "install" in cmd[1:2]:
+        try:
+            return _stream_runner(cmd, timeout, hook, flags)
+        except FileNotFoundError:
+            return -2, "winget을 찾을 수 없음"
+        except OSError as e:
+            return -1, str(e)
     try:
         cp = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout,
                             encoding="utf-8", errors="replace", creationflags=flags)

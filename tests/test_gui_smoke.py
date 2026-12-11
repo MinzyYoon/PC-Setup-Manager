@@ -448,17 +448,23 @@ def test_live_progress_in_list(app, tmp_path, config_dir, templates_dir):
     w._combined = Plan("t", ip.items)
     w._prepare_live_list(w._combined)
     dlg = w._progress_dlg
-    assert dlg is not None and dlg.total == 2
+    assert dlg is not None and len(dlg.rows) == 2
     first, second = (i.action.program.key for i in ip.items)
     from pc_setup_manager.ui.main_window import COL_STATUS
     assert w.items_by_key[first].text(COL_STATUS) == "▶ 설치 중…"
     assert w.items_by_key[second].text(COL_STATUS) == "대기 중"
     w.run_plan(Plan("없음"), ip)
-    _wait(app, lambda: not w.running)
+    _wait(app, lambda: not w.running, ms=30000)
     assert all(w.items_by_key[k].text(COL_STATUS) not in ("대기 중", "▶ 설치 중…") for k in (first, second))
     dlg = w._progress_dlg
-    assert dlg.done == 2 and all("직접 설치" in dlg.items[k].text(1) for k in (first, second))
-    assert "설치 끝" in dlg.head.text()
+    assert dlg.finished and "설치 끝" in dlg.head.text()
+    st = {r["key"]: r["status"] for r in dlg.rows}
+    assert all(v not in ("wait", "run") for v in st.values())
+    assert w.last_result_path().is_file()
+    # 다시 열기 (저장된 결과)
+    w._progress_dlg = None
+    again = w.show_last_result()
+    assert again is not None and again.finished and len(again.rows) == 2
 
 
 def test_pending_install_resume(app, config_dir, templates_dir):

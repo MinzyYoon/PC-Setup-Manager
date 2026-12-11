@@ -37,8 +37,8 @@ from ..core.run_log import RunLogger
 from .program_manager import ProgramManagerDialog
 from .folder_editor import FolderLayoutDialog
 from .uninstall import open_installed_apps
-from .dialogs import (CHECK_COLOR, RESULT_COLOR, RESULT_LABEL, ApprovalDialog, PlanDialog, ResultDialog,
-                      SelectionDialog, InstallProgressDialog)
+from .dialogs import (CHECK_COLOR, RESULT_COLOR, RESULT_LABEL, ApprovalDialog, InstallDialog, PlanDialog,
+                      SelectionDialog, result_row)
 from .theme import APPROVAL_LABEL, INSTALL_TYPE_COLOR, INSTALL_TYPE_LABEL, apply_theme
 from .widgets import StatCard
 from .workers import DetectWorker, EnvWorker, ExecWorker
@@ -55,6 +55,10 @@ class MainWindow(QMainWindow):
         self.config_dir = config_dir or paths.resource_dir("configs")
         self.templates_dir = templates_dir or paths.resource_dir("templates")
         self.pool = QThreadPool.globalInstance()
+        from .workers import ProgressBridge
+        self._progress_bridge = ProgressBridge()
+        self._progress_bridge.progress.connect(
+            lambda pct: self._progress_dlg.set_progress(pct) if getattr(self, "_progress_dlg", None) else None)
         self.detections: dict[str, Detection] = {}
         self._tick = QTimer(self)
         self._tick.setInterval(1000)
@@ -175,7 +179,7 @@ class MainWindow(QMainWindow):
         self.card_run = StatCard("진행 상태")
         self.card_todo.set_clickable(True, "클릭하면 선택한 프로그램 목록을 한눈에 볼 수 있어요")
         self.card_todo.clicked.connect(self.show_selection)
-        self.card_run.set_clickable(True, "설치 중이면 클릭해서 설치 진행 창을 다시 열 수 있어요")
+        self.card_run.set_clickable(True, "클릭하면 설치 창(진행 상황 / 지난 설치 결과)을 다시 열어요")
         self.card_run.clicked.connect(self._show_progress_dialog)
         for c in (self.card_pc, self.card_todo, self.card_folder, self.card_run):
             crow.addWidget(c, 1)
@@ -354,6 +358,7 @@ class MainWindow(QMainWindow):
         self.act_log = mm.addAction("실행 로그 보기")
         self.act_log.setCheckable(True)
 
+        mm.addAction("지난 설치 결과…", self.show_last_result)
         mm.addAction("업데이트 확인…", self.check_update_now)
         mm.addAction("정보 / 라이선스…", self._show_about)
         self.chk_dark = mm.addAction("다크 모드")
@@ -1707,7 +1712,7 @@ class MainWindow(QMainWindow):
             if it is not None:
                 mark = {Status.SUCCESS: "✔ ", Status.FAILED: "✖ ", Status.ALREADY_EXISTS: "✔ "}.get(r.status, "")
                 if getattr(self, "_progress_dlg", None) is not None:
-                    self._progress_dlg.set_done(key, r.status, time.monotonic())
+                    self._progress_dlg.set_done(key, result_row(item), time.monotonic())
                 it.setText(COL_STATUS, mark + RESULT_LABEL.get(r.status, r.status.value))
                 it.setForeground(COL_STATUS, QBrush(QColor(RESULT_COLOR.get(r.status, "#888"))))
                 if r.details.get("path"):
@@ -1726,38 +1731,76 @@ class MainWindow(QMainWindow):
         self._update_status()
 
     def _prepare_live_list(self, plan: Plan) -> None:
-        """설치 시작 시 '설치 진행' 창(설치할 프로그램만, 하나씩 체크)을 띄우고 목록에도 대기 중을 표시한다."""
+        """설치 시작 시 설치 창(새로 설치할 프로그램만, 하나씩 진행 표시)을 띄우고 목록에도 대기 중을 표시한다."""
         prog_items = [i for i in plan.items if i.action.category == "program"]
         todo = [i for i in prog_items if i.check is Check.TODO]
         self._progress_dlg = None
         if not prog_items:
             return
-        for i in prog_items:
+        for i in todo:
             it = self.items_by_key.get(i.action.program.key)
-            if it is not None and i.check is Check.TODO:
+            if it is not None:
                 it.setText(COL_STATUS, "대기 중")
                 it.setForeground(COL_STATUS, QBrush(QColor("#8a8f98")))
-        if todo:
-            dlg = InstallProgressDialog([(i.action.program.key, i.action.program.name) for i in todo],
-                                        skipped=len(prog_items) - len(todo), on_stop=self._stop, parent=self)
-            self._progress_dlg = dlg
-            if not getattr(self, "_headless", False):
-                dlg.show()
+        rows = [result_row(i) for i in todo]
+        skipped = [result_row(i) for i in prog_items if i.check is not Check.TODO]
+        for r in skipped:
+            d = self.detections.get(r["key"])
+            r.update(status=Status.ALREADY_EXISTS.value, version=d.version if d else "", path=d.path if d else "")
+        dlg = InstallDialog(rows, skipped, on_stop=self._stop, launcher=self.launch_program, parent=self)
+        self._progress_dlg = dlg
+        winget_mod.progress_hook = self._progress_bridge.progress.emit
+        if todo and not getattr(self, "_headless", False):
+            dlg.show()
         self._mark_running(0)
 
     def _show_progress_dialog(self) -> None:
+        """'진행 상태' 카드 클릭: 이번 설치 창, 없으면 지난 설치 결과."""
         dlg = getattr(self, "_progress_dlg", None)
-        if dlg is not None and not getattr(self, "_headless", False):
+        if dlg is None:
+            self.show_last_result()
+            return
+        if not getattr(self, "_headless", False):
             dlg.show()
             dlg.raise_()
             dlg.activateWindow()
+
+    @staticmethod
+    def last_result_path() -> Path:
+        return paths.user_data_dir() / "last_install.json"
+
+    def _save_last_result(self, dlg: "InstallDialog", finished_at: str) -> None:
+        import json
+        try:
+            self.last_result_path().write_text(json.dumps({"finished_at": finished_at, "rows": dlg.rows},
+                                                          ensure_ascii=False, indent=1), encoding="utf-8")
+        except OSError as e:
+            self.append_log(f"설치 결과를 저장하지 못했어요: {e}")
+
+    def show_last_result(self) -> "InstallDialog | None":
+        import json
+        dlg = getattr(self, "_progress_dlg", None)
+        if dlg is None:
+            try:
+                d = json.loads(self.last_result_path().read_text(encoding="utf-8"))
+                dlg = InstallDialog(d["rows"], launcher=self.launch_program, parent=self,
+                                    finished_at=d.get("finished_at", ""))
+            except (OSError, ValueError, KeyError):
+                if not getattr(self, "_headless", False):
+                    QMessageBox.information(self, "지난 설치 결과", "아직 이 앱으로 설치한 기록이 없어요.")
+                return None
+            self._progress_dlg = dlg
+        if not getattr(self, "_headless", False):
+            dlg.show()
+            dlg.raise_()
+        return dlg
 
     def _mark_running(self, i: int) -> None:
         items = self._combined.items if getattr(self, "_combined", None) else []
         if i >= len(items) or items[i].action.category != "program":
             return
         key = items[i].action.program.key
-        if getattr(self, "_progress_dlg", None) is not None:
+        if getattr(self, "_progress_dlg", None) is not None and self.running:
             self._progress_dlg.set_running(key, time.monotonic())
         it = self.items_by_key.get(key)
         if it is not None:
@@ -1868,8 +1911,7 @@ class MainWindow(QMainWindow):
     def _on_exec_done(self, summary: Counter) -> None:
         self._tick.stop()
         self._clear_pending()
-        if getattr(self, "_progress_dlg", None) is not None:
-            self._progress_dlg.finish()
+        winget_mod.progress_hook = None
         self.running = False
         self.btn_run.setEnabled(True)
         self.btn_stop.setEnabled(False)
@@ -1903,9 +1945,10 @@ class MainWindow(QMainWindow):
         self.append_log(text)
         self.append_log(f"로그: {copied or self.logger.text_path}")
         self.refresh_preview()
-        if ip.items and not getattr(self, "_headless", False):
-            self.start_detection()  # 새로 설치한 프로그램의 최신 여부까지 다시 확인
+        if ip.items:
             self._show_results(fp, ip, folder_summary)
+            if not getattr(self, "_headless", False):
+                self.start_detection()  # 새로 설치한 프로그램의 최신 여부까지 다시 확인
 
     def _write_environment(self, t: FolderTarget, quiet: bool = False) -> tuple[bool, str]:
         """00_PC_Setup/ENVIRONMENT.json 갱신 (AI 도구가 읽는 환경 요약)."""
@@ -1964,8 +2007,26 @@ class MainWindow(QMainWindow):
             QMessageBox.information(self, "환경 요약", msg)
 
     def _show_results(self, fp: Plan, ip: Plan, folder_summary: str) -> None:
-        dlg = ResultDialog([i for i in ip.items if i.result], folder_summary, self, launcher=self.launch_program)
-        if dlg.exec() == ResultDialog.RETRY:
+        """설치 창을 결과 화면으로 바꾸고(같은 창), 결과를 저장해 나중에 다시 볼 수 있게 한다."""
+        dlg = getattr(self, "_progress_dlg", None)
+        prog = [i for i in ip.items if i.result]
+        if dlg is None:
+            dlg = InstallDialog([], launcher=self.launch_program, parent=self)
+            self._progress_dlg = dlg
+        done_keys = {r["key"] for r in dlg.rows}
+        dlg.skipped = [result_row(i) for i in prog if i.action.program.key not in done_keys]
+
+        def retry():
             failed = [(i.action.program, i.action.version_key) for i in ip.items
                       if i.result and i.result.status in (Status.FAILED, Status.CANCELLED)]
+            dlg.hide()
             self._show_plan(confirm=True, retry_choices=failed)
+
+        dlg.set_retry(retry)
+        when = datetime.now().strftime("%Y-%m-%d %H:%M")
+        dlg.finish(finished_at=when)
+        self._save_last_result(dlg, when)
+        if not getattr(self, "_headless", False):
+            dlg.show()
+            dlg.raise_()
+            dlg.activateWindow()
