@@ -41,6 +41,7 @@ class UninstallEntry:
     version: str
     location: str
     icon: str
+    hidden: bool = False     # SystemComponent=1 또는 제거 명령 없음 → Windows '설치된 앱'에 안 보이는 항목
 
 
 def find_vscode_cli() -> str | None:
@@ -100,8 +101,10 @@ def read_uninstall_entries() -> list[UninstallEntry]:
                                 return ""
                         dn = val("DisplayName")
                         if dn:
+                            hidden = val("SystemComponent") == "1" or not (val("UninstallString")
+                                                                          or val("QuietUninstallString"))
                             out.append(UninstallEntry(dn, val("DisplayVersion"), val("InstallLocation"),
-                                                      val("DisplayIcon")))
+                                                      val("DisplayIcon"), hidden))
                 except OSError:
                     continue
     return out
@@ -144,7 +147,11 @@ class Detector:
         rx = re.compile(probe["name_regex"])
         for e in self.entries:
             if rx.search(e.name):
+                if e.hidden:
+                    continue  # '설치된 앱'에 안 보이는 남은 기록은 설치로 보지 않음
                 path = e.location or (ntpath.dirname(e.icon.split(",")[0].strip('"')) if e.icon else "")
+                if IS_WINDOWS and path and not os.path.exists(path):
+                    continue  # 제거 후 남은 레지스트리 기록 (폴더가 없음)
                 return Detection(True, e.version, path, "registry", e.name)
         return None
 
