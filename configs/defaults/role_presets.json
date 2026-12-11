@@ -112,6 +112,29 @@
       ]
     },
     {
+      "key": "ue_verse",
+      "name": "언리얼 + Verse + AI 코딩",
+      "description": "UE 5.8 / UEFN(Verse) 공부와 Claude Code로 프로젝트 진행",
+      "programs": [
+        "pureref",
+        "sharex",
+        "gitlfs",
+        "githubdesktop",
+        "gitlens",
+        "winmerge",
+        "visualstudio",
+        "terminal",
+        "python",
+        "epic",
+        "unreal",
+        "renderdoc",
+        "blender",
+        "claudecode",
+        "cursor",
+        "claude_desktop"
+      ]
+    },
+    {
       "key": "all",
       "name": "전체 선택",
       "description": "목록의 모든 프로그램 (선택 가능한 것만)",

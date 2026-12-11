@@ -125,3 +125,11 @@ def test_description_validation():
     data["programs"][0]["description"] = "줄\n바꿈"
     with pytest.raises(ConfigError):
         parse_catalog(data)
+
+
+def test_sizes_and_format(config_dir):
+    from pc_setup_manager.core import config as c
+    cat = c.load_catalog(config_dir)
+    assert all(p.approx_size_mb is not None for p in cat.programs)
+    assert c.format_size(1500) == "1.5GB" and c.format_size(60000) == "60GB" and c.format_size(300) == "300MB"
+    assert c.format_size(0).startswith("설치 없음")

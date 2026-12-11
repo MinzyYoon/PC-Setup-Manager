@@ -68,6 +68,15 @@ class Program:
         return str(self.raw.get("description", "") or "")
 
     @property
+    def approx_size_mb(self) -> int | None:
+        v = self.raw.get("approx_size_mb")
+        return int(v) if isinstance(v, int) and 0 <= v <= 500_000 else None
+
+    @property
+    def size_note(self) -> str:
+        return str(self.raw.get("size_note", "") or "")
+
+    @property
     def package_verified(self) -> bool:
         """검증된 winget ID인지. 검증 당시 ID 목록(verified_ids)과 지금 ID가 같아야 한다
         (JSON을 직접 고쳐 ID를 바꾸면 자동으로 미검증 처리)."""
@@ -291,3 +300,12 @@ def load_catalog(config_dir: Path | None = None) -> ProgramCatalog:
     """기본 제공 목록(configs/defaults/programs.json)을 읽는다. 실제 사용 목록은 catalog_store.load_active()."""
     config_dir = config_dir or paths.resource_dir("configs")
     return load_catalog_file(config_dir / "defaults" / "programs.json")
+
+
+def format_size(mb: int | None) -> str:
+    """대략적인 용량 표기 (예: 1.5GB, 300MB)."""
+    if mb is None:
+        return "알 수 없음"
+    if mb == 0:
+        return "설치 없음 (웹)"
+    return f"{mb / 1000:.1f}GB".replace(".0GB", "GB") if mb >= 1000 else f"{mb}MB"

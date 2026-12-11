@@ -371,3 +371,13 @@ def test_ai_tab_filters_and_goto_program(app, config_dir, templates_dir):
     assert w._ai_tool and w._ai_tool.program
     w._ai_goto_program()
     assert w.tabs.currentIndex() == 0 and w.tree_prog.currentItem() is w.items_by_key[w._ai_tool.program]
+
+
+def test_install_space_excludes_installed(app, config_dir, templates_dir):
+    from pc_setup_manager.core.detection import Detection
+    w = MainWindow(config_dir, templates_dir)
+    progs = [w.catalog.by_key("unreal"), w.catalog.by_key("blender")]
+    need, free, drive = w.install_space(progs)
+    assert need == 61500 and (free is not None or os.name != "nt")
+    w.detections = {"unreal": Detection(True, "5.8")}
+    assert w.install_space(progs)[0] == 1500

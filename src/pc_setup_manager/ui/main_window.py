@@ -1,6 +1,7 @@
 """단일 설치 화면."""
 from __future__ import annotations
 
+import os
 import time
 
 from collections import Counter
@@ -400,6 +401,8 @@ class MainWindow(QMainWindow):
         if p.required:
             tags.append("필수")
         tags += [t for t in self._note_for(p, self.mode).split(" · ") if t]
+        if p.approx_size_mb is not None:
+            tags.append(f"약 {cfg.format_size(p.approx_size_mb)}" + (f" ({p.size_note})" if p.size_note else ""))
         lines = [f"<b>{escape(p.name)}</b> &nbsp;<span style='color:#8b93a1'>{escape(' · '.join(tags))}</span>",
                  escape(p.description or "설명 없음 ('프로그램 목록 관리 ▾ > 추가·수정·삭제'에서 입력할 수 있어요)")]
         extra = self._tooltip_for(p, self.mode).splitlines()
@@ -677,8 +680,14 @@ class MainWindow(QMainWindow):
         sel = [p for p, _ in self.selected_programs()]
         already = sum(1 for p in sel if (d := self.detections.get(p.key)) and d.installed)
         manual = sum(1 for p in sel if p.install_type == "MANUAL")
+        need_mb, free_mb, drive = self.install_space(sel)
+        space = f"약 {cfg.format_size(need_mb)} 필요" if need_mb else ""
+        if space and free_mb is not None:
+            space += f" · {drive} 남은 {cfg.format_size(free_mb)}"
+        short = free_mb is not None and need_mb > free_mb * 0.9
         self.card_todo.set(f"{len(sel) - already}개", f"선택 {len(sel)} · 이미 설치 {already}"
-                           + (f" · 직접 설치 {manual}" if manual else ""), "#3b82f6")
+                           + (f" · 직접 설치 {manual}" if manual else "") + (f"\n{space}" if space else ""),
+                           "#dc2626" if short else "#3b82f6")
         if self.plan is not None:
             self.card_folder.set(f"{self.plan.count(Check.TODO)}개", f"이미 있음 {self.plan.count(Check.DONE)}"
                                  + (f" · 충돌 {self.plan.count(Check.CONFLICT)}" if self.plan.count(Check.CONFLICT) else ""))
@@ -1407,6 +1416,15 @@ class MainWindow(QMainWindow):
             choices = retry_choices
         ctx = self._new_context()
         install_plan = build_install_plan(choices, ctx)
+        if install_plan.items:
+            need, free, drive = self.install_space([i.action.program for i in install_plan.items])
+            if need:
+                msg = f"설치 예상 용량: 약 {cfg.format_size(need)} (대략, 프로젝트·모델 등 추가 데이터 제외)"
+                if free is not None:
+                    msg += f" · {drive} 남은 공간 {cfg.format_size(free)}"
+                    if need > free * 0.9:
+                        msg = "<b style='color:#dc2626'>공간이 부족할 수 있어요</b> · " + msg
+                install_plan.notes.append(msg)
         if ctx.install_root and install_plan.items:
             install_plan.notes.append(f"프로그램 설치 위치: {ctx.install_root}\\<프로그램 이름> "
                                       "(지원하는 프로그램만, 나머지는 기본 위치)")
@@ -1418,6 +1436,19 @@ class MainWindow(QMainWindow):
                 self.run_plan(folder_plan, install_plan)
         else:
             dlg.exec()
+
+    def install_space(self, progs) -> tuple[int, int | None, str]:
+        """(설치 예정 대략 용량 MB, 설치 드라이브 남은 공간 MB, 드라이브 이름). 이미 설치된 것은 빼고 계산."""
+        import shutil
+        need = sum(p.approx_size_mb or 0 for p in progs
+                   if not ((d := self.detections.get(p.key)) and d.installed))
+        root = self.install_root() or os.environ.get("SystemDrive", "C:") + "\\"
+        drive = root[:2] if len(root) >= 2 and root[1] == ":" else root
+        try:
+            free = shutil.disk_usage(root if Path(root).exists() else drive + "\\").free // 1_000_000
+        except OSError:
+            free = None
+        return need, free, drive
 
     def _offer_elevation(self, install_plan: Plan) -> bool:
         """설치할 프로그램이 2개 이상이고 관리자 권한이 아니면, 관리자 권한으로 다시 실행할지 묻는다.

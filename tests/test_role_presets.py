@@ -11,7 +11,7 @@ def test_default_role_presets_reference_known_programs(config_dir):
     cat = load_catalog(config_dir)
     keys = {p.key for p in cat.programs}
     roles = role_presets.load()
-    assert [r.key for r in roles] == ["basic", "artist", "ta", "developer", "all"]
+    assert [r.key for r in roles] == ["basic", "artist", "ta", "developer", "ue_verse", "all"]
     for r in roles:
         assert set(r.programs) <= keys, r.key
 

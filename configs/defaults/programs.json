@@ -94,7 +94,8 @@
         "verified_ids": [
           "Google.Chrome"
         ]
-      }
+      },
+      "approx_size_mb": 600
     },
     {
       "key": "alcapture",
@@ -137,7 +138,8 @@
         "silent_install": "untested",
         "checked_at": "2026-12-10",
         "note": "winget 카탈로그에서 찾지 못함. 공식 사이트 설치"
-      }
+      },
+      "approx_size_mb": 50
     },
     {
       "key": "7zip",
@@ -185,7 +187,8 @@
         "verified_ids": [
           "7zip.7zip"
         ]
-      }
+      },
+      "approx_size_mb": 5
     },
     {
       "key": "everything",
@@ -233,7 +236,8 @@
         "verified_ids": [
           "voidtools.Everything"
         ]
-      }
+      },
+      "approx_size_mb": 5
     },
     {
       "key": "powertoys",
@@ -282,7 +286,8 @@
         "verified_ids": [
           "Microsoft.PowerToys"
         ]
-      }
+      },
+      "approx_size_mb": 600
     },
     {
       "key": "notepadpp",
@@ -330,7 +335,8 @@
         "verified_ids": [
           "Notepad++.Notepad++"
         ]
-      }
+      },
+      "approx_size_mb": 15
     },
     {
       "key": "pureref",
@@ -373,7 +379,8 @@
         "silent_install": "untested",
         "checked_at": "2026-12-10",
         "note": "winget 카탈로그에서 찾지 못함. 공식 사이트에서 다운로드(기부 금액 0 선택 가능)"
-      }
+      },
+      "approx_size_mb": 50
     },
     {
       "key": "obs",
@@ -423,7 +430,8 @@
         "verified_ids": [
           "OBSProject.OBSStudio"
         ]
-      }
+      },
+      "approx_size_mb": 500
     },
     {
       "key": "vlc",
@@ -471,7 +479,8 @@
         "verified_ids": [
           "VideoLAN.VLC"
         ]
-      }
+      },
+      "approx_size_mb": 200
     },
     {
       "key": "sharex",
@@ -521,7 +530,8 @@
         "verified_ids": [
           "ShareX.ShareX"
         ]
-      }
+      },
+      "approx_size_mb": 50
     },
     {
       "key": "bandizip",
@@ -569,7 +579,8 @@
         "verified_ids": [
           "Bandisoft.Bandizip"
         ]
-      }
+      },
+      "approx_size_mb": 30
     },
     {
       "key": "honeyview",
@@ -617,7 +628,8 @@
         "verified_ids": [
           "Bandisoft.Honeyview"
         ]
-      }
+      },
+      "approx_size_mb": 30
     },
     {
       "key": "msoffice",
@@ -667,7 +679,8 @@
         "verified_ids": [
           "Microsoft.Office"
         ]
-      }
+      },
+      "approx_size_mb": 4000
     },
     {
       "key": "hancom",
@@ -710,7 +723,8 @@
         "silent_install": "untested",
         "checked_at": "2026-12-11",
         "note": "winget 공식 패키지 없음. 무료 뷰어만 필요하면 '한컴오피스 Viewer'"
-      }
+      },
+      "approx_size_mb": 2500
     },
     {
       "key": "hancom_viewer",
@@ -753,7 +767,8 @@
         "silent_install": "untested",
         "checked_at": "2026-12-11",
         "note": "winget 공식 패키지 없음. HWP 문서 열람용"
-      }
+      },
+      "approx_size_mb": 500
     },
     {
       "key": "acrobat_reader",
@@ -801,7 +816,8 @@
         "verified_ids": [
           "Adobe.Acrobat.Reader.64-bit"
         ]
-      }
+      },
+      "approx_size_mb": 1000
     },
     {
       "key": "teamviewer",
@@ -851,7 +867,8 @@
         "verified_ids": [
           "TeamViewer.TeamViewer"
         ]
-      }
+      },
+      "approx_size_mb": 200
     },
     {
       "key": "anydesk",
@@ -894,7 +911,8 @@
         "silent_install": "untested",
         "checked_at": "2026-12-11",
         "note": "2026-12-03 winget 저장소에서 제거됨 → 공식 사이트에서 설치"
-      }
+      },
+      "approx_size_mb": 10
     },
     {
       "key": "discord",
@@ -944,7 +962,8 @@
         "verified_ids": [
           "Discord.Discord"
         ]
-      }
+      },
+      "approx_size_mb": 500
     },
     {
       "key": "slack",
@@ -994,7 +1013,8 @@
         "verified_ids": [
           "SlackTechnologies.Slack"
         ]
-      }
+      },
+      "approx_size_mb": 500
     },
     {
       "key": "notion",
@@ -1044,7 +1064,8 @@
         "verified_ids": [
           "Notion.Notion"
         ]
-      }
+      },
+      "approx_size_mb": 500
     },
     {
       "key": "kakaotalk",
@@ -1090,7 +1111,8 @@
         "checked_at": "2026-12-11",
         "note": "자동 설치가 불안정해 직접 설치로 안내",
         "verified_ids": []
-      }
+      },
+      "approx_size_mb": 500
     },
     {
       "key": "teams",
@@ -1140,7 +1162,8 @@
         "verified_ids": [
           "Microsoft.Teams"
         ]
-      }
+      },
+      "approx_size_mb": 600
     },
     {
       "key": "zoom",
@@ -1190,7 +1213,8 @@
         "verified_ids": [
           "Zoom.Zoom"
         ]
-      }
+      },
+      "approx_size_mb": 300
     },
     {
       "key": "googledrive",
@@ -1241,7 +1265,8 @@
         "verified_ids": [
           "Google.GoogleDrive"
         ]
-      }
+      },
+      "approx_size_mb": 300
     },
     {
       "key": "dropbox",
@@ -1292,7 +1317,8 @@
         "verified_ids": [
           "Dropbox.Dropbox"
         ]
-      }
+      },
+      "approx_size_mb": 400
     },
     {
       "key": "miro",
@@ -1342,7 +1368,8 @@
         "verified_ids": [
           "Miro.Miro"
         ]
-      }
+      },
+      "approx_size_mb": 300
     },
     {
       "key": "frameio",
@@ -1392,7 +1419,8 @@
         "verified_ids": [
           "Frameio.FrameioDrive"
         ]
-      }
+      },
+      "approx_size_mb": 200
     },
     {
       "key": "jandi",
@@ -1442,7 +1470,8 @@
         "verified_ids": [
           "TossLab.JANDI"
         ]
-      }
+      },
+      "approx_size_mb": 300
     },
     {
       "key": "naverworks",
@@ -1492,7 +1521,8 @@
         "verified_ids": [
           "WorksMobile.NAVERWORKS"
         ]
-      }
+      },
+      "approx_size_mb": 400
     },
     {
       "key": "telegram",
@@ -1542,7 +1572,8 @@
         "verified_ids": [
           "Telegram.TelegramDesktop"
         ]
-      }
+      },
+      "approx_size_mb": 200
     },
     {
       "key": "google_workspace",
@@ -1582,7 +1613,8 @@
         "silent_install": "untested",
         "checked_at": "2026-12-11",
         "note": "웹 서비스. 설치 없이 브라우저에서 사용"
-      }
+      },
+      "approx_size_mb": 0
     },
     {
       "key": "jira_confluence",
@@ -1622,7 +1654,8 @@
         "silent_install": "untested",
         "checked_at": "2026-12-11",
         "note": "웹 서비스. 설치 없이 브라우저에서 사용"
-      }
+      },
+      "approx_size_mb": 0
     },
     {
       "key": "git",
@@ -1676,7 +1709,8 @@
         "verified_ids": [
           "Git.Git"
         ]
-      }
+      },
+      "approx_size_mb": 400
     },
     {
       "key": "gitlfs",
@@ -1732,7 +1766,8 @@
         "verified_ids": [
           "GitHub.GitLFS"
         ]
-      }
+      },
+      "approx_size_mb": 30
     },
     {
       "key": "githubdesktop",
@@ -1783,7 +1818,8 @@
         "verified_ids": [
           "GitHub.GitHubDesktop"
         ]
-      }
+      },
+      "approx_size_mb": 400
     },
     {
       "key": "vscode",
@@ -1837,7 +1873,8 @@
         "verified_ids": [
           "Microsoft.VisualStudioCode"
         ]
-      }
+      },
+      "approx_size_mb": 400
     },
     {
       "key": "gitlens",
@@ -1883,7 +1920,8 @@
         "silent_install": "untested",
         "checked_at": "2026-12-10",
         "note": "winget 대상 아님. code --install-extension 으로 설치"
-      }
+      },
+      "approx_size_mb": 30
     },
     {
       "key": "visualstudio",
@@ -1952,7 +1990,9 @@
           }
         ],
         "note": "Epic 공식 문서 기준: UE 5.5~5.7 기본은 VS 2022 17.14, VS 2026은 5.7 실험적, 5.8부터 지원"
-      }
+      },
+      "approx_size_mb": 30000,
+      "size_note": "게임 C++ 워크로드 기준"
     },
     {
       "key": "python",
@@ -2029,7 +2069,8 @@
             "winget_id": "Python.Python.3.11"
           }
         ]
-      }
+      },
+      "approx_size_mb": 150
     },
     {
       "key": "nodejs",
@@ -2081,7 +2122,8 @@
         "verified_ids": [
           "OpenJS.NodeJS.LTS"
         ]
-      }
+      },
+      "approx_size_mb": 100
     },
     {
       "key": "terminal",
@@ -2129,7 +2171,8 @@
         "verified_ids": [
           "Microsoft.WindowsTerminal"
         ]
-      }
+      },
+      "approx_size_mb": 100
     },
     {
       "key": "cmake",
@@ -2181,7 +2224,8 @@
         "verified_ids": [
           "Kitware.CMake"
         ]
-      }
+      },
+      "approx_size_mb": 120
     },
     {
       "key": "p4v",
@@ -2231,7 +2275,8 @@
         "verified_ids": [
           "Perforce.P4V"
         ]
-      }
+      },
+      "approx_size_mb": 300
     },
     {
       "key": "rider",
@@ -2281,7 +2326,8 @@
         "verified_ids": [
           "JetBrains.Rider"
         ]
-      }
+      },
+      "approx_size_mb": 3500
     },
     {
       "key": "fork",
@@ -2330,7 +2376,8 @@
         "verified_ids": [
           "Fork.Fork"
         ]
-      }
+      },
+      "approx_size_mb": 150
     },
     {
       "key": "sourcetree",
@@ -2379,7 +2426,8 @@
         "verified_ids": [
           "Atlassian.Sourcetree"
         ]
-      }
+      },
+      "approx_size_mb": 300
     },
     {
       "key": "winmerge",
@@ -2427,7 +2475,8 @@
         "verified_ids": [
           "WinMerge.WinMerge"
         ]
-      }
+      },
+      "approx_size_mb": 30
     },
     {
       "key": "dotnet_sdk",
@@ -2475,7 +2524,8 @@
         "verified_ids": [
           "Microsoft.DotNet.SDK.10"
         ]
-      }
+      },
+      "approx_size_mb": 900
     },
     {
       "key": "windbg",
@@ -2523,7 +2573,8 @@
         "verified_ids": [
           "Microsoft.WinDbg"
         ]
-      }
+      },
+      "approx_size_mb": 400
     },
     {
       "key": "docker",
@@ -2574,7 +2625,8 @@
         "verified_ids": [
           "Docker.DockerDesktop"
         ]
-      }
+      },
+      "approx_size_mb": 4000
     },
     {
       "key": "blender",
@@ -2644,7 +2696,8 @@
             "winget_id": "BlenderFoundation.Blender.LTS.4.2"
           }
         ]
-      }
+      },
+      "approx_size_mb": 1500
     },
     {
       "key": "creativecloud",
@@ -2695,7 +2748,9 @@
         "verified_ids": [
           "Adobe.CreativeCloud"
         ]
-      }
+      },
+      "approx_size_mb": 600,
+      "size_note": "각 Adobe 앱은 별도"
     },
     {
       "key": "photoshop",
@@ -2740,7 +2795,8 @@
         "silent_install": "untested",
         "checked_at": "2026-12-10",
         "note": "Creative Cloud 앱에서 설치"
-      }
+      },
+      "approx_size_mb": 5000
     },
     {
       "key": "substance_painter",
@@ -2785,7 +2841,8 @@
         "silent_install": "untested",
         "checked_at": "2026-12-10",
         "note": "Creative Cloud 앱에서 설치"
-      }
+      },
+      "approx_size_mb": 3500
     },
     {
       "key": "substance_designer",
@@ -2830,7 +2887,8 @@
         "silent_install": "untested",
         "checked_at": "2026-12-10",
         "note": "Creative Cloud 앱에서 설치"
-      }
+      },
+      "approx_size_mb": 2500
     },
     {
       "key": "maya",
@@ -2873,7 +2931,8 @@
         "silent_install": "untested",
         "checked_at": "2026-12-11",
         "note": "winget 공식 패키지 없음. Autodesk 계정 또는 Autodesk Access에서 설치"
-      }
+      },
+      "approx_size_mb": 7000
     },
     {
       "key": "3dsmax",
@@ -2916,7 +2975,8 @@
         "silent_install": "untested",
         "checked_at": "2026-12-11",
         "note": "winget 공식 패키지 없음. Autodesk 계정 또는 Autodesk Access에서 설치"
-      }
+      },
+      "approx_size_mb": 9000
     },
     {
       "key": "zbrush",
@@ -2959,7 +3019,8 @@
         "silent_install": "untested",
         "checked_at": "2026-12-11",
         "note": "winget 공식 패키지 없음. Maxon App에서 설치"
-      }
+      },
+      "approx_size_mb": 5000
     },
     {
       "key": "houdini",
@@ -3002,7 +3063,8 @@
         "silent_install": "untested",
         "checked_at": "2026-12-11",
         "note": "winget 공식 패키지 없음. SideFX Launcher로 설치 권장"
-      }
+      },
+      "approx_size_mb": 5000
     },
     {
       "key": "marmoset",
@@ -3045,7 +3107,8 @@
         "silent_install": "untested",
         "checked_at": "2026-12-11",
         "note": "winget 공식 패키지 없음. 공식 사이트에서 설치"
-      }
+      },
+      "approx_size_mb": 1500
     },
     {
       "key": "krita",
@@ -3093,7 +3156,8 @@
         "verified_ids": [
           "KDE.Krita"
         ]
-      }
+      },
+      "approx_size_mb": 600
     },
     {
       "key": "xnviewmp",
@@ -3141,7 +3205,8 @@
         "verified_ids": [
           "XnSoft.XnViewMP"
         ]
-      }
+      },
+      "approx_size_mb": 150
     },
     {
       "key": "figma",
@@ -3191,7 +3256,8 @@
         "verified_ids": [
           "Figma.Figma"
         ]
-      }
+      },
+      "approx_size_mb": 400
     },
     {
       "key": "inkscape",
@@ -3239,7 +3305,8 @@
         "verified_ids": [
           "Inkscape.Inkscape"
         ]
-      }
+      },
+      "approx_size_mb": 500
     },
     {
       "key": "gimp",
@@ -3287,7 +3354,8 @@
         "verified_ids": [
           "GIMP.GIMP.3"
         ]
-      }
+      },
+      "approx_size_mb": 500
     },
     {
       "key": "illustrator",
@@ -3332,7 +3400,8 @@
         "silent_install": "untested",
         "checked_at": "2026-12-11",
         "note": "Creative Cloud 앱에서 설치"
-      }
+      },
+      "approx_size_mb": 3500
     },
     {
       "key": "aftereffects",
@@ -3377,7 +3446,8 @@
         "silent_install": "untested",
         "checked_at": "2026-12-11",
         "note": "Creative Cloud 앱에서 설치"
-      }
+      },
+      "approx_size_mb": 5000
     },
     {
       "key": "substance_sampler",
@@ -3422,7 +3492,8 @@
         "silent_install": "untested",
         "checked_at": "2026-12-11",
         "note": "Creative Cloud 앱에서 설치"
-      }
+      },
+      "approx_size_mb": 3000
     },
     {
       "key": "marvelous",
@@ -3465,7 +3536,8 @@
         "silent_install": "untested",
         "checked_at": "2026-12-11",
         "note": "winget 공식 패키지 없음"
-      }
+      },
+      "approx_size_mb": 2500
     },
     {
       "key": "rizomuv",
@@ -3508,7 +3580,8 @@
         "silent_install": "untested",
         "checked_at": "2026-12-11",
         "note": "winget 공식 패키지 없음"
-      }
+      },
+      "approx_size_mb": 200
     },
     {
       "key": "clipstudio",
@@ -3551,7 +3624,8 @@
         "silent_install": "untested",
         "checked_at": "2026-12-11",
         "note": "winget 공식 패키지 없음"
-      }
+      },
+      "approx_size_mb": 3000
     },
     {
       "key": "epic",
@@ -3602,7 +3676,9 @@
         "verified_ids": [
           "EpicGames.EpicGamesLauncher"
         ]
-      }
+      },
+      "approx_size_mb": 1500,
+      "size_note": "엔진·게임은 별도"
     },
     {
       "key": "unreal",
@@ -3652,7 +3728,9 @@
         "silent_install": "untested",
         "checked_at": "2026-12-10",
         "note": "Epic Games Launcher에서 설치"
-      }
+      },
+      "approx_size_mb": 60000,
+      "size_note": "엔진 버전 하나 기준, 프로젝트·DDC 캐시는 별도 (수십 GB)"
     },
     {
       "key": "renderdoc",
@@ -3700,7 +3778,8 @@
         "verified_ids": [
           "BaldurKarlsson.RenderDoc"
         ]
-      }
+      },
+      "approx_size_mb": 150
     },
     {
       "key": "nsight",
@@ -3743,7 +3822,8 @@
         "silent_install": "untested",
         "checked_at": "2026-12-10",
         "note": "winget 카탈로그에서 찾지 못함. NVIDIA 공식 페이지 설치"
-      }
+      },
+      "approx_size_mb": 1500
     },
     {
       "key": "pix",
@@ -3791,7 +3871,8 @@
         "verified_ids": [
           "Microsoft.PIX"
         ]
-      }
+      },
+      "approx_size_mb": 500
     },
     {
       "key": "unityhub",
@@ -3842,7 +3923,9 @@
         "verified_ids": [
           "Unity.UnityHub"
         ]
-      }
+      },
+      "approx_size_mb": 500,
+      "size_note": "Unity 에디터는 별도 (버전당 5~10GB)"
     },
     {
       "key": "godot",
@@ -3885,7 +3968,8 @@
         "verified_ids": [
           "GodotEngine.GodotEngine"
         ]
-      }
+      },
+      "approx_size_mb": 200
     },
     {
       "key": "cursor",
@@ -3936,7 +4020,8 @@
         "verified_ids": [
           "Anysphere.Cursor"
         ]
-      }
+      },
+      "approx_size_mb": 800
     },
     {
       "key": "claudecode",
@@ -3988,7 +4073,8 @@
         "verified_ids": [
           "Anthropic.ClaudeCode"
         ]
-      }
+      },
+      "approx_size_mb": 250
     },
     {
       "key": "chatgpt",
@@ -4038,7 +4124,8 @@
         "verified_ids": [
           "OpenAI.ChatGPT"
         ]
-      }
+      },
+      "approx_size_mb": 500
     },
     {
       "key": "copilot",
@@ -4086,7 +4173,8 @@
         "silent_install": "untested",
         "checked_at": "2026-12-11",
         "note": "code --install-extension 으로 설치"
-      }
+      },
+      "approx_size_mb": 30
     },
     {
       "key": "claude_desktop",
@@ -4136,7 +4224,8 @@
         "verified_ids": [
           "Anthropic.Claude"
         ]
-      }
+      },
+      "approx_size_mb": 500
     },
     {
       "key": "codex_cli",
@@ -4186,7 +4275,8 @@
         "verified_ids": [
           "OpenAI.Codex"
         ]
-      }
+      },
+      "approx_size_mb": 150
     },
     {
       "key": "antigravity",
@@ -4236,7 +4326,8 @@
         "verified_ids": [
           "Google.Antigravity"
         ]
-      }
+      },
+      "approx_size_mb": 800
     },
     {
       "key": "gemini_desktop",
@@ -4286,7 +4377,8 @@
         "verified_ids": [
           "Google.GeminiDesktop"
         ]
-      }
+      },
+      "approx_size_mb": 300
     },
     {
       "key": "perplexity",
@@ -4336,7 +4428,8 @@
         "verified_ids": [
           "Perplexity.Perplexity"
         ]
-      }
+      },
+      "approx_size_mb": 300
     },
     {
       "key": "ollama",
@@ -4384,7 +4477,9 @@
         "verified_ids": [
           "Ollama.Ollama"
         ]
-      }
+      },
+      "approx_size_mb": 1500,
+      "size_note": "AI 모델은 별도 (모델 하나당 수 GB)"
     },
     {
       "key": "lmstudio",
@@ -4432,7 +4527,9 @@
         "verified_ids": [
           "ElementLabs.LMStudio"
         ]
-      }
+      },
+      "approx_size_mb": 1500,
+      "size_note": "AI 모델은 별도 (모델 하나당 수 GB)"
     },
     {
       "key": "jan",
@@ -4480,7 +4577,9 @@
         "verified_ids": [
           "Jan.Jan"
         ]
-      }
+      },
+      "approx_size_mb": 800,
+      "size_note": "AI 모델은 별도"
     },
     {
       "key": "upscayl",
@@ -4528,7 +4627,8 @@
         "verified_ids": [
           "Upscayl.Upscayl"
         ]
-      }
+      },
+      "approx_size_mb": 700
     }
   ]
 }
