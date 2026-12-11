@@ -39,10 +39,13 @@ def test_resolve_company_only_approved(config_dir):
 def test_user_override_and_validation(tmp_path):
     store.active_path()  # 사용자 폴더 생성
     role_presets.user_path().write_text(json.dumps(
-        {"schema_version": 1, "presets": [{"key": "mine", "name": "내 구성", "programs": ["git", "nope"]}]}),
+        {"schema_version": 1, "presets": [{"key": "basic", "name": "예전 기본", "programs": []},
+                                          {"key": "mine", "name": "내 구성", "programs": ["git", "nope"], "custom": True}]}),
         encoding="utf-8")
     roles = role_presets.load()
-    assert [r.key for r in roles] == ["mine"]
+    keys = [r.key for r in roles]
+    assert keys[-1] == "mine" and keys.count("basic") == 1  # 기본 프리셋은 앱의 최신 정의, 사용자 파일에서는 내 프리셋만
+    assert next(r for r in roles if r.key == "basic").name != "예전 기본"
     with pytest.raises(ConfigError):
         role_presets.parse({"schema_version": 1, "presets": [{"key": "A B", "name": "x"}]})
 

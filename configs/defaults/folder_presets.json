@@ -26,24 +26,7 @@
       "library": {
         "enabled": true,
         "default_relative": "02_Projects/00_Library",
-        "subfolders": [
-          "Textures",
-          "Textures/Noise",
-          "Textures/Masks",
-          "Textures/Gradients",
-          "Textures/Flipbooks",
-          "Textures/LUT",
-          "Textures/PBR",
-          "Meshes",
-          "Materials",
-          "Shaders",
-          "HLSL",
-          "Niagara",
-          "Python",
-          "Tools",
-          "Plugins",
-          "References"
-        ]
+        "subfolders": []
       }
     },
     {
@@ -127,24 +110,7 @@
       "library": {
         "enabled": true,
         "default_relative": "02_Projects/00_Library",
-        "subfolders": [
-          "Textures",
-          "Textures/Noise",
-          "Textures/Masks",
-          "Textures/Gradients",
-          "Textures/Flipbooks",
-          "Textures/LUT",
-          "Textures/PBR",
-          "Meshes",
-          "Materials",
-          "Shaders",
-          "HLSL",
-          "Niagara",
-          "Python",
-          "Tools",
-          "Plugins",
-          "References"
-        ]
+        "subfolders": []
       }
     },
     {

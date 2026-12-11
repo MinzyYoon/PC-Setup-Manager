@@ -54,9 +54,14 @@ def parse(data: dict) -> list[FolderPreset]:
 
 
 def load() -> list[FolderPreset]:
-    path = user_path() if user_path().is_file() else defaults_path()
+    """기본 프리셋은 항상 앱에 들어 있는 최신 정의를 쓰고, 사용자 파일에서는 '내 프리셋'(custom)만 더한다."""
+    path = defaults_path()
     try:
-        return parse(json.loads(path.read_text(encoding="utf-8")))
+        items = parse(json.loads(path.read_text(encoding="utf-8")))
+        if user_path().is_file():
+            path = user_path()
+            items += [p for p in parse(json.loads(path.read_text(encoding="utf-8"))) if p.custom]
+        return items
     except (OSError, json.JSONDecodeError) as e:
         raise ConfigError(f"폴더 구조 프리셋을 읽을 수 없습니다: {path} ({e})") from e
 

@@ -27,7 +27,8 @@ def test_library_created_once_and_reused_next_year(tmp_path, templates_dir):
     plan, _ = _run(mode, tmp_path, 2026, templates_dir)
     lib = plan.meta["library_target"]
     assert lib == tmp_path / "2026" / "02_Projects" / "00_Library"
-    assert (lib / "Textures" / "Noise").is_dir() and (lib / "README.md").is_file()
+    assert lib.is_dir() and (lib / "README.md").is_file()
+    assert not any(x.is_dir() for x in lib.iterdir())  # 폴더만 만들고 하위 구성은 사용자 몫 (예: 언리얼 플러그인)
     plan27, _ = _run(mode, tmp_path, 2027, templates_dir, lib)
     assert plan27.meta.get("library_reused") == lib and "library_target" not in plan27.meta
     assert not (tmp_path / "2027" / "02_Projects" / "00_Library").exists()  # 중복 생성·복사 없음
