@@ -360,9 +360,9 @@ class MainWindow(QMainWindow):
                 it.setData(0, ROLE_KEY, p.key)
                 it.setText(COL_NAME, p.name)
                 if p.required:
-                    it.setText(COL_REQ, "★")
+                    it.setText(COL_REQ, "✔")
                     it.setTextAlignment(COL_REQ, Qt.AlignCenter)
-                    it.setForeground(COL_REQ, QBrush(QColor("#e0a100")))
+                    it.setForeground(COL_REQ, QBrush(QColor("#2e9d5b")))
                     it.setToolTip(COL_REQ, "필수 프로그램 (기본으로 선택됨)")
                 it.setText(COL_TYPE, INSTALL_TYPE_LABEL[p.install_type])
                 it.setForeground(COL_TYPE, QBrush(QColor(INSTALL_TYPE_COLOR[p.install_type])))
@@ -402,7 +402,7 @@ class MainWindow(QMainWindow):
                 "회사 모드: 기본으로 선택된 프로그램이 없습니다. 사내 정책과 라이선스를 확인해 '승인됨'으로 바꾼 "
                 f"프로그램만 직접 선택할 수 있습니다. (현재 승인 {n_ok}개) Career, Personal 폴더는 만들지 않습니다.")
         else:
-            self.lbl_mode_hint.setText("개인 모드: ★필수와 기본 체크 항목이 선택되어 있습니다. 체크 해제는 이번 설치에서만 "
+            self.lbl_mode_hint.setText("개인 모드: 필수(✔)와 기본 체크 항목이 선택되어 있습니다. 체크 해제는 이번 설치에서만 "
                                        "제외합니다. 목록 자체를 바꾸려면 '프로그램 관리'를 사용하세요.")
         self._update_prog_summary()
 
@@ -497,6 +497,8 @@ class MainWindow(QMainWindow):
                 msg += " (회사 미승인)"
         if res.missing:
             msg += f" · 목록에 없음 {len(res.missing)}개"
+        if role.key != "all":
+            msg += " · 협업/메신저는 팀에서 쓰는 것만 직접 체크"
         self.lbl_role.setText(msg)
         self.append_log(msg)
 

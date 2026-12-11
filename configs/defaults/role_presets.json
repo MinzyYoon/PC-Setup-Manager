@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "note": "역할 프리셋: 메인 화면 '역할 프리셋'에서 고르면 필수 프로그램 + 아래 목록을 체크합니다. 회사 모드에서는 승인된 프로그램만 체크됩니다. 수정본은 %APPDATA%\\PCSetupManager\\role_presets.json에 두면 우선 사용합니다.",
+  "note": "역할 프리셋: 메인 화면 '역할 프리셋'에서 고르면 필수 프로그램 + 아래 목록을 체크합니다. 회사 모드에서는 승인된 프로그램만 체크됩니다. 수정본은 %APPDATA%\\PCSetupManager\\role_presets.json에 두면 우선 사용합니다. 협업/메신저 툴은 팀마다 달라 프리셋에 넣지 않습니다. '협업 / 메신저'에서 팀이 쓰는 것만 체크하세요.",
   "presets": [
     {
       "key": "basic",
@@ -11,30 +11,109 @@
     {
       "key": "artist",
       "name": "아티스트 (2D/3D)",
-      "description": "DCC 툴과 레퍼런스·녹화 도구 중심",
-      "programs": ["pureref", "sharex", "obs", "blender", "maya", "3dsmax", "zbrush", "marmoset", "krita",
-                   "creativecloud", "photoshop", "substance_painter", "substance_designer", "githubdesktop", "p4v", "epic"]
+      "description": "DCC·텍스처링·2D 툴, 레퍼런스·녹화, 협업 도구",
+      "programs": [
+        "pureref",
+        "sharex",
+        "obs",
+        "xnviewmp",
+        "figma",
+        "blender",
+        "maya",
+        "3dsmax",
+        "zbrush",
+        "marmoset",
+        "marvelous",
+        "rizomuv",
+        "krita",
+        "clipstudio",
+        "creativecloud",
+        "photoshop",
+        "illustrator",
+        "aftereffects",
+        "substance_painter",
+        "substance_designer",
+        "substance_sampler",
+        "githubdesktop",
+        "p4v",
+        "epic"
+      ]
     },
     {
       "key": "ta",
       "name": "Technical Artist",
-      "description": "DCC + 엔진 + 그래픽 디버깅 + 개발 도구",
-      "programs": ["pureref", "sharex", "gitlfs", "githubdesktop", "gitlens", "visualstudio", "nodejs", "cmake", "p4v",
-                   "blender", "maya", "houdini", "creativecloud", "photoshop", "substance_painter", "substance_designer",
-                   "epic", "unreal", "renderdoc", "pix", "nsight", "cursor", "claudecode"]
+      "description": "DCC + 엔진(Unreal/Unity) + 그래픽 디버깅 + 개발·협업 도구",
+      "programs": [
+        "pureref",
+        "sharex",
+        "xnviewmp",
+        "gitlfs",
+        "githubdesktop",
+        "gitlens",
+        "visualstudio",
+        "rider",
+        "nodejs",
+        "cmake",
+        "p4v",
+        "winmerge",
+        "blender",
+        "maya",
+        "houdini",
+        "zbrush",
+        "marmoset",
+        "rizomuv",
+        "creativecloud",
+        "photoshop",
+        "substance_painter",
+        "substance_designer",
+        "substance_sampler",
+        "epic",
+        "unreal",
+        "unityhub",
+        "renderdoc",
+        "pix",
+        "nsight",
+        "cursor",
+        "claudecode",
+        "copilot"
+      ]
     },
     {
       "key": "developer",
       "name": "개발자 (게임 프로그래머)",
-      "description": "IDE, 빌드 도구, 엔진, 디버거, AI 도구",
-      "programs": ["gitlfs", "githubdesktop", "gitlens", "visualstudio", "nodejs", "cmake", "p4v",
-                   "epic", "unreal", "renderdoc", "pix", "nsight", "cursor", "claudecode", "chatgpt"]
+      "description": "IDE(VS/Rider), 빌드·SDK, 엔진, 디버거, Git 클라이언트, AI·협업 도구",
+      "programs": [
+        "gitlfs",
+        "githubdesktop",
+        "fork",
+        "gitlens",
+        "winmerge",
+        "visualstudio",
+        "rider",
+        "dotnet_sdk",
+        "nodejs",
+        "cmake",
+        "docker",
+        "windbg",
+        "p4v",
+        "epic",
+        "unreal",
+        "unityhub",
+        "renderdoc",
+        "pix",
+        "nsight",
+        "cursor",
+        "claudecode",
+        "copilot",
+        "chatgpt"
+      ]
     },
     {
       "key": "all",
       "name": "전체 선택",
       "description": "목록의 모든 프로그램 (선택 가능한 것만)",
-      "all": true
+      "all": true,
+      "programs": []
     }
   ]
 }

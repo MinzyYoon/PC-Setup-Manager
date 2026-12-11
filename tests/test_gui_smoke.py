@@ -54,7 +54,7 @@ def test_program_manager_add_and_save(app, monkeypatch):
     from pc_setup_manager.core import catalog_store as store
     from pc_setup_manager.ui.program_manager import ProgramManagerDialog
 
-    monkeypatch.setattr(QInputDialog, "getText", staticmethod(lambda *a, **k: ("Inkscape", True)))
+    monkeypatch.setattr(QInputDialog, "getText", staticmethod(lambda *a, **k: ("Aseprite", True)))
     monkeypatch.setattr(QMessageBox, "question", staticmethod(lambda *a, **k: QMessageBox.Yes))
     monkeypatch.setattr(QMessageBox, "information", staticmethod(lambda *a, **k: None))
     errors = []
@@ -62,17 +62,17 @@ def test_program_manager_add_and_save(app, monkeypatch):
     data = store.load_active_dict()
     dlg = ProgramManagerDialog(data)
     dlg._add()
-    assert dlg.current and dlg.current["key"] == "inkscape"
+    assert dlg.current and dlg.current["key"] == "aseprite"
     dlg._save()  # 공식 URL이 비어 있어(https://) 검증 실패해야 함
     assert errors and not dlg.saved
-    dlg.ed_url.setText("https://inkscape.org/release/")
+    dlg.ed_url.setText("https://www.aseprite.org/")
     dlg.cb_type.setCurrentIndex(dlg.cb_type.findData("AUTO"))
-    dlg.ed_winget.setText("Inkscape.Inkscape")
+    dlg.ed_winget.setText("Igara.Aseprite")
     dlg._save()
     assert dlg.saved
     cat = store.load_active()
-    k = cat.by_key("inkscape")
-    assert k.install_type == "AUTO" and k.installer["winget_id"] == "Inkscape.Inkscape" and not k.package_verified
+    k = cat.by_key("aseprite")
+    assert k.install_type == "AUTO" and k.installer["winget_id"] == "Igara.Aseprite" and not k.package_verified
 
 
 def test_delete_required_program_and_dependency(app, monkeypatch):
@@ -151,8 +151,8 @@ def test_role_preset_and_required_column(app, config_dir, templates_dir):
 
     w = MainWindow(config_dir, templates_dir)
     w._headless = True
-    assert w.items_by_key["git"].text(COL_REQ) == "★" and w.items_by_key["maya"].text(COL_REQ) == ""
-    assert "★" not in w.items_by_key["git"].text(COL_NAME)
+    assert w.items_by_key["git"].text(COL_REQ) == "✔" and w.items_by_key["maya"].text(COL_REQ) == ""
+    assert "✔" not in w.items_by_key["git"].text(COL_NAME)
     artist = next(r for r in role_presets.load() if r.key == "artist")
     w.apply_role(artist)
     sel = {p.key for p, _ in w.selected_programs()}

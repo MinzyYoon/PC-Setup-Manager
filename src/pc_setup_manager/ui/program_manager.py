@@ -94,7 +94,7 @@ class ProgramManagerDialog(QDialog):
         self.lbl_key = QLabel()
         self.ed_name = QLineEdit()
         self.cb_cat = QComboBox()
-        self.chk_required = QCheckBox("필수 프로그램 (★ 표시)")
+        self.chk_required = QCheckBox("필수 프로그램 (✔ 표시)")
         self.chk_default = QCheckBox("개인 PC에서 기본 체크")
         self.chk_personal = QCheckBox("개인 PC에서 사용")
         f1.addRow("key", self.lbl_key)
@@ -242,7 +242,7 @@ class ProgramManagerDialog(QDialog):
             for p in self._programs():
                 if p.get("category") != c["key"]:
                     continue
-                it = QTreeWidgetItem(top, [p["name"] + (" ★" if p.get("required") else ""),
+                it = QTreeWidgetItem(top, [p["name"] + (" ✔" if p.get("required") else ""),
                                            INSTALL_TYPE_LABEL.get(p.get("install_type"), "?")])
                 it.setForeground(1, QBrush(QColor(INSTALL_TYPE_COLOR.get(p.get("install_type"), "#888"))))
                 it.setData(0, ROLE, ("prog", p["key"]))

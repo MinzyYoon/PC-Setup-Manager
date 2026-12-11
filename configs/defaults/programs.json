@@ -21,6 +21,10 @@
       "name": "기본 프로그램"
     },
     {
+      "key": "comm",
+      "name": "협업 / 메신저"
+    },
+    {
       "key": "dev",
       "name": "개발 및 버전 관리"
     },
@@ -503,6 +507,817 @@
         "verified_ids": [
           "ShareX.ShareX"
         ]
+      }
+    },
+    {
+      "key": "bandizip",
+      "name": "반디집 (Bandizip)",
+      "category": "basic",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "기업 사용은 유료 라이선스 필요"
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Bandisoft.Bandizip",
+        "source": "winget"
+      },
+      "official_url": "https://www.bandisoft.com/bandizip/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^(Bandizip|반디집)"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "개인 무료, 기업 유료",
+        "verified_ids": [
+          "Bandisoft.Bandizip"
+        ]
+      }
+    },
+    {
+      "key": "honeyview",
+      "name": "꿀뷰 (Honeyview)",
+      "category": "basic",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 설치 허용 여부 확인"
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Bandisoft.Honeyview",
+        "source": "winget"
+      },
+      "official_url": "https://www.bandisoft.com/honeyview/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^(Honeyview|꿀뷰)"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "",
+        "verified_ids": [
+          "Bandisoft.Honeyview"
+        ]
+      }
+    },
+    {
+      "key": "discord",
+      "name": "Discord",
+      "category": "comm",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 메신저 정책 확인"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Discord.Discord",
+        "source": "winget"
+      },
+      "official_url": "https://discord.com/download",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Discord$"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [
+        "Discord 로그인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "계정 로그인"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "",
+        "verified_ids": [
+          "Discord.Discord"
+        ]
+      }
+    },
+    {
+      "key": "slack",
+      "name": "Slack",
+      "category": "comm",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 워크스페이스 사용 여부 확인"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "SlackTechnologies.Slack",
+        "source": "winget"
+      },
+      "official_url": "https://slack.com/downloads/windows",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Slack"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [
+        "워크스페이스 로그인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "워크스페이스 로그인"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "",
+        "verified_ids": [
+          "SlackTechnologies.Slack"
+        ]
+      }
+    },
+    {
+      "key": "notion",
+      "name": "Notion",
+      "category": "comm",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 문서 도구 정책 확인"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Notion.Notion",
+        "source": "winget"
+      },
+      "official_url": "https://www.notion.com/desktop",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Notion"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [
+        "Notion 로그인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "계정 로그인"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "",
+        "verified_ids": [
+          "Notion.Notion"
+        ]
+      }
+    },
+    {
+      "key": "kakaotalk",
+      "name": "카카오톡",
+      "category": "comm",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 메신저 정책 확인"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Kakao.KakaoTalk",
+        "source": "winget"
+      },
+      "official_url": "https://www.kakaocorp.com/page/service/service/KakaoTalk",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^(카카오톡|KakaoTalk)"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [
+        "카카오 계정 로그인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "카카오 계정 로그인"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "",
+        "verified_ids": [
+          "Kakao.KakaoTalk"
+        ]
+      }
+    },
+    {
+      "key": "teams",
+      "name": "Microsoft Teams",
+      "category": "comm",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 Microsoft 365 계정 사용"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Microsoft.Teams",
+        "source": "winget"
+      },
+      "official_url": "https://www.microsoft.com/microsoft-teams/download-app",
+      "detect": [
+        {
+          "type": "appx",
+          "name": "MSTeams"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [
+        "회사/개인 Microsoft 계정 로그인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "Microsoft 계정"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "새 Teams(MSIX)",
+        "verified_ids": [
+          "Microsoft.Teams"
+        ]
+      }
+    },
+    {
+      "key": "zoom",
+      "name": "Zoom",
+      "category": "comm",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 화상회의 도구 확인"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Zoom.Zoom",
+        "source": "winget"
+      },
+      "official_url": "https://zoom.us/download",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Zoom"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [
+        "Zoom 로그인 (SSO)"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "계정 로그인"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "",
+        "verified_ids": [
+          "Zoom.Zoom"
+        ]
+      }
+    },
+    {
+      "key": "googledrive",
+      "name": "Google Drive (데스크톱)",
+      "category": "comm",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 Google Workspace 사용 여부·외부 공유 정책 확인"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Google.GoogleDrive",
+        "source": "winget"
+      },
+      "official_url": "https://www.google.com/drive/download/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Google Drive"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [
+        "Google 계정 로그인",
+        "동기화 폴더 위치 지정"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "Google 계정"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "",
+        "verified_ids": [
+          "Google.GoogleDrive"
+        ]
+      }
+    },
+    {
+      "key": "dropbox",
+      "name": "Dropbox",
+      "category": "comm",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "외부 클라우드 공유 정책 확인"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Dropbox.Dropbox",
+        "source": "winget"
+      },
+      "official_url": "https://www.dropbox.com/install",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Dropbox"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [
+        "Dropbox 로그인",
+        "동기화 폴더 위치 지정"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "계정 로그인"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "",
+        "verified_ids": [
+          "Dropbox.Dropbox"
+        ]
+      }
+    },
+    {
+      "key": "miro",
+      "name": "Miro",
+      "category": "comm",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 Miro 계정 확인"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Miro.Miro",
+        "source": "winget"
+      },
+      "official_url": "https://miro.com/apps/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Miro"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [
+        "Miro 로그인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "계정 로그인"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "",
+        "verified_ids": [
+          "Miro.Miro"
+        ]
+      }
+    },
+    {
+      "key": "frameio",
+      "name": "Frame.io Drive",
+      "category": "comm",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 Frame.io(Adobe) 계정 확인"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Frameio.FrameioDrive",
+        "source": "winget"
+      },
+      "official_url": "https://frame.io/drive",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Frame\\.io"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [
+        "Frame.io 로그인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "Frame.io 계정"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "영상/이미지 리뷰·공유. 웹(frame.io)만 써도 됨",
+        "verified_ids": [
+          "Frameio.FrameioDrive"
+        ]
+      }
+    },
+    {
+      "key": "jandi",
+      "name": "잔디 (JANDI)",
+      "category": "comm",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 메신저 확인"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "TossLab.JANDI",
+        "source": "winget"
+      },
+      "official_url": "https://www.jandi.com/landing/kr/download",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^(JANDI|잔디)"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [
+        "팀 로그인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "팀 계정"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "",
+        "verified_ids": [
+          "TossLab.JANDI"
+        ]
+      }
+    },
+    {
+      "key": "naverworks",
+      "name": "네이버웍스 (NAVER WORKS)",
+      "category": "comm",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 메신저 확인"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "WorksMobile.NAVERWORKS",
+        "source": "winget"
+      },
+      "official_url": "https://naver.worksmobile.com/download/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^(NAVER WORKS|네이버 ?웍스|WORKS)"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [
+        "회사 계정 로그인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "회사 계정"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "",
+        "verified_ids": [
+          "WorksMobile.NAVERWORKS"
+        ]
+      }
+    },
+    {
+      "key": "telegram",
+      "name": "Telegram",
+      "category": "comm",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 메신저 정책 확인"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Telegram.TelegramDesktop",
+        "source": "winget"
+      },
+      "official_url": "https://desktop.telegram.org/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Telegram Desktop"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [
+        "전화번호 로그인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "계정 로그인"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "",
+        "verified_ids": [
+          "Telegram.TelegramDesktop"
+        ]
+      }
+    },
+    {
+      "key": "google_workspace",
+      "name": "Google Workspace (Chat·Meet·Docs, 웹)",
+      "category": "comm",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 Google Workspace 사용 여부 확인"
+      },
+      "install_type": "MANUAL",
+      "installer": {
+        "method": "manual"
+      },
+      "official_url": "https://workspace.google.com/",
+      "detect": [],
+      "requires_admin": false,
+      "post_install": [
+        "Chrome에서 회사 계정으로 로그인, 필요하면 앱으로 설치(PWA)"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "Google 계정"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "n/a",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "웹 서비스. 설치 없이 브라우저에서 사용"
+      }
+    },
+    {
+      "key": "jira_confluence",
+      "name": "Jira · Confluence (웹)",
+      "category": "comm",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 Atlassian 사이트 주소 확인"
+      },
+      "install_type": "MANUAL",
+      "installer": {
+        "method": "manual"
+      },
+      "official_url": "https://www.atlassian.com/software/jira",
+      "detect": [],
+      "requires_admin": false,
+      "post_install": [
+        "회사 Atlassian 사이트 로그인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "Atlassian 계정"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "n/a",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "웹 서비스. 설치 없이 브라우저에서 사용"
       }
     },
     {
@@ -1104,6 +1919,342 @@
       }
     },
     {
+      "key": "rider",
+      "name": "JetBrains Rider",
+      "category": "dev",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 JetBrains 라이선스 확인"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "JetBrains.Rider",
+        "source": "winget"
+      },
+      "official_url": "https://www.jetbrains.com/rider/download/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^JetBrains Rider"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [
+        "JetBrains 계정 로그인 또는 라이선스 입력"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "JetBrains 라이선스 (비상업 무료)"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "",
+        "verified_ids": [
+          "JetBrains.Rider"
+        ]
+      }
+    },
+    {
+      "key": "fork",
+      "name": "Fork (Git 클라이언트)",
+      "category": "dev",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 사용은 유료 라이선스"
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Fork.Fork",
+        "source": "winget",
+        "scope": "user"
+      },
+      "official_url": "https://git-fork.com/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Fork"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "평가판 후 유료",
+        "verified_ids": [
+          "Fork.Fork"
+        ]
+      }
+    },
+    {
+      "key": "sourcetree",
+      "name": "Sourcetree",
+      "category": "dev",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 설치 허용 여부 확인"
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Atlassian.Sourcetree",
+        "source": "winget",
+        "scope": "user"
+      },
+      "official_url": "https://www.sourcetreeapp.com/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Sourcetree"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "",
+        "verified_ids": [
+          "Atlassian.Sourcetree"
+        ]
+      }
+    },
+    {
+      "key": "winmerge",
+      "name": "WinMerge",
+      "category": "dev",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "오픈소스. 회사 설치 허용 여부 확인"
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "WinMerge.WinMerge",
+        "source": "winget"
+      },
+      "official_url": "https://winmerge.org/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^WinMerge"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "",
+        "verified_ids": [
+          "WinMerge.WinMerge"
+        ]
+      }
+    },
+    {
+      "key": "dotnet_sdk",
+      "name": ".NET SDK 10",
+      "category": "dev",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 설치 허용 여부 확인"
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Microsoft.DotNet.SDK.10",
+        "source": "winget"
+      },
+      "official_url": "https://dotnet.microsoft.com/download",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Microsoft \\.NET SDK 10"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "",
+        "verified_ids": [
+          "Microsoft.DotNet.SDK.10"
+        ]
+      }
+    },
+    {
+      "key": "windbg",
+      "name": "WinDbg",
+      "category": "dev",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 설치 허용 여부 확인"
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Microsoft.WinDbg",
+        "source": "winget"
+      },
+      "official_url": "https://learn.microsoft.com/windows-hardware/drivers/debugger/",
+      "detect": [
+        {
+          "type": "appx",
+          "name": "Microsoft.WinDbg"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "Microsoft Store(MSIX) 앱",
+        "verified_ids": [
+          "Microsoft.WinDbg"
+        ]
+      }
+    },
+    {
+      "key": "docker",
+      "name": "Docker Desktop",
+      "category": "dev",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "250인 이상 기업은 유료 구독 필요"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Docker.DockerDesktop",
+        "source": "winget"
+      },
+      "official_url": "https://www.docker.com/products/docker-desktop/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Docker Desktop"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [
+        "WSL 2 활성화 확인 (재부팅 필요할 수 있음)",
+        "Docker 계정 로그인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "대기업은 유료 구독"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "",
+        "verified_ids": [
+          "Docker.DockerDesktop"
+        ]
+      }
+    },
+    {
       "key": "blender",
       "name": "Blender",
       "category": "art",
@@ -1612,6 +2763,454 @@
       }
     },
     {
+      "key": "xnviewmp",
+      "name": "XnView MP",
+      "category": "art",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "상업적 사용은 라이선스 필요"
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "XnSoft.XnViewMP",
+        "source": "winget"
+      },
+      "official_url": "https://www.xnview.com/en/xnviewmp/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^XnView MP"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "텍스처/DDS 등 이미지 뷰어",
+        "verified_ids": [
+          "XnSoft.XnViewMP"
+        ]
+      }
+    },
+    {
+      "key": "figma",
+      "name": "Figma",
+      "category": "art",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 Figma 조직 계정 확인"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Figma.Figma",
+        "source": "winget"
+      },
+      "official_url": "https://www.figma.com/downloads/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Figma"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [
+        "Figma 로그인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "계정 로그인"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "",
+        "verified_ids": [
+          "Figma.Figma"
+        ]
+      }
+    },
+    {
+      "key": "inkscape",
+      "name": "Inkscape",
+      "category": "art",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "오픈소스(GPL). 회사 설치 허용 여부 확인"
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Inkscape.Inkscape",
+        "source": "winget"
+      },
+      "official_url": "https://inkscape.org/release/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Inkscape"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "",
+        "verified_ids": [
+          "Inkscape.Inkscape"
+        ]
+      }
+    },
+    {
+      "key": "gimp",
+      "name": "GIMP 3",
+      "category": "art",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "오픈소스(GPL). 회사 설치 허용 여부 확인"
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "GIMP.GIMP.3",
+        "source": "winget"
+      },
+      "official_url": "https://www.gimp.org/downloads/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^GIMP"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "",
+        "verified_ids": [
+          "GIMP.GIMP.3"
+        ]
+      }
+    },
+    {
+      "key": "illustrator",
+      "name": "Adobe Illustrator",
+      "category": "art",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 Adobe 라이선스 확인"
+      },
+      "install_type": "MANUAL",
+      "installer": {
+        "method": "manual"
+      },
+      "official_url": "https://www.adobe.com/products/illustrator.html",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Adobe Illustrator"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [],
+      "license_login": {
+        "required": true,
+        "note": "Adobe 구독"
+      },
+      "depends_on": [
+        "creativecloud"
+      ],
+      "verification": {
+        "package_query": "n/a",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "Creative Cloud 앱에서 설치"
+      }
+    },
+    {
+      "key": "aftereffects",
+      "name": "Adobe After Effects",
+      "category": "art",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 Adobe 라이선스 확인"
+      },
+      "install_type": "MANUAL",
+      "installer": {
+        "method": "manual"
+      },
+      "official_url": "https://www.adobe.com/products/aftereffects.html",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Adobe After Effects"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [],
+      "license_login": {
+        "required": true,
+        "note": "Adobe 구독"
+      },
+      "depends_on": [
+        "creativecloud"
+      ],
+      "verification": {
+        "package_query": "n/a",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "Creative Cloud 앱에서 설치"
+      }
+    },
+    {
+      "key": "substance_sampler",
+      "name": "Substance 3D Sampler",
+      "category": "art",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 Adobe 라이선스 확인"
+      },
+      "install_type": "MANUAL",
+      "installer": {
+        "method": "manual"
+      },
+      "official_url": "https://www.adobe.com/products/substance3d/apps/sampler.html",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^(Adobe )?Substance 3D Sampler"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [],
+      "license_login": {
+        "required": true,
+        "note": "Adobe Substance 구독"
+      },
+      "depends_on": [
+        "creativecloud"
+      ],
+      "verification": {
+        "package_query": "n/a",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "Creative Cloud 앱에서 설치"
+      }
+    },
+    {
+      "key": "marvelous",
+      "name": "Marvelous Designer",
+      "category": "art",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 라이선스 확인"
+      },
+      "install_type": "MANUAL",
+      "installer": {
+        "method": "manual"
+      },
+      "official_url": "https://www.marvelousdesigner.com/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Marvelous Designer"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": true,
+        "note": "CLO 계정, 구독"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "n/a",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "winget 공식 패키지 없음"
+      }
+    },
+    {
+      "key": "rizomuv",
+      "name": "RizomUV",
+      "category": "art",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 라이선스 확인"
+      },
+      "install_type": "MANUAL",
+      "installer": {
+        "method": "manual"
+      },
+      "official_url": "https://www.rizom-lab.com/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^RizomUV"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": true,
+        "note": "Rizom Lab 라이선스"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "n/a",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "winget 공식 패키지 없음"
+      }
+    },
+    {
+      "key": "clipstudio",
+      "name": "CLIP STUDIO PAINT",
+      "category": "art",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 라이선스 확인"
+      },
+      "install_type": "MANUAL",
+      "installer": {
+        "method": "manual"
+      },
+      "official_url": "https://www.clipstudio.net/kr/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^CLIP STUDIO"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": true,
+        "note": "CLIP STUDIO 계정, 라이선스"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "n/a",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "winget 공식 패키지 없음"
+      }
+    },
+    {
       "key": "epic",
       "name": "Epic Games Launcher",
       "category": "ta",
@@ -1847,6 +3446,56 @@
       }
     },
     {
+      "key": "unityhub",
+      "name": "Unity Hub",
+      "category": "ta",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 Unity 라이선스(Pro/Enterprise) 확인"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Unity.UnityHub",
+        "source": "winget"
+      },
+      "official_url": "https://unity.com/download",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Unity Hub"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [
+        "Unity 계정 로그인",
+        "Hub에서 에디터 버전 설치"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "Unity 계정, 라이선스"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "",
+        "verified_ids": [
+          "Unity.UnityHub"
+        ]
+      }
+    },
+    {
       "key": "cursor",
       "name": "Cursor",
       "category": "ai",
@@ -1994,6 +3643,53 @@
         "verified_ids": [
           "OpenAI.ChatGPT"
         ]
+      }
+    },
+    {
+      "key": "copilot",
+      "name": "GitHub Copilot (VS Code 확장)",
+      "category": "ai",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 Copilot Business 정책 확인"
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "vscode_extension",
+        "extension_id": "GitHub.copilot"
+      },
+      "official_url": "https://marketplace.visualstudio.com/items?itemName=GitHub.copilot",
+      "detect": [
+        {
+          "type": "vscode_extension",
+          "extension_id": "GitHub.copilot"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [
+        "GitHub 계정 로그인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "GitHub Copilot 플랜"
+      },
+      "depends_on": [
+        "vscode"
+      ],
+      "verification": {
+        "package_query": "n/a",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "code --install-extension 으로 설치"
       }
     }
   ]

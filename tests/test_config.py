@@ -6,10 +6,10 @@ from pc_setup_manager.core import config as cfg
 from pc_setup_manager.core import layouts
 
 
-def test_catalog_loads_40_programs(config_dir):
+def test_catalog_loads_76_programs(config_dir):
     cat = cfg.load_catalog(config_dir)
-    assert len(cat.programs) == 40
-    assert {c.key for c in cat.categories} == {"basic", "dev", "art", "ta", "ai"}
+    assert len(cat.programs) == 76
+    assert {c.key for c in cat.categories} == {"basic", "comm", "dev", "art", "ta", "ai"}
 
 
 def test_required_and_default_selected_are_separate(config_dir):

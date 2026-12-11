@@ -1,5 +1,18 @@
 # 변경 이력
 
+## [0.3.3] - 2026-12-11 · 대중적 툴 + 협업/메신저 추가, 필수 ✔ 표시
+
+### 추가
+- 카테고리 '협업 / 메신저': Slack, Discord, Notion, Microsoft Teams, Zoom, Google Drive, Dropbox, Miro, Frame.io Drive, 잔디, 네이버웍스, 카카오톡, Telegram, Google Workspace(웹), Jira·Confluence(웹)
+- 기본: 반디집, 꿀뷰
+- 아트: XnView MP, Figma, Inkscape, GIMP 3, Illustrator, After Effects, Substance 3D Sampler, Marvelous Designer, RizomUV, CLIP STUDIO PAINT
+- TA/개발: Unity Hub, JetBrains Rider, Fork, Sourcetree, WinMerge, .NET SDK 10, WinDbg, Docker Desktop, GitHub Copilot(VS Code 확장)
+- 총 76개. 자동 설치 항목은 모두 미러에서 winget ID 확인
+- 역할 프리셋 보강 (아티스트/TA/개발자). 협업 툴은 팀마다 달라 프리셋에서 제외하고 직접 체크
+
+### 변경
+- 필수 표시를 ★ → ✔ 로 변경
+
 ## [0.3.2] - 2026-12-11 · 역할 프리셋 + 아트/DCC 프로그램 + 필수 칸
 
 ### 추가
@@ -8,7 +21,7 @@
 - 프리셋 프로그램이 내 목록에 없으면 확인 후 기본 목록에서 추가 (기존 항목 유지, 저장 전 백업)
 - 카테고리 '아트 / DCC' 추가. Blender, Creative Cloud, Photoshop, Substance 2종을 이동
 - 프로그램 6개 추가 (총 40개): Maya, 3ds Max, ZBrush, Houdini, Marmoset Toolbag (수동 설치, 공식 페이지 안내), Krita (자동, winget `KDE.Krita`)
-- 프로그램 목록에 '필수(★)' 칸을 따로 표시 (이름 옆 표시 제거)
+- 프로그램 목록에 '필수' 칸을 따로 표시 (이름 옆 표시 제거)
 
 ## [0.3.1] - 2026-12-10 · 휴대용 폴더 버전 + EXE 빌드 준비
 

@@ -10,7 +10,7 @@ from pc_setup_manager.core.config import ConfigError
 def test_first_run_copies_defaults_and_defaults_untouched():
     before = store.defaults_path().read_bytes()
     data = store.load_active_dict()
-    assert store.active_path().exists() and len(data["programs"]) == 40
+    assert store.active_path().exists() and len(data["programs"]) == 76
     data["programs"] = data["programs"][:3]
     store.save_active(data, previous=store.load_active_dict())
     assert store.defaults_path().read_bytes() == before  # 기본 목록 보존
@@ -93,4 +93,4 @@ def test_export_import_restore(tmp_path):
     assert chrome["company"]["approval"] == "UNVERIFIED" and "chrome" in reset
     store.save_active({**cur, "programs": cur["programs"][:2]}, previous=cur)
     cat, backup = store.restore_defaults()
-    assert len(cat.programs) == 40 and backup.exists()
+    assert len(cat.programs) == 76 and backup.exists()

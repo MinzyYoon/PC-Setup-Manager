@@ -15,7 +15,7 @@
 
 ## 요약
 
-- 전체 40개: AUTO 20 · SEMI_AUTO 8 · MANUAL 12 (2026-12-11 아트/DCC 6개 추가)
+- 전체 76개: AUTO 31 · SEMI_AUTO 25 · MANUAL 20 (2026-12-11 아트/DCC·협업·개발 도구 추가)
 - winget ID 확인 27개, winget에 없음 3개(알캡처, PureRef, Nsight Graphics), 설계상 수동 4개(Unreal Engine, Photoshop, Substance Painter/Designer)
 - 명세에서 바뀐 점
   - Photoshop / Substance는 Creative Cloud 앱을 통해서만 설치되므로 **Adobe Creative Cloud(SEMI_AUTO)** 항목을 추가하고 각 앱은 MANUAL로 분류
@@ -79,6 +79,49 @@
 | SideFX Houdini | MANUAL | - | SideFX Launcher 설치 권장. Apprentice는 비상업용 |
 | Marmoset Toolbag | MANUAL | - | 공식 사이트 설치, 라이선스 필요 |
 | Krita | AUTO | `KDE.Krita` | winstall.app에서 ID 확인(5.3.5.0). 무인 설치는 Windows 2차 검증 대상 |
+
+## 2026-12-11 추가 2 (대중적 툴, 협업/메신저)
+
+winget ID는 winstall.app / wingetly.io 미러에서 확인 (공식 CDN은 개발 환경에서 차단). 무인 설치는 Windows 2차 검증 대상.
+
+| 프로그램 | 카테고리 | 방식 | ID | 비고 |
+|---|---|---|---|---|
+| 반디집 (Bandizip) | 기본 프로그램 | AUTO | `Bandisoft.Bandizip` | 개인 무료, 기업 유료 |
+| 꿀뷰 (Honeyview) | 기본 프로그램 | AUTO | `Bandisoft.Honeyview` | 회사 설치 허용 여부 확인 |
+| Discord | 협업 / 메신저 | SEMI_AUTO | `Discord.Discord` | 회사 메신저 정책 확인 |
+| Slack | 협업 / 메신저 | SEMI_AUTO | `SlackTechnologies.Slack` | 회사 워크스페이스 사용 여부 확인 |
+| Notion | 협업 / 메신저 | SEMI_AUTO | `Notion.Notion` | 회사 문서 도구 정책 확인 |
+| 카카오톡 | 협업 / 메신저 | SEMI_AUTO | `Kakao.KakaoTalk` | 회사 메신저 정책 확인 |
+| Microsoft Teams | 협업 / 메신저 | SEMI_AUTO | `Microsoft.Teams` | 새 Teams(MSIX) |
+| Zoom | 협업 / 메신저 | SEMI_AUTO | `Zoom.Zoom` | 회사 화상회의 도구 확인 |
+| Google Drive (데스크톱) | 협업 / 메신저 | SEMI_AUTO | `Google.GoogleDrive` | 회사 Google Workspace 사용 여부·외부 공유 정책 확인 |
+| Dropbox | 협업 / 메신저 | SEMI_AUTO | `Dropbox.Dropbox` | 외부 클라우드 공유 정책 확인 |
+| Miro | 협업 / 메신저 | SEMI_AUTO | `Miro.Miro` | 회사 Miro 계정 확인 |
+| Frame.io Drive | 협업 / 메신저 | SEMI_AUTO | `Frameio.FrameioDrive` | 영상/이미지 리뷰·공유. 웹(frame.io)만 써도 됨 |
+| 잔디 (JANDI) | 협업 / 메신저 | SEMI_AUTO | `TossLab.JANDI` | 회사 메신저 확인 |
+| 네이버웍스 (NAVER WORKS) | 협업 / 메신저 | SEMI_AUTO | `WorksMobile.NAVERWORKS` | 회사 메신저 확인 |
+| Telegram | 협업 / 메신저 | SEMI_AUTO | `Telegram.TelegramDesktop` | 회사 메신저 정책 확인 |
+| Google Workspace (Chat·Meet·Docs, 웹) | 협업 / 메신저 | MANUAL | - | 웹 서비스. 설치 없이 브라우저에서 사용 |
+| Jira · Confluence (웹) | 협업 / 메신저 | MANUAL | - | 웹 서비스. 설치 없이 브라우저에서 사용 |
+| JetBrains Rider | 개발 및 버전 관리 | SEMI_AUTO | `JetBrains.Rider` | 회사 JetBrains 라이선스 확인 |
+| Fork (Git 클라이언트) | 개발 및 버전 관리 | AUTO | `Fork.Fork` | 평가판 후 유료 |
+| Sourcetree | 개발 및 버전 관리 | AUTO | `Atlassian.Sourcetree` | 회사 설치 허용 여부 확인 |
+| WinMerge | 개발 및 버전 관리 | AUTO | `WinMerge.WinMerge` | 오픈소스. 회사 설치 허용 여부 확인 |
+| .NET SDK 10 | 개발 및 버전 관리 | AUTO | `Microsoft.DotNet.SDK.10` | 회사 설치 허용 여부 확인 |
+| WinDbg | 개발 및 버전 관리 | AUTO | `Microsoft.WinDbg` | Microsoft Store(MSIX) 앱 |
+| Docker Desktop | 개발 및 버전 관리 | SEMI_AUTO | `Docker.DockerDesktop` | 250인 이상 기업은 유료 구독 필요 |
+| XnView MP | 아트 / DCC | AUTO | `XnSoft.XnViewMP` | 텍스처/DDS 등 이미지 뷰어 |
+| Figma | 아트 / DCC | SEMI_AUTO | `Figma.Figma` | 회사 Figma 조직 계정 확인 |
+| Inkscape | 아트 / DCC | AUTO | `Inkscape.Inkscape` | 오픈소스(GPL). 회사 설치 허용 여부 확인 |
+| GIMP 3 | 아트 / DCC | AUTO | `GIMP.GIMP.3` | 오픈소스(GPL). 회사 설치 허용 여부 확인 |
+| Adobe Illustrator | 아트 / DCC | MANUAL | - | Creative Cloud 앱에서 설치 |
+| Adobe After Effects | 아트 / DCC | MANUAL | - | Creative Cloud 앱에서 설치 |
+| Substance 3D Sampler | 아트 / DCC | MANUAL | - | Creative Cloud 앱에서 설치 |
+| Marvelous Designer | 아트 / DCC | MANUAL | - | winget 공식 패키지 없음 |
+| RizomUV | 아트 / DCC | MANUAL | - | winget 공식 패키지 없음 |
+| CLIP STUDIO PAINT | 아트 / DCC | MANUAL | - | winget 공식 패키지 없음 |
+| Unity Hub | Technical Artist | SEMI_AUTO | `Unity.UnityHub` | 회사 Unity 라이선스(Pro/Enterprise) 확인 |
+| GitHub Copilot (VS Code 확장) | AI 개발 환경 | AUTO | GitHub.copilot | code --install-extension 으로 설치 |
 
 ## Windows 2차 검증 (두 단계로 분리)
 
