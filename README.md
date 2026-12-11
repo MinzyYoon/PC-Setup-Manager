@@ -86,3 +86,7 @@ EXE는 관리자 권한을 요청하지 않습니다. EXE 옆에 `configs\`, `te
 |---|---|
 | `scripts\verify_packages.ps1` | winget 패키지 **조회만** (설치 없음) |
 | `scripts\test_install.ps1 -Ids A,B` | 실제 설치 테스트. '설치'를 입력해야 실행. Windows Sandbox 권장 (`scripts\sandbox\README.md`) |
+
+## 라이선스
+
+MIT (`LICENSE`). 배포 파일에 함께 들어가는 PySide6(LGPL-3.0)와 Python(PSF)의 고지는 `THIRD_PARTY_NOTICES.md`와 `licenses/`에 있습니다.

@@ -23,3 +23,7 @@ PC 설정이나 레지스트리를 바꾸지 않고, 폴더를 지우면 흔적�
 PC_Setup.exe  실행기 (runtime\pythonw.exe로 앱을 실행)
 runtime\      Windows용 Python 3.13 (embeddable) + PySide6
 app\          PC Setup Manager 코드, 기본 설정(configs), 템플릿(templates)
+
+[라이선스]
+PC Setup Manager: MIT (LICENSE)
+함께 들어 있는 Qt for Python(PySide6, LGPL-3.0)과 Python(PSF)의 고지와 라이선스 전문: THIRD_PARTY_NOTICES.md, licenses\

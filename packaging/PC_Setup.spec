@@ -12,6 +12,9 @@ a = Analysis(
     datas=[
         (str(ROOT / "configs" / "defaults"), "configs/defaults"),
         (str(ROOT / "templates"), "templates"),
+        (str(ROOT / "licenses"), "licenses"),
+        (str(ROOT / "LICENSE"), "."),
+        (str(ROOT / "THIRD_PARTY_NOTICES.md"), "."),
         (str(ROOT / "src" / "pc_setup_manager" / "ui" / "assets"), "pc_setup_manager/ui/assets"),
     ],
     hiddenimports=[],

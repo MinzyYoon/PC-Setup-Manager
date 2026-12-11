@@ -302,3 +302,13 @@ def test_save_and_delete_my_presets(app, tmp_path, config_dir, templates_dir):
     w.cb_fpreset.setCurrentIndex(w.cb_fpreset.findData("simple"))
     w._delete_folder_preset()
     assert any(p.key == "simple" for p in folder_presets.load())
+
+
+def test_about_and_license_files(app, config_dir, templates_dir):
+    from pathlib import Path
+    w = MainWindow(config_dir, templates_dir)
+    assert "MIT" in w.about_text() and "LGPL-3.0" in w.about_text()
+    root = Path(__file__).resolve().parents[1]
+    assert "MIT License" in (root / "LICENSE").read_text(encoding="utf-8")
+    for f in ("LGPL-3.0.txt", "GPL-3.0.txt", "PSF-Python.txt"):
+        assert (root / "licenses" / f).stat().st_size > 1000

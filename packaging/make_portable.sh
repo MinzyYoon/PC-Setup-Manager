@@ -18,7 +18,8 @@ S="$P/runtime/Lib/site-packages"
 rm -rf "$S/bin" "$S"/PySide6/*.exe "$S/PySide6/qml" "$S/PySide6/metatypes" "$S/PySide6/include" \
        "$S/PySide6/typesystems" "$S/PySide6/glue"
 find "$S/PySide6/translations" -type f ! -name '*_ko.qm' -delete
-cp -a "$ROOT/src" "$ROOT/configs" "$ROOT/templates" "$P/app/"
+cp -a "$ROOT/src" "$ROOT/configs" "$ROOT/templates" "$ROOT/licenses" "$ROOT/LICENSE" "$ROOT/THIRD_PARTY_NOTICES.md" "$P/app/"
+cp -a "$ROOT/LICENSE" "$ROOT/THIRD_PARTY_NOTICES.md" "$ROOT/licenses" "$P/"
 find "$P/app" -name __pycache__ -prune -exec rm -rf {} +
 x86_64-w64-mingw32-gcc -O2 -s -municode -mwindows "$ROOT/packaging/portable_launcher.c" -o "$P/PC_Setup.exe"
 cp "$ROOT/packaging/README_PORTABLE.txt" "$P/README.txt"

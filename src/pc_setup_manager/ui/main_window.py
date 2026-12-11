@@ -299,6 +299,7 @@ class MainWindow(QMainWindow):
         self.act_log = mm.addAction("실행 로그 보기")
         self.act_log.setCheckable(True)
         self.act_log.toggled.connect(lambda on: self.log.setVisible(on))
+        mm.addAction("정보 / 라이선스…", self._show_about)
         self.chk_dark = mm.addAction("다크 모드")
         self.chk_dark.setCheckable(True)
         self.chk_dark.toggled.connect(lambda on: apply_theme(QApplication.instance(), on))
@@ -1177,6 +1178,29 @@ class MainWindow(QMainWindow):
         if getattr(self, "logger", None):
             self.logger.info(msg)
         return ok, msg
+
+    def about_text(self) -> str:
+        return (f"<h3>{APP_NAME} {__version__}</h3>"
+                "<p>개인·회사 PC의 폴더 구조와 프로그램 설치를 한 번에 세팅하는 도구입니다.</p>"
+                "<p><b>라이선스</b>: MIT (자유롭게 사용·수정·재배포 가능, 저작권 표시 유지)</p>"
+                "<p><b>함께 들어 있는 구성 요소</b><br>"
+                "· Qt for Python (PySide6) — LGPL-3.0, 수정 없이 사용, 소스: code.qt.io<br>"
+                "· Python 3.13 — PSF License</p>"
+                "<p>이 앱은 설치 파일을 재배포하지 않고 각 제작사의 공식 배포처(winget)나 공식 다운로드 페이지를 사용합니다. "
+                "프로그램 이름과 상표는 각 소유자의 것이며, 유료 프로그램의 라이선스 준수는 사용자 책임입니다.</p>"
+                "<p>이 소프트웨어는 \"있는 그대로\" 제공되며 사용으로 생긴 문제에 대해 작성자는 책임지지 않습니다.</p>")
+
+    def _show_about(self) -> None:
+        box = QMessageBox(self)
+        box.setWindowTitle("정보 / 라이선스")
+        box.setTextFormat(Qt.RichText)
+        box.setText(self.about_text())
+        lic = paths.resource_dir("licenses")
+        btn = box.addButton("라이선스 전문 폴더 열기", QMessageBox.ActionRole) if lic.is_dir() else None
+        box.addButton(QMessageBox.Close)
+        box.exec()
+        if btn is not None and box.clickedButton() is btn:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(lic.parent if (lic.parent / "THIRD_PARTY_NOTICES.md").is_file() else lic)))
 
     def _refresh_environment(self) -> None:
         t = self.target()
