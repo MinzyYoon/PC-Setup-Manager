@@ -120,12 +120,10 @@ def test_run_scopes(app, tmp_path, config_dir, templates_dir):
     w.run_plan(w.plan, Plan("없음"))
     _wait(app, lambda: not w.running)
     assert (tmp_path / "2026" / "01_Work").is_dir()
-    # 누적 Library 경로가 저장되어 다음 연도에 재사용
+    # 테스트 폴더에서 만든 Library는 저장하지 않음 (실제 위치에 테스트 경로가 섞이지 않게)
     from pc_setup_manager.core import settings
-    assert settings.library_path() == tmp_path / "2026" / "02_Projects" / "00_Library"
-    w.sp_year.setValue(2027)
-    w.refresh_preview()
-    assert w.plan.meta.get("library_reused")
+    assert settings.library_path() is None
+    assert (tmp_path / "2026" / "02_Projects" / "00_Library").is_dir()
 
 
 def test_folder_editor_save(app, monkeypatch):
@@ -488,3 +486,16 @@ def test_pending_install_resume(app, config_dir, templates_dir):
     w.run_plan(Plan("없음"), ip)
     _wait(app, lambda: not w.running)
     assert not w.pending_path().exists()
+
+
+def test_test_folder_library_not_reused_for_real_target(app, tmp_path, config_dir, templates_dir):
+    from pc_setup_manager.core import settings
+    w = MainWindow(config_dir, templates_dir)
+    w._headless = True
+    test_root = tmp_path / "PCSetupTest"
+    w.ed_test.setText(str(test_root))
+    settings.save(library_path=str(test_root / "2026" / "02_Projects" / "00_Library"))
+    w.chk_test.setChecked(True)
+    assert w._effective_library_path() is not None
+    w.chk_test.setChecked(False)
+    assert w._effective_library_path() is None

@@ -47,6 +47,14 @@ COL_NAME, COL_REQ, COL_TYPE, COL_VER, COL_STATUS, COL_PATH, COL_NOTE = range(7)
 ROLE_KEY = Qt.UserRole + 1
 
 
+def _is_under(p: Path, parent: Path) -> bool:
+    try:
+        Path(p).resolve().relative_to(Path(parent).resolve())
+        return True
+    except (ValueError, OSError):
+        return False
+
+
 class MainWindow(QMainWindow):
     def __init__(self, config_dir: Path | None = None, templates_dir: Path | None = None):  # noqa: D401
         super().__init__()
@@ -1003,7 +1011,7 @@ class MainWindow(QMainWindow):
         tag = " [테스트 경로]" if self.chk_test.isChecked() else ""
         kind = "" if t.folder_name is None else (" [드라이브 바로 아래]" if t.folder_name == "" else "")
         self.lbl_target.setText(f"대상: <b>{t.year_root}</b>{tag}{kind}")
-        lib_path = app_settings.library_path() if self.mode == "personal" else None
+        lib_path = self._effective_library_path()
         layout, note = self.current_layout()
         self.lbl_fpreset.setText(note)
         self.plan = build_folder_plan(layout, t, self.templates_dir, lib_path)
@@ -1754,6 +1762,17 @@ class MainWindow(QMainWindow):
             dlg.show()
         self._mark_running(0)
 
+    def _effective_library_path(self) -> Path | None:
+        """저장된 누적 Library 경로. 테스트 폴더 안의 경로는 실제 생성 위치에서는 쓰지 않는다."""
+        if self.mode != "personal":
+            return None
+        lib = app_settings.library_path()
+        if lib and not self.chk_test.isChecked():
+            test = self.ed_test.text().strip()
+            if (test and _is_under(lib, Path(test))) or "PCSetupTest" in Path(lib).parts:
+                return None
+        return lib
+
     def _show_progress_dialog(self) -> None:
         """'진행 상태' 카드 클릭: 이번 설치 창, 없으면 지난 설치 결과."""
         dlg = getattr(self, "_progress_dlg", None)
@@ -1777,6 +1796,23 @@ class MainWindow(QMainWindow):
         except OSError as e:
             self.append_log(f"설치 결과를 저장하지 못했어요: {e}")
 
+    def _no_result_yet(self) -> None:
+        """결과 창 기록이 없을 때: 예전 설치 기록(INSTALL_LIST.md, 로그)을 열 수 있게 한다."""
+        t = self.target()
+        md = t.year_root / "00_PC_Setup" / "INSTALL_LIST.md" if t else None
+        box = QMessageBox(self)
+        box.setWindowTitle("지난 설치 결과")
+        box.setText("이 창에 다시 볼 수 있는 결과는 v0.3.40 이후 설치부터 저장돼요.\n"
+                    "그 전 설치 기록은 INSTALL_LIST.md와 실행 로그에 있어요.")
+        b_md = box.addButton("설치 기록 열기 (INSTALL_LIST.md)", QMessageBox.ActionRole) if md and md.is_file() else None
+        b_log = box.addButton("로그 폴더 열기", QMessageBox.ActionRole)
+        box.addButton("닫기", QMessageBox.RejectRole)
+        box.exec()
+        if b_md is not None and box.clickedButton() is b_md:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(md)))
+        elif box.clickedButton() is b_log:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(paths.app_log_dir())))
+
     def show_last_result(self) -> "InstallDialog | None":
         import json
         dlg = getattr(self, "_progress_dlg", None)
@@ -1787,7 +1823,7 @@ class MainWindow(QMainWindow):
                                     finished_at=d.get("finished_at", ""))
             except (OSError, ValueError, KeyError):
                 if not getattr(self, "_headless", False):
-                    QMessageBox.information(self, "지난 설치 결과", "아직 이 앱으로 설치한 기록이 없어요.")
+                    self._no_result_yet()
                 return None
             self._progress_dlg = dlg
         if not getattr(self, "_headless", False):
@@ -1931,7 +1967,7 @@ class MainWindow(QMainWindow):
                           f"폴더 {folder_summary}" + (f" · 직접 할 일 {need}개" if need else ""))
         self._update_status()
         lib_target = fp.meta.get("library_target")
-        if lib_target and Path(lib_target).is_dir():
+        if lib_target and Path(lib_target).is_dir() and not self.chk_test.isChecked():  # 테스트 폴더는 저장 안 함
             app_settings.save(library_path=str(lib_target))
             self.append_log(f"누적 Library 경로 저장 (다음 연도부터 재사용): {lib_target}")
         t = self.target()
