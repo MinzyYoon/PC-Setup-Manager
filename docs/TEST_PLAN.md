@@ -119,3 +119,14 @@
 | F-10 | 폴더 탭 '폴더 구조'에서 심플/아티스트/TA/개발자 선택, 회사 PC로 전환 | 미리보기가 바뀌고, 회사 PC에서는 Career/Personal/Library가 빠졌다고 표시 |
 | UI-10 | 프로그램 체크 후 '⋯ > 현재 선택을 내 프리셋으로 저장', 다른 프리셋으로 바꿨다가 다시 선택 | 저장한 체크 상태 그대로 복원, '⋯ > 삭제'로 목록에서 제거 |
 | UI-11 | 폴더 구조 '⋯ > 현재 구조를 내 프리셋으로 저장' | 목록에 '· 내 프리셋'으로 추가되고 선택됨, 디스크는 변경 없음 |
+
+## AI 도구용 파일 (v0.3.13)
+
+| ID | 확인 | 기대 결과 |
+|---|---|---|
+| AI-1 | 테스트 폴더에 폴더 만들기 | 최상위 폴더에 AGENTS.md, CLAUDE.md 생성, 폴더 표와 경로가 채워짐 |
+| AI-2 | 같은 위치에 다시 실행 | AGENTS.md/CLAUDE.md는 '이미 있음'으로 건너뜀 |
+| AI-3 | 설치 상태 검사 후 세팅 | 00_PC_Setup/ENVIRONMENT.json에 설치된 프로그램·버전이 들어감 |
+| AI-4 | 더보기 > 환경 요약 파일 갱신 | ENVIRONMENT.json 갱신, 이전 파일은 Logs에 백업 |
+| AI-5 | 회사 PC로 실행 | AGENTS.md에 회사 보안 규칙, ENVIRONMENT.json에 Career/Personal 없음 |
+| AI-6 | 폴더를 Claude Code/Cursor로 열기 | 도구가 AGENTS.md/CLAUDE.md를 읽고 폴더 규칙을 따름 |

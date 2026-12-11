@@ -12,6 +12,7 @@ from pathlib import Path
 
 from .. import __version__
 from .actions import Action, Check, CreateFile, CreateFolder, Plan
+from . import ai_context
 from .config import ConfigError
 from .layouts import ModeConfig, _check_rel
 
@@ -52,16 +53,30 @@ def _template(templates_dir: Path, rel: str, ctx: dict) -> str:
     return _render(p.read_text(encoding="utf-8"), ctx) if p.exists() else ""
 
 
+# AI 도구가 자동으로 읽는 안내 파일 (최상위 폴더). 이미 있으면 건너뜀.
+AI_FILES = {"AGENTS.md": "ai/AGENTS.md", "CLAUDE.md": "ai/CLAUDE.md"}
+
+
 def build_folder_plan(mode: ModeConfig, target: FolderTarget, templates_dir: Path,
-                      library_path: Path | None = None) -> Plan:
+                      library_path: Path | None = None, include_ai_files: bool = True) -> Plan:
     root = target.year_root
     actions: list[Action] = [CreateFolder(root)]
     for rel in mode.folders:
         actions.append(CreateFolder(root / rel))
+    lib_rel = None
+    if mode.library.enabled:
+        lib_rel = str(library_path) if library_path and Path(library_path).is_dir() else mode.library.default_relative
     ctx = {"year": target.year, "mode_name": mode.display_name, "date": date.today().isoformat(),
-           "app_version": __version__}
-    for rel, tpl in mode.files.items():
-        actions.append(CreateFile(root / rel, _template(templates_dir, tpl, ctx)))
+           "app_version": __version__, "root": str(root),
+           "folder_tree": ai_context.folder_tree_md(list(mode.folders), lib_rel),
+           "mode_rules": ai_context.mode_rules_md(mode.mode)}
+    files = dict(mode.files)
+    if include_ai_files:
+        for rel, tpl in AI_FILES.items():
+            files.setdefault(rel, tpl)
+    for rel, tpl in files.items():
+        if (templates_dir / tpl).exists() or rel not in AI_FILES:
+            actions.append(CreateFile(root / rel, _template(templates_dir, tpl, ctx)))
 
     notes: list[str] = []
     meta: dict = {}

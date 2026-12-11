@@ -46,6 +46,14 @@ def test_window_modes_and_run(app, tmp_path, config_dir, templates_dir):
     root = tmp_path / "2026"
     assert (root / "01_Work").is_dir() and not (root / "03_Career").exists()
     assert any((root / "00_PC_Setup" / "Logs").glob("*_setup.log"))
+    # AI 도구용 파일
+    assert (root / "AGENTS.md").is_file() and "@AGENTS.md" in (root / "CLAUDE.md").read_text(encoding="utf-8")
+    import json
+    env = json.loads((root / "00_PC_Setup" / "ENVIRONMENT.json").read_text(encoding="utf-8"))
+    assert env["pc"]["mode"] == "company" and env["root"] == str(root)
+    assert not any("Career" in f["path"] for f in env["folders"])
+    w._refresh_environment()  # 다시 갱신하면 이전 파일은 Logs에 백업
+    assert any((root / "00_PC_Setup" / "Logs").glob("ENVIRONMENT_*.json"))
 
 
 def test_program_manager_add_and_save(app, monkeypatch):

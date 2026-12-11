@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox,
                                QTabWidget, QToolButton, QMenu, QFrame, QInputDialog, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from .. import APP_NAME, __version__
+from ..core import ai_context
 from ..core import config as cfg
 from ..core import catalog_store as store
 from ..core import layouts
@@ -291,6 +292,7 @@ class MainWindow(QMainWindow):
         mm.addAction("구성 불러오기…", self._load_preset)
         mm.addSeparator()
         mm.addAction("앱 보관 (00_PC_Setup에 복사)…", self._archive_app)
+        mm.addAction("환경 요약 파일 갱신 (AI 도구용 ENVIRONMENT.json)", self._refresh_environment)
         mm.addAction("설치된 앱 관리(제거)…", lambda: open_installed_apps(self))
         mm.addAction("로그 폴더 열기", lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(paths.app_log_dir()))))
         mm.addSeparator()
@@ -1143,6 +1145,8 @@ class MainWindow(QMainWindow):
         t = self.target()
         if t and (t.year_root / "00_PC_Setup").is_dir():
             append_install_report(t.year_root / "00_PC_Setup" / "INSTALL_LIST.md", ip, self.current_layout()[0].display_name)
+        if t:
+            self._write_environment(t, quiet=True)
         copied = self.logger.copy_to(t.year_root / "00_PC_Setup" / "Logs") if t else None
         if fp.items and not ip.items and not getattr(self, "_headless", False):
             QMessageBox.information(self, "완료", f"{fp.title}\n{folder_summary}")
@@ -1151,6 +1155,39 @@ class MainWindow(QMainWindow):
         self.refresh_preview()
         if ip.items and not getattr(self, "_headless", False):
             self._show_results(fp, ip, folder_summary)
+
+    def _write_environment(self, t: FolderTarget, quiet: bool = False) -> tuple[bool, str]:
+        """00_PC_Setup/ENVIRONMENT.json 갱신 (AI 도구가 읽는 환경 요약)."""
+        setup = t.year_root / "00_PC_Setup"
+        if not setup.is_dir():
+            return False, f"{setup} 폴더가 없어 환경 요약을 만들지 않았습니다 (먼저 폴더를 만드세요)"
+        layout = self.current_layout()[0]
+        lib = app_settings.library_path() if self.mode == "personal" else None
+        data = ai_context.build_environment(
+            mode=self.mode, mode_name=layout.display_name, root=t.year_root, folders=list(layout.folders),
+            library_path=str(lib) if lib else None,
+            programs=ai_context.program_entries(self.catalog, self.detections, self.mode),
+            winget_version=self.env.winget_version if self.env else None,
+            is_admin_member=self.env.is_admin_member if self.env else None)
+        try:
+            ok, msg = ai_context.write_environment(setup, data)
+        except OSError as e:
+            ok, msg = False, f"환경 요약 저장 실패: {e}"
+        self.append_log(msg)
+        if getattr(self, "logger", None):
+            self.logger.info(msg)
+        return ok, msg
+
+    def _refresh_environment(self) -> None:
+        t = self.target()
+        if t is None:
+            msg = "설치 위치를 먼저 선택하세요"
+        else:
+            if not self.detections:
+                self.append_log("설치 상태 검사를 하지 않아 프로그램 목록은 비어 있을 수 있습니다")
+            msg = self._write_environment(t)[1]
+        if not getattr(self, "_headless", False):
+            QMessageBox.information(self, "환경 요약", msg)
 
     def _show_results(self, fp: Plan, ip: Plan, folder_summary: str) -> None:
         dlg = ResultDialog([i for i in ip.items if i.result], folder_summary, self)
