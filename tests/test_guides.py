@@ -148,3 +148,25 @@ def test_official_url_placeholder_and_manual_button(app):
     d = InstallDialog(rows, guide_opener=lambda k: None, guide_count=lambda k: 5, finished_at="now")
     texts = [b.text() for b in d.table.cellWidget(0, C_ACT).findChildren(QPushButton)]
     assert "설치 5단계" in texts and "공식 페이지" in texts
+
+
+def test_guide_dialog_close_button_closes(app):
+    from PySide6.QtWidgets import QPushButton
+    from pc_setup_manager.ui.dialogs import GuideDialog
+    d = GuideDialog(guides.build_guide(_prog("claudecode"), None, DATA))
+    d.show()
+    d.checks[0].setChecked(True)
+    [b for b in d.findChildren(QPushButton) if b.text() == "닫기"][0].click()
+    assert not d.isVisible()
+
+
+def test_stale_record_row_has_installed_apps_button(app):
+    from PySide6.QtWidgets import QPushButton
+    from pc_setup_manager.core.actions import Status
+    from pc_setup_manager.core.installer import STALE_RECORD_MSG
+    from pc_setup_manager.ui.dialogs import C_ACT, C_TODO, InstallDialog
+    rows = [{"key": "cursor", "name": "Cursor", "status": Status.MANUAL_REQUIRED.value, "message": STALE_RECORD_MSG,
+             "output": "", "version": "", "path": "", "todo": [], "url": "https://cursor.com", "seconds": None}]
+    d = InstallDialog(rows, finished_at="now")
+    texts = [b.text() for b in d.table.cellWidget(0, C_ACT).findChildren(QPushButton)]
+    assert "설치된 앱 열기" in texts and d.table.item(0, C_TODO).text() == STALE_RECORD_MSG

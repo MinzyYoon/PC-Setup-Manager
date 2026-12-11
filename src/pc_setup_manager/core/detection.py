@@ -110,6 +110,40 @@ def read_uninstall_entries() -> list[UninstallEntry]:
     return out
 
 
+def _registry_path(hive_name: str) -> str:
+    import winreg
+    hive, sub = {"user": (winreg.HKEY_CURRENT_USER, "Environment"),
+                 "machine": (winreg.HKEY_LOCAL_MACHINE,
+                             r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment")}[hive_name]
+    try:
+        with winreg.OpenKey(hive, sub) as k:
+            return os.path.expandvars(str(winreg.QueryValueEx(k, "Path")[0]))
+    except OSError:
+        return ""
+
+
+def fresh_path(env_path: str | None = None, extra: list[str] | None = None) -> str:
+    """명령 찾기용 PATH. 앱을 켠 뒤에 설치한 프로그램(Claude Code 등)도 찾도록, 앱 시작 때 받은 PATH에
+    Windows에 지금 저장된 사용자·시스템 PATH와 winget 링크 폴더를 더한다 (읽기만 함)."""
+    parts = [env_path if env_path is not None else os.environ.get("PATH", "")]
+    if extra is not None:
+        parts += extra
+    elif IS_WINDOWS:
+        parts += [_registry_path("machine"), _registry_path("user")]
+        la = os.environ.get("LOCALAPPDATA")
+        if la:
+            parts.append(os.path.join(la, "Microsoft", "WinGet", "Links"))
+        parts.append(os.path.join(os.path.expanduser("~"), ".local", "bin"))
+    seen, out = set(), []
+    for chunk in parts:
+        for d in (chunk or "").split(os.pathsep):
+            d = d.strip()
+            if d and d.lower() not in seen:
+                seen.add(d.lower())
+                out.append(d)
+    return os.pathsep.join(out)
+
+
 class Detector:
     """한 번 검사할 때 레지스트리/확장 목록을 캐시해서 재사용한다."""
 
@@ -157,7 +191,7 @@ class Detector:
 
     def _probe_command(self, probe: dict) -> Detection | None:
         parts = probe["command"].split()
-        exe = shutil.which(parts[0])
+        exe = shutil.which(parts[0], path=fresh_path())
         if not exe:
             return None
         if "WindowsApps" in exe and parts[0].lower().startswith("python"):

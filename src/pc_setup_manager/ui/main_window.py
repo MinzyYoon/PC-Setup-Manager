@@ -1432,7 +1432,15 @@ class MainWindow(QMainWindow):
             it.setText(COL_STATUS, text)
             it.setForeground(COL_STATUS, QBrush(QColor(color)))
         elif d.installed is False:
-            it.setText(COL_STATUS, "미설치")
+            up = self.update_state(key)
+            if up and up[0] in ("latest", "update"):
+                # 프로그램은 못 찾았는데 winget 목록에는 있음 → 지워진 뒤 남은 설치 기록일 가능성
+                it.setText(COL_STATUS, "미설치 · 기록 남음")
+                tip_extra = ("이 PC에서 프로그램을 찾지 못했지만 Windows 설치 기록(winget 목록)에는 남아 있어요.\n"
+                             "이대로 설치하면 winget이 '이미 설치됨'으로 건너뛸 수 있어요. "
+                             "Windows '설치된 앱'에서 이 항목을 제거한 뒤 설치하세요.")
+            else:
+                it.setText(COL_STATUS, "미설치")
             it.setForeground(COL_STATUS, QBrush(QColor("#d08a1c")))
         else:
             it.setText(COL_STATUS, "확인 불가")

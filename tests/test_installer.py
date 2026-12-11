@@ -188,3 +188,13 @@ def test_install_root_passed_to_winget(cat):
     call = next(c for c in fake.calls if c[1] == "install")
     assert call[call.index("--location") + 1].startswith("D:\\Programs\\")
     assert plan.items[0].result.status is Status.SUCCESS
+
+
+def test_winget_already_installed_but_not_detected_is_stale_record(cat):
+    """감지로는 없는데 winget이 '이미 설치됨'이면 남은 설치 기록으로 보고 안내한다 (설치됨으로 표시하지 않음)."""
+    from pc_setup_manager.core.installer import STALE_RECORD_MSG
+    fake = FakeWinget(codes={"Anysphere.Cursor": 0x8A150061})
+    plan = build_install_plan([(cat.by_key("cursor"), None)], _ctx("personal", fake))
+    Executor().run(plan)
+    r = plan.items[0].result
+    assert r.status is Status.MANUAL_REQUIRED and r.message == STALE_RECORD_MSG and r.details["stale_record"]

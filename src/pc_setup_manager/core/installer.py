@@ -27,6 +27,10 @@ FAIL_STATES = (Status.FAILED, Status.MANUAL_REQUIRED, Status.CANCELLED)
 ADMIN_SID = "S-1-5-32-544"
 
 
+STALE_RECORD_MSG = ("설치 기록만 남아 있어 winget이 건너뜀. 실제로 없다면 Windows '설치된 앱'에서 이 항목을 제거한 뒤 "
+                    "다시 설치하거나, 공식 페이지에서 직접 설치하세요")
+
+
 @dataclass
 class EnvInfo:
     winget_version: str | None
@@ -184,7 +188,10 @@ class InstallProgram(Action):
             return self._result(st, msg, needs_reboot=reboot, version=after.version, path=after.path,
                                 exit_code=code, winget_id=wid)
         if info.outcome is Outcome.ALREADY_INSTALLED:
-            return self._result(Status.ALREADY_EXISTS, f"기존 설치됨 ({info.message})", exit_code=code)
+            # 앞에서 감지했을 때는 없었는데 winget은 '이미 설치됨'이라고 하는 경우:
+            # 프로그램 파일은 지워졌는데 Windows 설치 기록만 남아 있을 가능성이 크다.
+            return self._result(Status.MANUAL_REQUIRED, STALE_RECORD_MSG, exit_code=code, winget_id=wid,
+                                stale_record=True)
         if info.outcome is Outcome.BLOCKED_BY_POLICY:
             if self.ctx.mode == "company":
                 self.ctx.policy_blocked = info.message

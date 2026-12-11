@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QHeaderView
                                QHBoxLayout, QVBoxLayout, QWidget)
 
 from ..core.actions import Check, Plan, Status
-from ..core.installer import open_url
+from ..core.installer import STALE_RECORD_MSG, open_url
 from ..core.config import APPROVAL_VALUES, Program
 from .theme import APPROVAL_LABEL, INSTALL_TYPE_COLOR
 
@@ -339,6 +339,8 @@ class InstallDialog(QDialog):
         if st == Status.FAILED.value:
             t.setText(r.get("message", ""))
             t.setForeground(QBrush(QColor("#dc2626")))
+        elif st == Status.MANUAL_REQUIRED.value and not todo:
+            t.setText(r.get("message", ""))
         else:
             t.setText(" / ".join(todo))
         t.setToolTip("\n".join("☐ " + x for x in todo) if todo else t.text())
@@ -481,6 +483,11 @@ class InstallDialog(QDialog):
             g.setToolTip("설치하고 쓰기까지 해야 할 일을 단계별로 보여줘요 (사이트 열기·명령 복사·터미널 열기 버튼 포함)")
             g.clicked.connect(lambda _=False, k=r["key"]: self.guide_opener(k))
             btns.append(g)
+        if r.get("message") == STALE_RECORD_MSG:
+            a = QPushButton("설치된 앱 열기")
+            a.setToolTip("Windows 설정의 '설치된 앱'을 엽니다. 남은 기록을 제거한 뒤 다시 설치하세요.")
+            a.clicked.connect(lambda: _open_installed_apps())
+            btns.append(a)
         if st == Status.MANUAL_REQUIRED.value and r.get("url"):
             b = QPushButton("공식 페이지")
             b.clicked.connect(lambda _=False, u=r["url"]: open_url(u))
@@ -515,8 +522,12 @@ class GuideDialog(QDialog):
         self.guide, self.launcher = guide, launcher
         self._g, self._QTimer, self._QUrl, self._QDS = g, QTimer, QUrl, QDesktopServices
         self.setWindowTitle(f"단계별 안내 · {guide.name}")
-        self.resize(580, min(640, 190 + 82 * max(1, len(guide.steps))))  # 단계 수에 맞춰 높이
-        self.done = g.load_done(guide.key)
+        h = min(620, 190 + 82 * max(1, len(guide.steps)))  # 단계 수에 맞춰 높이
+        scr = (parent.screen() if parent is not None else QGuiApplication.primaryScreen())
+        if scr is not None:
+            h = min(h, scr.availableGeometry().height() - 80)  # 화면 밖으로 나가 닫기 버튼이 가려지지 않게
+        self.resize(580, h)
+        self.done_steps = g.load_done(guide.key)
         lay = QVBoxLayout(self)
         self.head = QLabel()
         lay.addWidget(self.head)
@@ -541,7 +552,7 @@ class GuideDialog(QDialog):
             cl = QHBoxLayout(card)
             cl.setContentsMargins(12, 8, 12, 8)
             chk = QCheckBox()
-            chk.setChecked(i in self.done)
+            chk.setChecked(i in self.done_steps)
             chk.toggled.connect(lambda on, i=i: self._toggle(i, on))
             cl.addWidget(chk, 0, Qt.AlignTop)
             txt = f"<b>{i + 1}. {_esc(st.text)}</b>"
@@ -585,15 +596,15 @@ class GuideDialog(QDialog):
                 "folder": f"탐색기로 열기: {a['value']}", "launch": "설치된 프로그램 실행"}.get(a["type"], "")
 
     def _toggle(self, i: int, on: bool) -> None:
-        (self.done.add if on else self.done.discard)(i)
+        (self.done_steps.add if on else self.done_steps.discard)(i)
         try:
-            self._g.save_done(self.guide.key, self.done)
+            self._g.save_done(self.guide.key, self.done_steps)
         except OSError:
             pass
         self._update_head()
 
     def _update_head(self) -> None:
-        n, d = len(self.guide.steps), len(self.done & set(range(len(self.guide.steps))))
+        n, d = len(self.guide.steps), len(self.done_steps & set(range(len(self.guide.steps))))
         mark = "  <span style='color:#16a34a'>✔ 모두 끝</span>" if n and d == n else ""
         self.head.setText(f"<b>{_esc(self.guide.name)}</b> 단계별 안내 · {d} / {n}{mark}")
 
@@ -630,3 +641,10 @@ class GuideDialog(QDialog):
 def _esc(s: str) -> str:
     from html import escape
     return escape(str(s))
+
+
+def _open_installed_apps() -> None:
+    from PySide6.QtCore import QUrl
+    from PySide6.QtGui import QDesktopServices
+    from .uninstall import INSTALLED_APPS_URI
+    QDesktopServices.openUrl(QUrl(INSTALLED_APPS_URI))
