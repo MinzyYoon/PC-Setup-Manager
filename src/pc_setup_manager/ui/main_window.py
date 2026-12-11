@@ -110,6 +110,7 @@ class MainWindow(QMainWindow):
         top.addSpacing(16)
         top.addWidget(mode_hint)
         top.addStretch(1)
+        self._top_row = top  # 오른쪽 끝에 '새 버전'·'더보기' 버튼이 붙는다
         v.addLayout(top)
 
         # 프로그램 탭에 들어갈 '프로그램 프리셋' 줄
@@ -373,14 +374,19 @@ class MainWindow(QMainWindow):
         self.chk_dark.setCheckable(True)
         self.chk_dark.toggled.connect(lambda on: apply_theme(QApplication.instance(), on))
         more.setMenu(mm)
-        brow.addWidget(more)
+        self.btn_log = QToolButton()
+        self.btn_log.setCheckable(True)
+        self.btn_log.setText("로그 ▸")
+        self.btn_log.setToolTip("실행 로그 보기/숨기기")
+        brow.addWidget(self.btn_log)
         self.btn_update = QPushButton("새 버전")
         self.btn_update.setObjectName("launch")
         self.btn_update.setToolTip("새 버전으로 업데이트합니다. 내 설정과 프리셋은 그대로 유지돼요.")
         self.btn_update.clicked.connect(lambda: self._offer_update(self._update_info))
         self.btn_update.hide()
         self._update_info = None
-        brow.addWidget(self.btn_update)
+        self._top_row.addWidget(self.btn_update)
+        self._top_row.addWidget(more)
         brow.addStretch(1)
         self.cb_scope = QComboBox()
         for lab, scope in (("폴더 + 프로그램", "both"), ("폴더만", "folders"), ("프로그램만", "programs")):
@@ -412,11 +418,6 @@ class MainWindow(QMainWindow):
         prow2.addWidget(self.progress, 2)
         self.lbl_result = QLabel("대기 중")
         prow2.addWidget(self.lbl_result, 3)
-        self.btn_log = QToolButton()
-        self.btn_log.setCheckable(True)
-        self.btn_log.setText("로그 ▸")
-        self.btn_log.setToolTip("실행 로그 보기/숨기기")
-        prow2.addWidget(self.btn_log)
         v.addLayout(prow2)
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
