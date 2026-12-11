@@ -28,6 +28,6 @@ def apply_theme(app: QApplication, dark: bool) -> None:
     app.setPalette(p)
 
 
-INSTALL_TYPE_LABEL = {"AUTO": "자동", "SEMI_AUTO": "부분 자동", "MANUAL": "수동"}
+INSTALL_TYPE_LABEL = {"AUTO": "자동", "SEMI_AUTO": "자동+로그인", "MANUAL": "직접 설치"}
 INSTALL_TYPE_COLOR = {"AUTO": "#2e9d5b", "SEMI_AUTO": "#d08a1c", "MANUAL": "#8a8f98"}
 APPROVAL_LABEL = {"UNVERIFIED": "승인 확인 전", "APPROVED": "승인됨", "REJECTED": "사용 불가"}

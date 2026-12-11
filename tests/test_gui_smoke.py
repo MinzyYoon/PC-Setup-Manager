@@ -107,7 +107,7 @@ def test_run_scopes(app, tmp_path, config_dir, templates_dir):
     from pc_setup_manager.core.installer import build_install_plan
     # 폴더 생성만
     w.cb_scope.setCurrentIndex(w.cb_scope.findData("folders"))
-    assert w.btn_run.text() == "폴더 생성"
+    assert w.btn_run.text() == "폴더 만들기"
     w.run_plan(w.plan, Plan("없음"))
     _wait(app, lambda: not w.running)
     assert (tmp_path / "2026" / "01_Work").is_dir()
