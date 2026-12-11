@@ -269,6 +269,7 @@ class InstallDialog(QDialog):
         lay.addWidget(self.head)
         self.table = QTableWidget(0, len(COLS))
         self.table.setHorizontalHeaderLabels(COLS)
+        self.table.setColumnHidden(C_TIME, True)  # 걸린 시간은 표에 보이지 않고 상태 칸 툴팁에만
         self.table.verticalHeader().setVisible(False)
         self.table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.table.setSelectionMode(QTableWidget.NoSelection)
@@ -322,11 +323,13 @@ class InstallDialog(QDialog):
         it.setForeground(QBrush(QColor(color)))
         done_ok = st in (Status.SUCCESS.value, Status.NEEDS_SETUP.value)
         it.setIcon(_check_icon(color if done_ok else None))  # 체크가 없는 줄도 같은 자리를 비워 글자 위치를 맞춤
+        tip = ""
         if r.get("message") and st not in ("wait", "run"):
-            it.setToolTip(r["message"] + (("\n\n" + r["output"][-1500:]) if r.get("output") else ""))
+            tip = r["message"] + (("\n\n" + r["output"][-1500:]) if r.get("output") else "")
         sec = r.get("seconds")
-        self.table.item(i, C_TIME).setText("" if sec is None else
-                                           (f"{sec // 60}분 {sec % 60:02d}초" if sec >= 60 else f"{sec}초"))
+        took = "" if sec is None else (f"{sec // 60}분 {sec % 60:02d}초" if sec >= 60 else f"{sec}초")
+        self.table.item(i, C_TIME).setText(took)
+        it.setToolTip("\n".join(x for x in (tip, f"걸린 시간 {took}" if took else "") if x))
         self.table.item(i, C_VER).setText(r.get("version", ""))
         self.table.item(i, C_PATH).setText(r.get("path", ""))
         self.table.item(i, C_PATH).setToolTip(r.get("path", ""))
@@ -355,8 +358,7 @@ class InstallDialog(QDialog):
         else:
             h.setSectionResizeMode(C_NAME, QHeaderView.Stretch)
             self.table.setColumnWidth(C_STATE, 150)
-            self.table.setColumnWidth(C_BAR, 150)
-            self.table.setColumnWidth(C_TIME, 90)
+            self.table.setColumnWidth(C_BAR, 180)
 
     def _update_head(self) -> None:
         done = sum(1 for r in self.rows if r["status"] not in ("wait", "run"))
@@ -439,9 +441,11 @@ class InstallDialog(QDialog):
             if r["status"] in ("wait", "run"):
                 r["status"] = Status.CANCELLED.value
         # 이미 설치된 항목은 맨 아래에 회색으로
-        start = len(self.rows)
         self.rows += self.skipped
-        self.skipped_rows_start = start
+        # 결과는 묶음별로: 완료 → 실패 → 직접 설치 → 이미 설치됨
+        order = [Status.SUCCESS.value, Status.NEEDS_SETUP.value, Status.FAILED.value, Status.CANCELLED.value,
+                 Status.MANUAL_REQUIRED.value, Status.ALREADY_EXISTS.value]
+        self.rows.sort(key=lambda r: order.index(r["status"]) if r["status"] in order else len(order))
         self._index = {r["key"]: i for i, r in enumerate(self.rows)}
         self._fill_rows()
         for i, r in enumerate(self.rows):
