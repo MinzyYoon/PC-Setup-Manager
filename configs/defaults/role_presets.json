@@ -13,6 +13,7 @@
       "name": "아티스트 (2D/3D)",
       "description": "DCC·텍스처링·2D 툴, 레퍼런스·녹화, 협업 도구",
       "programs": [
+        "acrobat_reader",
         "pureref",
         "sharex",
         "obs",
@@ -44,6 +45,7 @@
       "name": "Technical Artist",
       "description": "DCC + 엔진(Unreal/Unity) + 그래픽 디버깅 + 개발·협업 도구",
       "programs": [
+        "acrobat_reader",
         "pureref",
         "sharex",
         "xnviewmp",
@@ -83,6 +85,7 @@
       "name": "개발자 (게임 프로그래머)",
       "description": "IDE(VS/Rider), 빌드·SDK, 엔진, 디버거, Git 클라이언트, AI·협업 도구",
       "programs": [
+        "acrobat_reader",
         "gitlfs",
         "githubdesktop",
         "fork",

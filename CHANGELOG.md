@@ -1,5 +1,13 @@
 # 변경 이력
 
+## [0.3.6] - 2026-12-11 · 오피스/원격 + Godot
+
+### 추가
+- 카테고리 '오피스 / 원격': Microsoft 365(자동+로그인, `Microsoft.Office`), Adobe Acrobat Reader(자동), 한컴오피스·한컴오피스 Viewer(직접 설치, winget 없음), TeamViewer(자동+로그인), AnyDesk(직접 설치, 2026-12-03 winget에서 제거됨)
+- Godot Engine(자동, `GodotEngine.GodotEngine`), 카테고리 이름 '엔진 / Technical Artist'
+- 역할 프리셋(아티스트/TA/개발자)에 Acrobat Reader 추가
+- 총 83개 (자동 33 · 자동+로그인 27 · 직접 설치 23)
+
 ## [0.3.5] - 2026-12-11 · 상태 카드 + 새 디자인
 
 ### 추가

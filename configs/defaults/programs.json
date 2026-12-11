@@ -21,6 +21,10 @@
       "name": "기본 프로그램"
     },
     {
+      "key": "office",
+      "name": "오피스 / 원격"
+    },
+    {
       "key": "comm",
       "name": "협업 / 메신저"
     },
@@ -34,7 +38,7 @@
     },
     {
       "key": "ta",
-      "name": "Technical Artist"
+      "name": "엔진 / Technical Artist"
     },
     {
       "key": "ai",
@@ -601,6 +605,277 @@
         "verified_ids": [
           "Bandisoft.Honeyview"
         ]
+      }
+    },
+    {
+      "key": "msoffice",
+      "name": "Microsoft 365 (Word·Excel·PowerPoint)",
+      "category": "office",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사는 보통 IT가 배포/라이선스 관리. 직접 설치 전 확인"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Microsoft.Office",
+        "source": "winget"
+      },
+      "official_url": "https://www.microsoft.com/microsoft-365/microsoft-365-apps",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Microsoft (365|Office)"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [
+        "Microsoft 계정(회사/개인)으로 로그인해 라이선스 활성화"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "Microsoft 365 구독"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "winget 패키지명 Microsoft 365 Apps for enterprise",
+        "verified_ids": [
+          "Microsoft.Office"
+        ]
+      }
+    },
+    {
+      "key": "hancom",
+      "name": "한컴오피스 (한글)",
+      "category": "office",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 한컴 라이선스 확인"
+      },
+      "install_type": "MANUAL",
+      "installer": {
+        "method": "manual"
+      },
+      "official_url": "https://www.hancom.com/en/product/office/forWindows",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^(한컴오피스|Hancom Office)"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": true,
+        "note": "한컴 라이선스 또는 구독"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "n/a",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "winget 공식 패키지 없음. 무료 뷰어만 필요하면 '한컴오피스 Viewer'"
+      }
+    },
+    {
+      "key": "hancom_viewer",
+      "name": "한컴오피스 Viewer (무료)",
+      "category": "office",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 설치 허용 여부 확인"
+      },
+      "install_type": "MANUAL",
+      "installer": {
+        "method": "manual"
+      },
+      "official_url": "https://www.hancom.com/en/product/office/officeViewer",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^(한컴오피스 ?뷰어|한컴오피스 Viewer|Hancom Office Viewer)"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "n/a",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "winget 공식 패키지 없음. HWP 문서 열람용"
+      }
+    },
+    {
+      "key": "acrobat_reader",
+      "name": "Adobe Acrobat Reader (PDF)",
+      "category": "office",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 PDF 뷰어 정책 확인"
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Adobe.Acrobat.Reader.64-bit",
+        "source": "winget"
+      },
+      "official_url": "https://get.adobe.com/reader/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Adobe Acrobat"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "",
+        "verified_ids": [
+          "Adobe.Acrobat.Reader.64-bit"
+        ]
+      }
+    },
+    {
+      "key": "teamviewer",
+      "name": "TeamViewer",
+      "category": "office",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "원격 접속 도구는 회사 보안 정책 확인 필수"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "TeamViewer.TeamViewer",
+        "source": "winget"
+      },
+      "official_url": "https://www.teamviewer.com/download/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^TeamViewer"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [
+        "계정 로그인 또는 ID/비밀번호 방식 확인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "상업적 사용은 유료"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "",
+        "verified_ids": [
+          "TeamViewer.TeamViewer"
+        ]
+      }
+    },
+    {
+      "key": "anydesk",
+      "name": "AnyDesk",
+      "category": "office",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "원격 접속 도구는 회사 보안 정책 확인 필수"
+      },
+      "install_type": "MANUAL",
+      "installer": {
+        "method": "manual"
+      },
+      "official_url": "https://anydesk.com/download",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^AnyDesk"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": true,
+        "note": "상업적 사용은 유료"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "n/a",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "2026-12-03 winget 저장소에서 제거됨 → 공식 사이트에서 설치"
       }
     },
     {
@@ -3492,6 +3767,48 @@
         "note": "",
         "verified_ids": [
           "Unity.UnityHub"
+        ]
+      }
+    },
+    {
+      "key": "godot",
+      "name": "Godot Engine",
+      "category": "ta",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "오픈소스(MIT). 회사 설치 허용 여부 확인"
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "GodotEngine.GodotEngine",
+        "source": "winget"
+      },
+      "official_url": "https://godotengine.org/download/",
+      "detect": [],
+      "requires_admin": false,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "포터블 실행 파일. 설치 상태 자동 감지 안 됨",
+        "verified_ids": [
+          "GodotEngine.GodotEngine"
         ]
       }
     },

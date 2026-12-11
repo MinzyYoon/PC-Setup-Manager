@@ -15,7 +15,7 @@
 
 ## 요약
 
-- 전체 76개: AUTO 31 · SEMI_AUTO 25 · MANUAL 20 (2026-12-11 아트/DCC·협업·개발 도구 추가)
+- 전체 83개: AUTO 33 · SEMI_AUTO 27 · MANUAL 23 (2026-12-11 아트/DCC·협업·개발·오피스 추가)
 - winget ID 확인 27개, winget에 없음 3개(알캡처, PureRef, Nsight Graphics), 설계상 수동 4개(Unreal Engine, Photoshop, Substance Painter/Designer)
 - 명세에서 바뀐 점
   - Photoshop / Substance는 Creative Cloud 앱을 통해서만 설치되므로 **Adobe Creative Cloud(SEMI_AUTO)** 항목을 추가하고 각 앱은 MANUAL로 분류
@@ -122,6 +122,17 @@ winget ID는 winstall.app / wingetly.io 미러에서 확인 (공식 CDN은 개�
 | CLIP STUDIO PAINT | 아트 / DCC | MANUAL | - | winget 공식 패키지 없음 |
 | Unity Hub | Technical Artist | SEMI_AUTO | `Unity.UnityHub` | 회사 Unity 라이선스(Pro/Enterprise) 확인 |
 | GitHub Copilot (VS Code 확장) | AI 개발 환경 | AUTO | GitHub.copilot | code --install-extension 으로 설치 |
+
+## 2026-12-11 추가 3 (오피스 / 원격 / 엔진)
+
+| 프로그램 | 방식 | ID | 비고 |
+|---|---|---|---|
+| Microsoft 365 | SEMI_AUTO | `Microsoft.Office` | Microsoft 365 Apps for enterprise. 회사는 보통 IT가 배포 |
+| Adobe Acrobat Reader | AUTO | `Adobe.Acrobat.Reader.64-bit` | |
+| 한컴오피스 / Viewer | MANUAL | - | winget 공식 패키지 없음 |
+| TeamViewer | SEMI_AUTO | `TeamViewer.TeamViewer` | 원격 도구: 회사 보안 정책 확인 |
+| AnyDesk | MANUAL | (`AnyDesk.AnyDesk` 제거됨) | 2026-12-03 winget 저장소에서 제거 확인 |
+| Godot Engine | AUTO | `GodotEngine.GodotEngine` | 포터블, 자동 감지 없음 |
 
 ## Windows 2차 검증 (두 단계로 분리)
 
