@@ -11,7 +11,7 @@ from PySide6.QtCore import QUrl
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox, QFileDialog, QGroupBox,
                                QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMainWindow, QMessageBox,
                                QPlainTextEdit, QProgressBar, QPushButton, QRadioButton, QSpinBox, QSplitter,
-                               QTabWidget, QToolButton, QMenu, QFrame, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
+                               QTabWidget, QToolButton, QMenu, QFrame, QInputDialog, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from .. import APP_NAME, __version__
 from ..core import config as cfg
@@ -68,14 +68,14 @@ class MainWindow(QMainWindow):
 
     # ------------------------------------------------------------------ UI
     def _build_ui(self) -> None:
-        """단순화된 화면: ①PC 종류 ②역할 ③위치 → 프로그램/폴더 탭 → 실행. 자주 안 쓰는 기능은 메뉴로."""
+        """화면: PC 종류(공통) → 상태 카드 → [프로그램 탭: 프로그램 프리셋] / [폴더 탭: 설치 위치·최상위 폴더·폴더 구조] → 실행."""
         root = QWidget()
         v = QVBoxLayout(root)
         v.setSpacing(10)
 
         # 1) 세 가지 선택 (한 줄)
         top = QHBoxLayout()
-        top.addWidget(self._step_label("1", "PC 종류"))
+        top.addWidget(QLabel("<b>PC 종류</b>"))
         self.rb_personal = QRadioButton("개인 PC")
         self.rb_company = QRadioButton("회사 PC")
         self.rb_personal.setChecked(True)
@@ -84,24 +84,47 @@ class MainWindow(QMainWindow):
             self.mode_group.addButton(rb)
             top.addWidget(rb)
         self.mode_group.buttonToggled.connect(self._on_mode_changed)
-        top.addSpacing(28)
-        top.addWidget(self._step_label("2", "역할"))
+        mode_hint = QLabel("회사 PC는 승인된 프로그램만 고를 수 있고, 개인 폴더(Career·Personal·Library)는 만들지 않아요")
+        mode_hint.setStyleSheet("color: gray;")
+        top.addSpacing(16)
+        top.addWidget(mode_hint)
+        top.addStretch(1)
+        v.addLayout(top)
+
+        # 프로그램 탭에 들어갈 '프로그램 프리셋' 줄
+        rrow = QHBoxLayout()
+        rrow.addWidget(QLabel("<b>프로그램 프리셋</b>"))
         self.cb_role = QComboBox()
         self.cb_role.setMinimumWidth(190)
         self.cb_role.setToolTip("고르면 필수 프로그램 + 역할에 맞는 프로그램을 체크합니다. 체크는 직접 다시 바꿀 수 있습니다.")
         self.cb_role.activated.connect(self._on_role_selected)
-        top.addWidget(self.cb_role)
-        top.addSpacing(28)
-        top.addWidget(self._step_label("3", "설치 위치"))
+        rrow.addWidget(self.cb_role)
+        self.btn_role_menu = QToolButton()
+        self.btn_role_menu.setText("⋯")
+        self.btn_role_menu.setToolTip("내 프리셋 저장/삭제")
+        self.btn_role_menu.setPopupMode(QToolButton.InstantPopup)
+        rm = QMenu(self.btn_role_menu)
+        rm.addAction("현재 선택을 내 프리셋으로 저장…", self._save_role_preset)
+        rm.addAction("선택한 내 프리셋 삭제", self._delete_role_preset)
+        self.btn_role_menu.setMenu(rm)
+        rrow.addWidget(self.btn_role_menu)
+        self.lbl_role = QLabel()
+        self.lbl_role.setStyleSheet("color: gray;")
+        self.lbl_role.setWordWrap(True)
+        rrow.addWidget(self.lbl_role, 1)
+
+        # 폴더 탭에 들어갈 '설치 위치' 줄
+        lrow = QHBoxLayout()
+        lrow.addWidget(QLabel("<b>설치 위치</b>"))
         self.cb_drive = QComboBox()
         self.cb_drive.setMinimumWidth(260)
         self.cb_drive.currentIndexChanged.connect(self.refresh_preview)
-        top.addWidget(self.cb_drive)
+        lrow.addWidget(self.cb_drive)
         btn_drv = QToolButton()
         btn_drv.setText("↻")
         btn_drv.setToolTip("드라이브 목록 새로고침")
         btn_drv.clicked.connect(self._load_drives)
-        top.addWidget(btn_drv)
+        lrow.addWidget(btn_drv)
         self.sp_year = QSpinBox(root)  # 문서 템플릿의 {year} 값 (화면에는 표시하지 않음)
         self.sp_year.setVisible(False)
         self.sp_year.setRange(2000, 2100)
@@ -114,15 +137,11 @@ class MainWindow(QMainWindow):
         self.ed_root.setToolTip("폴더 구조를 만들 최상위 폴더 이름. 예: 2026, Workspace, Work")
         self.ed_root.setMaximumWidth(220)
         self.ed_root.editingFinished.connect(self._on_root_name)
-        top.addStretch(1)
-        v.addLayout(top)
-
-        # 대상 경로 + 테스트 폴더 (한 줄, 테스트 경로 입력은 켰을 때만 보임)
-        trow = QHBoxLayout()
+        lrow.addSpacing(16)
+        trow = lrow
         self.lbl_target = QLabel()
         self.lbl_target.setTextInteractionFlags(Qt.TextSelectableByMouse)
-        trow.addWidget(self.lbl_target)
-        trow.addSpacing(16)
+        self.lbl_target.setStyleSheet("color: gray;")
         self.chk_test = QCheckBox("테스트 폴더에 만들기")
         self.chk_test.setToolTip("실제 드라이브 대신 지정한 폴더 아래에 연도 폴더를 만듭니다. 처음엔 이걸로 확인해 보세요.")
         self.chk_test.toggled.connect(self._on_test_toggled)
@@ -134,11 +153,6 @@ class MainWindow(QMainWindow):
         self.btn_browse.clicked.connect(self._browse_test)
         trow.addWidget(self.btn_browse)
         trow.addStretch(1)
-        v.addLayout(trow)
-        self.lbl_role = QLabel()
-        self.lbl_role.setStyleSheet("color: gray;")
-        self.lbl_role.setWordWrap(True)
-        v.addWidget(self.lbl_role)
 
         # 상태 카드
         crow = QHBoxLayout()
@@ -157,6 +171,7 @@ class MainWindow(QMainWindow):
         self.tabs = QTabWidget()
         ptab = QWidget()
         pl = QVBoxLayout(ptab)
+        pl.addLayout(rrow)
         self.lbl_mode_hint = QLabel()
         self.lbl_mode_hint.setWordWrap(True)
         self.lbl_mode_hint.setStyleSheet("color: gray;")
@@ -218,6 +233,7 @@ class MainWindow(QMainWindow):
 
         ftab = QWidget()
         fl = QVBoxLayout(ftab)
+        fl.addLayout(lrow)
         yrow = QHBoxLayout()
         yrow.addWidget(QLabel("<b>최상위 폴더</b>"))
         yrow.addWidget(self.ed_root)
@@ -227,11 +243,21 @@ class MainWindow(QMainWindow):
         self.cb_fpreset.setMinimumWidth(180)
         self.cb_fpreset.activated.connect(self._on_folder_preset)
         yrow.addWidget(self.cb_fpreset)
+        self.btn_fp_menu = QToolButton()
+        self.btn_fp_menu.setText("⋯")
+        self.btn_fp_menu.setToolTip("내 폴더 구조 프리셋 저장/삭제")
+        self.btn_fp_menu.setPopupMode(QToolButton.InstantPopup)
+        fm = QMenu(self.btn_fp_menu)
+        fm.addAction("현재 구조를 내 프리셋으로 저장…", self._save_folder_preset)
+        fm.addAction("선택한 내 프리셋 삭제", self._delete_folder_preset)
+        self.btn_fp_menu.setMenu(fm)
+        yrow.addWidget(self.btn_fp_menu)
         self.lbl_fpreset = QLabel()
         self.lbl_fpreset.setStyleSheet("color: gray;")
         self.lbl_fpreset.setWordWrap(True)
         yrow.addWidget(self.lbl_fpreset, 1)
         fl.addLayout(yrow)
+        fl.addWidget(self.lbl_target)
         self.tree_folders = QTreeWidget()
         self.tree_folders.setHeaderLabels(["폴더 / 파일", "상태"])
         self.tree_folders.header().setSectionResizeMode(0, QHeaderView.Stretch)
@@ -468,11 +494,83 @@ class MainWindow(QMainWindow):
             self.folder_presets = []
             self.lbl_fpreset.setText(f"폴더 구조 프리셋 오류: {e}")
         for fp in self.folder_presets:
-            self.cb_fpreset.addItem(fp.name, fp.key)
+            self.cb_fpreset.addItem(fp.name + ("  · 내 프리셋" if fp.custom else ""), fp.key)
             self.cb_fpreset.setItemData(self.cb_fpreset.count() - 1, fp.description, Qt.ToolTipRole)
         want = app_settings.load().get("folder_preset", folder_presets.MINE)
         idx = self.cb_fpreset.findData(want)
         self.cb_fpreset.setCurrentIndex(max(idx, 0))
+
+    def _ask_name(self, title: str) -> str | None:
+        if getattr(self, "_headless", False):
+            return getattr(self, "_test_preset_name", None)
+        name, ok = QInputDialog.getText(self, title, "프리셋 이름 (40자 이내)")
+        return name.strip() if ok and name.strip() else None
+
+    def _info(self, title: str, msg: str, error: bool = False) -> None:
+        self.append_log(msg)
+        if not getattr(self, "_headless", False):
+            (QMessageBox.warning if error else QMessageBox.information)(self, title, msg)
+
+    def _save_role_preset(self) -> None:
+        keys = [p.key for p, _ in self.selected_programs()]
+        if not keys:
+            self._info("프리셋 저장", "체크된 프로그램이 없습니다.", True)
+            return
+        name = self._ask_name("현재 선택을 내 프리셋으로 저장")
+        if not name:
+            return
+        try:
+            r = role_presets.add_custom(name, keys)
+        except cfg.ConfigError as e:
+            self._info("프리셋 저장", str(e), True)
+            return
+        self._load_roles()
+        self.cb_role.setCurrentIndex(self.cb_role.findData(r.key))
+        self.lbl_role.setText(f"'{name}' 프리셋 저장 ({len(keys)}개)")
+        self.append_log(f"역할 프리셋 저장: {name} ({len(keys)}개)")
+
+    def _delete_role_preset(self) -> None:
+        key = self.cb_role.currentData()
+        r = next((x for x in self.roles if x.key == key), None)
+        if r is None or not r.custom:
+            self._info("프리셋 삭제", "내가 저장한 프리셋을 먼저 고르세요. 기본 프리셋은 삭제할 수 없습니다.", True)
+            return
+        if not getattr(self, "_headless", False) and QMessageBox.question(
+                self, "프리셋 삭제", f"'{r.name}' 프리셋을 목록에서 지울까요? (설치된 프로그램과는 무관)") != QMessageBox.Yes:
+            return
+        role_presets.delete_custom(key)
+        self._load_roles()
+        self.append_log(f"역할 프리셋 삭제: {r.name}")
+
+    def _save_folder_preset(self) -> None:
+        name = self._ask_name("현재 폴더 구조를 내 프리셋으로 저장")
+        if not name:
+            return
+        layout, _ = self.current_layout()
+        try:
+            fp = folder_presets.add_custom(name, layout)
+        except cfg.ConfigError as e:
+            self._info("프리셋 저장", str(e), True)
+            return
+        self._load_folder_presets()
+        self.cb_fpreset.setCurrentIndex(self.cb_fpreset.findData(fp.key))
+        self._on_folder_preset()
+        self.append_log(f"폴더 구조 프리셋 저장: {name}")
+
+    def _delete_folder_preset(self) -> None:
+        key = self.cb_fpreset.currentData()
+        fp = next((x for x in getattr(self, "folder_presets", []) if x.key == key), None)
+        if fp is None or not fp.custom:
+            self._info("프리셋 삭제", "내가 저장한 폴더 구조 프리셋을 먼저 고르세요. 기본 프리셋은 삭제할 수 없습니다.", True)
+            return
+        if not getattr(self, "_headless", False) and QMessageBox.question(
+                self, "프리셋 삭제", f"'{fp.name}' 프리셋을 목록에서 지울까요? (디스크의 폴더는 그대로)") != QMessageBox.Yes:
+            return
+        folder_presets.delete_custom(key)
+        self._load_folder_presets()
+        self.cb_fpreset.setCurrentIndex(0)
+        self._on_folder_preset()
+        self.append_log(f"폴더 구조 프리셋 삭제: {fp.name}")
 
     def _on_folder_preset(self, _index: int = 0) -> None:
         app_settings.save(folder_preset=self.cb_fpreset.currentData())
@@ -683,7 +781,7 @@ class MainWindow(QMainWindow):
             self.roles = []
             self.lbl_role.setText(f"역할 프리셋 오류: {e}")
         for r in self.roles:
-            self.cb_role.addItem(r.name, r.key)
+            self.cb_role.addItem(r.name + ("  · 내 프리셋" if r.custom else ""), r.key)
             self.cb_role.setItemData(self.cb_role.count() - 1, r.description, Qt.ToolTipRole)
 
     def _on_role_selected(self, index: int) -> None:

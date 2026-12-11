@@ -25,6 +25,7 @@ class RolePreset:
     description: str = ""
     programs: list[str] = field(default_factory=list)
     all: bool = False
+    custom: bool = False  # 사용자가 저장한 프리셋 (선택 그대로 적용, 삭제 가능)
 
 
 @dataclass
@@ -58,7 +59,7 @@ def parse(data: dict) -> list[RolePreset]:
             raise ConfigError(f"{where}: programs는 프로그램 키 목록이어야 합니다")
         seen.add(key)
         out.append(RolePreset(key, name.strip(), str(d.get("description", "")), list(dict.fromkeys(progs)),
-                              bool(d.get("all", False))))
+                              bool(d.get("all", False)), bool(d.get("custom", False))))
     if not out:
         raise ConfigError("role_presets.json: 프리셋이 없습니다")
     return out
@@ -74,8 +75,12 @@ def load() -> list[RolePreset]:
 
 def resolve(preset: RolePreset, catalog: ProgramCatalog, mode: str) -> Resolved:
     known = {p.key: p for p in catalog.programs}
-    wanted = [p.key for p in catalog.programs] if preset.all else \
-        list(dict.fromkeys([p.key for p in catalog.programs if p.required] + preset.programs))
+    if preset.all:
+        wanted = [p.key for p in catalog.programs]
+    elif preset.custom:  # 저장한 선택 그대로 (필수도 저장 당시 선택 여부를 따름)
+        wanted = list(preset.programs)
+    else:
+        wanted = list(dict.fromkeys([p.key for p in catalog.programs if p.required] + preset.programs))
     keys, missing, blocked = set(), [], []
     for k in wanted:
         p = known.get(k)
@@ -86,3 +91,15 @@ def resolve(preset: RolePreset, catalog: ProgramCatalog, mode: str) -> Resolved:
         elif p.visible_in(mode):
             blocked.append(k)
     return Resolved(keys, missing, blocked)
+
+
+def add_custom(name: str, programs: list[str], description: str = "") -> RolePreset:
+    from .custom_store import add_preset
+    d = add_preset(FILE, defaults_path(), parse, {"name": name, "description": description or "내가 저장한 프리셋",
+                                                   "programs": list(dict.fromkeys(programs)), "custom": True})
+    return RolePreset(d["key"], d["name"], d["description"], d["programs"], False, True)
+
+
+def delete_custom(key: str) -> None:
+    from .custom_store import delete_preset
+    delete_preset(FILE, defaults_path(), parse, key)

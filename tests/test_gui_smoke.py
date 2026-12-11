@@ -253,3 +253,44 @@ def test_root_folder_and_folder_presets(app, tmp_path, config_dir, templates_dir
     # 이전 형식(연도 사용) 구성 파일은 연도를 최상위 폴더 이름으로
     w.apply_preset(SetupPreset(mode="personal", year=2027, test_root=str(tmp_path)))
     assert w.ed_root.text() == "2027"
+
+
+def test_save_and_delete_my_presets(app, tmp_path, config_dir, templates_dir):
+    from pc_setup_manager.core import folder_presets, role_presets
+    from pc_setup_manager.ui.main_window import COL_NAME, MainWindow
+
+    from PySide6.QtCore import Qt
+
+    w = MainWindow(config_dir, templates_dir)
+    w._headless = True
+    # 프로그램: 크롬 체크 해제 + 메이아 체크 후 저장 → 저장한 그대로 다시 적용
+    w.items_by_key["chrome"].setCheckState(COL_NAME, Qt.Unchecked)
+    w.items_by_key["maya"].setCheckState(COL_NAME, Qt.Checked)
+    w._test_preset_name = "우리팀 아트"
+    w._save_role_preset()
+    mine = next(r for r in role_presets.load() if r.name == "우리팀 아트")
+    assert mine.custom and "maya" in mine.programs and "chrome" not in mine.programs
+    w._apply_selection_defaults()
+    w.apply_role(mine)
+    sel = {p.key for p, _ in w.selected_programs()}
+    assert "maya" in sel and "chrome" not in sel
+    assert role_presets.user_path().is_file()
+    # 같은 이름 다시 저장 → 거부
+    w._save_role_preset()
+    assert sum(r.name == "우리팀 아트" for r in role_presets.load()) == 1
+    w.cb_role.setCurrentIndex(w.cb_role.findData(mine.key))
+    w._delete_role_preset()
+    assert all(r.name != "우리팀 아트" for r in role_presets.load())
+    # 폴더 구조: 개발자 프리셋을 고른 상태로 저장 → 목록에 생기고 선택됨
+    w.cb_fpreset.setCurrentIndex(w.cb_fpreset.findData("developer"))
+    w._on_folder_preset()
+    w._test_preset_name = "내 개발 구조"
+    w._save_folder_preset()
+    fp = next(p for p in folder_presets.load() if p.name == "내 개발 구조")
+    assert fp.custom and "02_Repos" in fp.folders and w.cb_fpreset.currentData() == fp.key
+    w._delete_folder_preset()
+    assert all(p.name != "내 개발 구조" for p in folder_presets.load())
+    # 기본 프리셋은 삭제 불가
+    w.cb_fpreset.setCurrentIndex(w.cb_fpreset.findData("simple"))
+    w._delete_folder_preset()
+    assert any(p.key == "simple" for p in folder_presets.load())

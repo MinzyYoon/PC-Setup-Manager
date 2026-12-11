@@ -26,6 +26,7 @@ class FolderPreset:
     description: str = ""
     folders: list[str] = field(default_factory=list)
     library: dict = field(default_factory=dict)
+    custom: bool = False
 
 
 def defaults_path() -> Path:
@@ -46,7 +47,7 @@ def parse(data: dict) -> list[FolderPreset]:
             raise ConfigError(f"folder_presets.json presets[{i}]: key가 잘못되었거나 중복입니다 ({key!r})")
         seen.add(key)
         p = FolderPreset(key, str(d.get("name") or key), str(d.get("description", "")),
-                         list(d.get("folders") or []), dict(d.get("library") or {}))
+                         list(d.get("folders") or []), dict(d.get("library") or {}), bool(d.get("custom", False)))
         parse_layout("personal", {"folders": p.folders, "library": p.library})  # 폴더 이름 검증
         out.append(p)
     return out
@@ -72,3 +73,18 @@ def build_mode(preset: FolderPreset, mode: str, base: ModeConfig) -> tuple[ModeC
     cfg = parse_layout(mode, {"display_name": base.display_name, "folders": folders, "files": files,
                               "library": preset.library if mode == "personal" else {}})
     return cfg, removed
+
+
+def add_custom(name: str, layout: ModeConfig, description: str = "") -> FolderPreset:
+    from dataclasses import asdict
+
+    from .custom_store import add_preset
+    lib = asdict(layout.library) if layout.library.enabled else {}
+    d = add_preset(FILE, defaults_path(), parse, {"name": name, "description": description or "내가 저장한 폴더 구조",
+                                                   "folders": list(layout.folders), "library": lib})
+    return FolderPreset(d["key"], d["name"], d["description"], d["folders"], d["library"], True)
+
+
+def delete_custom(key: str) -> None:
+    from .custom_store import delete_preset
+    delete_preset(FILE, defaults_path(), parse, key)

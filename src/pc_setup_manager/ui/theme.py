@@ -40,6 +40,7 @@ def stylesheet(dark: bool) -> str:
     QPushButton:hover, QToolButton:hover {{ background: {c['hover']}; }}
     QPushButton:disabled {{ color: {c['sub']}; }}
     QPushButton::menu-indicator {{ width: 0; }}
+    QToolButton::menu-indicator {{ image: none; width: 0; }}
     QPushButton#primary {{ background: {ACCENT}; color: white; border: none; font-weight: 600; padding: 9px 30px; }}
     QPushButton#primary:hover {{ background: #2563eb; }}
     QPushButton#primary:disabled {{ background: #93b4ea; }}
