@@ -94,3 +94,34 @@ def test_export_import_restore(tmp_path):
     store.save_active({**cur, "programs": cur["programs"][:2]}, previous=cur)
     cat, backup = store.restore_defaults()
     assert len(cat.programs) == 83 and backup.exists()
+
+
+def test_merge_adds_new_default_programs_but_not_deleted(tmp_path):
+    import copy as _c
+    from pc_setup_manager.core import catalog_store as st
+    defaults = st.load_defaults_dict()
+    old = _c.deepcopy(defaults)
+    # 예전 버전 목록: 협업 카테고리 없음, 설명 없음
+    old["programs"] = [p for p in old["programs"] if p["category"] != "comm"]
+    old["categories"] = [c for c in old["categories"] if c["key"] != "comm"]
+    for p in old["programs"]:
+        p.pop("description", None)
+    merged, added = st.merge_new_defaults(old, defaults)
+    assert "slack" in added and any(c["key"] == "comm" for c in merged["categories"])
+    assert all(p.get("description") for p in merged["programs"])
+    st.parse_catalog(merged)
+    # 사용자가 지운 항목은 다시 넣지 않음
+    merged["programs"] = [p for p in merged["programs"] if p["key"] != "slack"]
+    again, added2 = st.merge_new_defaults(merged, defaults)
+    assert "slack" not in {p["key"] for p in again["programs"]} and added2 == []
+
+
+def test_load_active_upgrades_old_user_file(isolated_user_dir):
+    import json
+    from pc_setup_manager.core import catalog_store as st
+    d = st.load_defaults_dict()
+    d["programs"] = [p for p in d["programs"] if p["key"] != "notion"]
+    st.active_path().write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    data = st.load_active_dict()
+    assert "notion" in {p["key"] for p in data["programs"]}
+    assert any(st.backup_dir().glob("programs_*.json"))

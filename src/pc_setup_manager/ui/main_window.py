@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox,
 
 from .. import APP_NAME, __version__
 from ..core import ai_context
+from ..core import winget as winget_mod
 from ..core import config as cfg
 from ..core import catalog_store as store
 from ..core import layouts
@@ -183,7 +184,7 @@ class MainWindow(QMainWindow):
         self.tree_prog.setColumnWidth(COL_REQ, 44)
         self.tree_prog.setColumnWidth(COL_TYPE, 80)
         self.tree_prog.setColumnWidth(COL_VER, 230)
-        self.tree_prog.setColumnWidth(COL_STATUS, 150)
+        self.tree_prog.setColumnWidth(COL_STATUS, 240)
         self.tree_prog.setColumnHidden(COL_PATH, True)   # 상태 칸 툴팁에 경로 표시
         self.tree_prog.setColumnHidden(COL_NOTE, True)   # 설명은 아래 정보 카드에 표시
         self.tree_prog.itemChanged.connect(self._on_prog_item_changed)
@@ -222,7 +223,7 @@ class MainWindow(QMainWindow):
         prow.addSpacing(12)
         prow.addWidget(QLabel("보기"))
         self.cb_filter = QComboBox()
-        for lab, key in (("전체", "all"), ("선택한 것만", "selected"), ("미설치만", "missing"), ("설치됨만", "installed")):
+        for lab, key in (("전체", "all"), ("선택한 것만", "selected"), ("미설치만", "missing"), ("설치됨만", "installed"), ("업데이트 있음", "update")):
             self.cb_filter.addItem(lab, key)
         self.cb_filter.currentIndexChanged.connect(self._apply_filter)
         prow.addWidget(self.cb_filter)
@@ -389,7 +390,10 @@ class MainWindow(QMainWindow):
         if not self.detections:
             self.card_pc.set("검사 중…", f"목록 {len(visible)}개")
         else:
-            self.card_pc.set(f"{inst} / {len(visible)}", f"미설치 {missing}" + (f" · 확인 불가 {unknown}" if unknown else ""),
+            upd = sum(1 for p in visible if (d := self.detections.get(p.key)) and d.installed
+                      and (self.update_state(p.key) or ("",))[0] == "update")
+            self.card_pc.set(f"{inst} / {len(visible)}", f"미설치 {missing}" + (f" · 확인 불가 {unknown}" if unknown else "")
+                             + (f" · 업데이트 {upd}" if upd else ""),
                              "#16a34a" if inst else None)
         sel = [p for p, _ in self.selected_programs()]
         already = sum(1 for p in sel if (d := self.detections.get(p.key)) and d.installed)
@@ -418,8 +422,10 @@ class MainWindow(QMainWindow):
             shown = 0
             for i in range(cat.childCount()):
                 it = cat.child(i)
-                d = self.detections.get(it.data(0, ROLE_KEY))
+                key = it.data(0, ROLE_KEY)
+                d = self.detections.get(key)
                 ok = {"all": True,
+                      "update": bool(d and d.installed and (self.update_state(key) or ("",))[0] == "update"),
                       "selected": it.checkState(COL_NAME) == Qt.Checked,
                       "missing": not (d and d.installed),
                       "installed": bool(d and d.installed)}[mode]
@@ -874,14 +880,41 @@ class MainWindow(QMainWindow):
         progs = [p for p in self.catalog.programs if p.visible_in(self.mode)]
         self.btn_detect.setEnabled(False)
         self.append_log(f"설치 상태 검사 시작 ({len(progs)}개)")
-        w = DetectWorker(progs)
+        w = DetectWorker(progs, client=getattr(self, "_winget_client", None))
         w.signals.one.connect(self._on_detected)
+        w.signals.listed.connect(self._on_listed)
         w.signals.done.connect(self._on_detect_done)
         self.pool.start(w)
 
     def _on_detected(self, key: str, d: Detection) -> None:
         self.detections[key] = d
         self._show_detection(key)
+
+    def _on_listed(self, listed) -> None:
+        self.winget_listed = listed
+        for key in self.items_by_key:
+            self._show_detection(key)
+        self._update_status()
+        if listed is None:
+            self.append_log("최신 버전 확인 실패 (winget list) — 설치 여부만 표시합니다")
+        else:
+            self.append_log(f"최신 버전 확인: winget 연결 {len(listed)}개, 업데이트 있음 {sum(1 for x in listed if x.available)}개")
+
+    def update_state(self, key: str) -> tuple[str, str] | None:
+        """설치된 프로그램의 최신 여부. 반환: ('latest'|'update'|'unknown', 새 버전) / 확인 전이면 None."""
+        listed = getattr(self, "winget_listed", None)
+        if listed is None:
+            return None
+        try:
+            p = self.catalog.by_key(key)
+        except KeyError:
+            return None
+        ids = p.all_winget_ids() if p else []
+        for pid in ids:
+            m = winget_mod.match_listed(listed, pid)
+            if m:
+                return ("update", m.available) if m.available else ("latest", "")
+        return ("unknown", "")
 
     def _on_detect_done(self) -> None:
         self.btn_detect.setEnabled(True)
@@ -898,15 +931,25 @@ class MainWindow(QMainWindow):
         if d is None:
             it.setText(COL_STATUS, "검사 전")
             return
+        tip_extra = ""
         if d.installed:
-            it.setText(COL_STATUS, f"설치됨 {d.version}".strip())
-            it.setForeground(COL_STATUS, QBrush(QColor("#2e9d5b")))
+            up = self.update_state(key)
+            text, color = f"설치됨 {d.version}".strip(), "#2e9d5b"
+            if up and up[0] == "latest":
+                text += " · 최신"
+            elif up and up[0] == "update":
+                text, color = f"업데이트 있음 {d.version} → {up[1]}".replace("  ", " "), "#2f7de1"
+                tip_extra = f"새 버전 {up[1]}이 있습니다 (winget 기준)"
+            elif up and up[0] == "unknown":
+                tip_extra = "winget으로 연결되지 않은 프로그램이라 최신 여부를 확인할 수 없습니다 (직접 설치·스토어 앱 등)"
+            it.setText(COL_STATUS, text)
+            it.setForeground(COL_STATUS, QBrush(QColor(color)))
         elif d.installed is False:
             it.setText(COL_STATUS, "미설치")
             it.setForeground(COL_STATUS, QBrush(QColor("#d08a1c")))
         else:
             it.setText(COL_STATUS, "확인 불가")
-        it.setToolTip(COL_STATUS, "\n".join(x for x in (d.message, d.path) if x))
+        it.setToolTip(COL_STATUS, "\n".join(x for x in (tip_extra, d.message, d.path) if x))
         it.setText(COL_PATH, d.path)
         it.setToolTip(COL_PATH, d.path)
 

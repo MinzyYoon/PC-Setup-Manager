@@ -54,10 +54,56 @@ def load_active_dict() -> dict:
     if not path.exists():
         data = load_defaults_dict()
         parse_catalog(data)
+        data[KNOWN_KEY] = sorted(p["key"] for p in data.get("programs", []))
         with open(path, "x", encoding="utf-8") as f:
             f.write(_dump(data))
         return data
-    return read_json(path)
+    data = read_json(path)
+    merged, added = merge_new_defaults(data, load_defaults_dict())
+    if added:
+        try:
+            parse_catalog(merged)
+        except ConfigError:
+            return data  # 합친 결과가 맞지 않으면 기존 목록 그대로 사용
+        save_active(merged)
+        return merged
+    return data
+
+
+KNOWN_KEY = "known_default_keys"
+
+
+def merge_new_defaults(active: dict, defaults: dict) -> tuple[dict, list[str]]:
+    """앱 업데이트로 기본 목록에 새로 생긴 프로그램·카테고리·설명을 사용 목록에 더한다.
+
+    - 사용자가 목록에서 지운 프로그램은 다시 넣지 않는다 (known_default_keys에 기록된 기본 항목).
+      예전 파일에 기록이 없으면 지금 사용 목록에 있는 키를 '이미 알던 기본 항목'으로 본다.
+    - 기존 항목의 설치 정의·승인 상태는 바꾸지 않고, 비어 있는 설명(description)만 채운다.
+    반환: (합친 목록, 새로 추가한 프로그램 key 목록 — 설명만 채운 경우는 ['(설명)'])
+    """
+    data = copy.deepcopy(active)
+    have = {p["key"] for p in data.get("programs", [])}
+    known = set(data.get(KNOWN_KEY) or have)
+    d_progs = defaults.get("programs", [])
+    added = [p["key"] for p in d_progs if p["key"] not in known and p["key"] not in have]
+    cats = {c["key"] for c in data.get("categories", [])}
+    for c in defaults.get("categories", []):
+        if c["key"] not in cats and any(p["category"] == c["key"] for p in d_progs if p["key"] in added):
+            data.setdefault("categories", []).append(copy.deepcopy(c))
+    for p in d_progs:
+        if p["key"] in added:
+            data["programs"].append(copy.deepcopy(p))
+    desc = 0
+    by_key = {p["key"]: p for p in d_progs}
+    for p in data["programs"]:
+        dp = by_key.get(p["key"])
+        if dp and not p.get("description") and dp.get("description"):
+            p["description"] = dp["description"]
+            desc += 1
+    new_known = sorted(known | {p["key"] for p in d_progs})
+    changed = added or desc or sorted(known) != new_known
+    data[KNOWN_KEY] = new_known
+    return data, (added or (["(설명)"] if desc else []) or (["(기록)"] if changed else []))
 
 
 def load_active() -> ProgramCatalog:

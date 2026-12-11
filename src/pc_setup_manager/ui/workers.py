@@ -11,19 +11,27 @@ from ..core.executor import Executor
 
 class DetectSignals(QObject):
     one = Signal(str, object)   # program key, Detection
+    listed = Signal(object)     # winget list 결과 (list[ListedPackage] | None) — 최신 여부 확인용
     done = Signal()
 
 
 class DetectWorker(QRunnable):
-    def __init__(self, programs: list[Program], detector: Detector | None = None):
+    def __init__(self, programs: list[Program], detector: Detector | None = None, client=None):
         super().__init__()
         self.programs = programs
         self.detector = detector or Detector()
+        self.client = client
         self.signals = DetectSignals()
 
     def run(self) -> None:
         for p in self.programs:
             self.signals.one.emit(p.key, self.detector.detect(p))
+        try:
+            from ..core.winget import WingetClient
+            listed = (self.client or WingetClient()).list_installed()
+        except Exception:  # noqa: BLE001 - 최신 여부 확인 실패는 검사 전체를 막지 않음
+            listed = None
+        self.signals.listed.emit(listed)
         self.signals.done.emit()
 
 

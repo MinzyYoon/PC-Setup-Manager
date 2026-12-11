@@ -312,3 +312,17 @@ def test_about_and_license_files(app, config_dir, templates_dir):
     assert "MIT License" in (root / "LICENSE").read_text(encoding="utf-8")
     for f in ("LGPL-3.0.txt", "GPL-3.0.txt", "PSF-Python.txt"):
         assert (root / "licenses" / f).stat().st_size > 1000
+
+
+def test_update_state_display(app, config_dir, templates_dir):
+    from pc_setup_manager.core.detection import Detection
+    from pc_setup_manager.core.winget import ListedPackage
+    from pc_setup_manager.ui.main_window import COL_STATUS
+    w = MainWindow(config_dir, templates_dir)
+    w.detections = {"chrome": Detection(True, "158.0"), "notepadpp": Detection(True, "8.7"),
+                    "alcapture": Detection(True, "3.29")}
+    w._on_listed([ListedPackage("Google Chrome", "Google.Chrome.EXE", "158.0", "159.0"),
+                  ListedPackage("Notepad++", "Notepad++.Notepad++", "8.7", "")])
+    assert "업데이트 있음" in w.items_by_key["chrome"].text(COL_STATUS)
+    assert "최신" in w.items_by_key["notepadpp"].text(COL_STATUS)
+    assert w.items_by_key["alcapture"].text(COL_STATUS) == "설치됨 3.29"

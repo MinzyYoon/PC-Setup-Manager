@@ -130,26 +130,55 @@ def _slice_by_width(line: str, starts: list[int]) -> list[str]:
     return [c.strip() for c in cols]
 
 
-def parse_search(out: str) -> list[SearchHit]:
-    """`winget search` 표 출력 파싱. 머리글(언어 무관) 아래 '-----' 줄을 기준으로 열 위치를 구한다."""
+def _char_before(line: str, pos: int) -> str:
+    """화면 폭 기준 pos 바로 앞 글자 (없으면 공백)."""
+    w = 0
+    for ch in line:
+        nxt = w + _disp_width(ch)
+        if nxt >= pos:
+            return ch if nxt == pos else ch  # 넓은 글자가 걸쳐 있으면 그 글자
+        w = nxt
+    return " "
+
+
+def parse_tables(out: str) -> list[tuple[list[int], list[list[str]]]]:
+    """winget 표 출력 파싱 (언어 무관). '-----' 줄 바로 위를 머리글로 보고 열 위치를 구한다.
+    머리글 이름에 공백이 있는 경우(예: '사용 가능')는 데이터가 그 위치를 가로지르면 같은 열로 합친다.
+    반환: [(열 시작 위치, 행 목록)] — 출력에 표가 여러 개면 모두."""
     lines = [ln.split("\r")[-1].rstrip() for ln in out.split("\n")]
-    for i, ln in enumerate(lines):
-        if i > 0 and ln and set(ln) == {"-"}:
-            header = lines[i - 1]
-            break
-    else:
+    dash = [i for i, ln in enumerate(lines) if i > 0 and ln and set(ln) == {"-"}]
+    tables = []
+    for n, i in enumerate(dash):
+        starts, pos, prev_space = [], 0, True
+        for ch in lines[i - 1]:
+            if ch != " " and prev_space:
+                starts.append(pos)
+            prev_space = ch == " "
+            pos += _disp_width(ch)
+        end = dash[n + 1] - 1 if n + 1 < len(dash) else len(lines)
+        raw = [ln for ln in lines[i + 1:end] if ln.strip()]
+        rows_for_check = [ln for ln in raw if len(ln) > 1]
+        starts = [s for k, s in enumerate(starts)
+                  if k == 0 or all(_char_before(ln, s) == " " for ln in rows_for_check if _width(ln) > s)]
+        tables.append((starts, [_slice_by_width(ln, starts) for ln in raw]))
+    return tables
+
+
+def _width(line: str) -> int:
+    return sum(_disp_width(ch) for ch in line)
+
+
+def _valid_id(pid: str) -> bool:
+    return bool(_ID_RE.match(pid.rstrip("…"))) and len(pid) <= 128
+
+
+def parse_search(out: str) -> list[SearchHit]:
+    """`winget search` 표 출력 파싱."""
+    tables = parse_tables(out)
+    if not tables:
         return []
-    starts, pos, prev_space = [], 0, True
-    for ch in header:
-        if ch != " " and prev_space:
-            starts.append(pos)
-        prev_space = ch == " "
-        pos += _disp_width(ch)
     hits = []
-    for ln in lines[i + 1:]:
-        if not ln.strip():
-            continue
-        cols = _slice_by_width(ln, starts)
+    for cols in tables[0][1]:
         if len(cols) < 3:
             continue
         name, pid, ver = cols[0], cols[1], cols[2]
@@ -157,6 +186,39 @@ def parse_search(out: str) -> list[SearchHit]:
             continue
         hits.append(SearchHit(name, pid, ver))
     return hits
+
+
+@dataclass
+class ListedPackage:
+    name: str
+    id: str
+    version: str
+    available: str  # 빈 값이면 최신
+
+
+def parse_list(out: str) -> list[ListedPackage]:
+    """`winget list --source winget` 출력 파싱.
+    열: 이름, ID, 버전, [사용 가능], 원본 — '사용 가능' 열은 업데이트가 하나라도 있을 때만 나온다."""
+    out_rows = []
+    for starts, rows in parse_tables(out):
+        has_avail = len(starts) >= 5
+        for cols in rows:
+            if len(cols) < 3 or not _valid_id(cols[1]):
+                continue
+            avail = cols[3] if has_avail and len(cols) >= 5 else ""
+            out_rows.append(ListedPackage(cols[0], cols[1], cols[2], avail))
+    return out_rows
+
+
+def match_listed(listed: list[ListedPackage], package_id: str) -> ListedPackage | None:
+    """ID로 찾기. 화면 폭 때문에 '…'로 잘린 ID는 앞부분으로 비교한다."""
+    want = package_id.lower()
+    alias = {want, want + ".exe"}  # 예: Google.Chrome을 다른 방식으로 설치하면 Google.Chrome.EXE로 보임
+    for item in listed:
+        pid = item.id.lower()
+        if pid in alias or (pid.endswith("…") and want.startswith(pid[:-1])):
+            return item
+    return None
 
 
 def homepage_from_show(out: str) -> str | None:
@@ -191,6 +253,16 @@ class WingetClient:
         if c == 0x8A150014:
             return False
         return None
+
+    def list_installed(self) -> list[ListedPackage] | None:
+        """winget 원본과 연결된 설치 프로그램 목록과 새 버전 (읽기 전용). 실패하면 None."""
+        code, out = self.run([self.exe, "list", "--source", "winget", *COMMON_ARGS], 180)
+        c = normalize_code(code)
+        if c == 0x8A150014:
+            return []
+        if c != 0:
+            return None
+        return parse_list(out)
 
     def show(self, package_id: str) -> tuple[bool, str]:
         """패키지 조회만 (설치하지 않음)."""
