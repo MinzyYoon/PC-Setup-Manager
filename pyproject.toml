@@ -1,6 +1,6 @@
 [project]
 name = "pc-setup-manager"
-version = "0.3.30"
+version = "0.3.31"
 description = "개인/회사 PC 표준 작업 환경 구성 도구"
 requires-python = ">=3.11"
 license = "MIT"

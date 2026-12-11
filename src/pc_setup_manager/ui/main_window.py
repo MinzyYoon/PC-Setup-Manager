@@ -110,11 +110,14 @@ class MainWindow(QMainWindow):
         rrow.addWidget(self.cb_role)
         self.btn_role_menu = QToolButton()
         self.btn_role_menu.setText("⋯")
-        self.btn_role_menu.setToolTip("내 프리셋 저장/삭제")
+        self.btn_role_menu.setToolTip("내 프리셋 저장/삭제, 파일로 내보내기/가져오기")
         self.btn_role_menu.setPopupMode(QToolButton.InstantPopup)
         rm = QMenu(self.btn_role_menu)
         rm.addAction("현재 선택을 내 프리셋으로 저장…", self._save_role_preset)
         rm.addAction("선택한 내 프리셋 삭제", self._delete_role_preset)
+        rm.addSeparator()
+        rm.addAction("파일로 내보내기…", self._save_preset)
+        rm.addAction("파일에서 가져오기…", self._load_preset)
         self.btn_role_menu.setMenu(rm)
         rrow.addWidget(self.btn_role_menu)
         self.lbl_role = QLabel()
@@ -329,8 +332,8 @@ class MainWindow(QMainWindow):
         brow = QHBoxLayout()
         more = QPushButton("더보기 ▾")
         mm = QMenu(more)
-        mm.addAction("구성 저장…", self._save_preset)
-        mm.addAction("구성 불러오기…", self._load_preset)
+        mm.addAction("설정 파일로 내보내기…", self._save_preset)
+        mm.addAction("설정 파일에서 가져오기…", self._load_preset)
         mm.addSeparator()
         mm.addAction("앱 보관 (00_PC_Setup에 복사)…", self._archive_app)
         mm.addAction("환경 요약 파일 갱신 (AI 도구용 ENVIRONMENT.json)", self._refresh_environment)
@@ -341,12 +344,20 @@ class MainWindow(QMainWindow):
         self.act_log = mm.addAction("실행 로그 보기")
         self.act_log.setCheckable(True)
 
+        mm.addAction("업데이트 확인…", self.check_update_now)
         mm.addAction("정보 / 라이선스…", self._show_about)
         self.chk_dark = mm.addAction("다크 모드")
         self.chk_dark.setCheckable(True)
         self.chk_dark.toggled.connect(lambda on: apply_theme(QApplication.instance(), on))
         more.setMenu(mm)
         brow.addWidget(more)
+        self.btn_update = QPushButton("새 버전")
+        self.btn_update.setObjectName("launch")
+        self.btn_update.setToolTip("새 버전으로 업데이트합니다. 내 설정과 프리셋은 그대로 유지돼요.")
+        self.btn_update.clicked.connect(lambda: self._offer_update(self._update_info))
+        self.btn_update.hide()
+        self._update_info = None
+        brow.addWidget(self.btn_update)
         brow.addStretch(1)
         self.cb_scope = QComboBox()
         for lab, scope in (("폴더 + 프로그램", "both"), ("폴더만", "folders"), ("프로그램만", "programs")):
@@ -399,6 +410,11 @@ class MainWindow(QMainWindow):
         self.statusBar().addPermanentWidget(self.lbl_env)
         self._on_test_toggled(False)
         self._load_folder_presets()
+        if paths.portable_root() and not getattr(self, "_headless", False) and not os.environ.get("PCSM_OFFLINE"):
+            from .workers import UpdateCheckWorker
+            uw = UpdateCheckWorker()
+            uw.signals.done.connect(lambda info, err: self._on_update_checked(info, err, quiet=True))
+            self.pool.start(uw)
 
     # --------------------------------------------------------------- info
     def _show_info(self, it) -> None:
@@ -1360,7 +1376,7 @@ class MainWindow(QMainWindow):
 
     def _save_preset(self) -> None:
         start = str(self._preset_dir() / default_preset_name(self.mode))
-        fn, _ = QFileDialog.getSaveFileName(self, "설치 구성 저장", start, "JSON (*.json)",
+        fn, _ = QFileDialog.getSaveFileName(self, "설정 파일로 내보내기", start, "JSON (*.json)",
                                             options=QFileDialog.DontConfirmOverwrite)
         if not fn:
             return
@@ -1372,7 +1388,7 @@ class MainWindow(QMainWindow):
         self.append_log(f"설치 구성 저장: {path}")
 
     def _load_preset(self) -> None:
-        fn, _ = QFileDialog.getOpenFileName(self, "설치 구성 불러오기", str(self._preset_dir()), "JSON (*.json)")
+        fn, _ = QFileDialog.getOpenFileName(self, "설정 파일에서 가져오기", str(self._preset_dir()), "JSON (*.json)")
         if fn:
             try:
                 self.apply_preset(load_preset(Path(fn)))
@@ -1644,6 +1660,80 @@ class MainWindow(QMainWindow):
         sub = sub.split("  ·  경과")[0]
         self._run_text = (head, f"{sub}  ·  경과 {sec // 60}분 {sec % 60:02d}초")
         self._update_status()
+
+    # ----------------------------------------------------------- 앱 업데이트
+    def check_update_now(self) -> None:
+        from ..core import updater
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        try:
+            info, err = updater.check(), ""
+        except Exception as e:  # noqa: BLE001
+            info, err = None, str(e)
+        finally:
+            QApplication.restoreOverrideCursor()
+        self._on_update_checked(info, err, quiet=False)
+
+    def _on_update_checked(self, info, err: str, quiet: bool) -> None:
+        if info is None:
+            self.append_log(f"업데이트 확인 실패: {err}")
+            if not quiet and not getattr(self, "_headless", False):
+                QMessageBox.warning(self, "업데이트 확인", f"새 버전을 확인하지 못했어요.\n인터넷 연결을 확인해 주세요.\n\n{err}")
+            return
+        self._update_info = info
+        if info.newer:
+            self.btn_update.setText(f"새 버전 v{info.version} 업데이트")
+            self.btn_update.show()
+            self.append_log(f"새 버전 있음: v{info.version} (지금 v{__version__})")
+            if not quiet:
+                self._offer_update(info)
+        else:
+            self.btn_update.hide()
+            if not quiet and not getattr(self, "_headless", False):
+                QMessageBox.information(self, "업데이트 확인", f"지금 최신 버전이에요 (v{__version__}).")
+
+    def _offer_update(self, info) -> None:
+        from ..core import updater
+        if info is None or getattr(self, "_headless", False):
+            return
+        if self.running:
+            QMessageBox.information(self, "업데이트", "설치가 끝난 뒤에 업데이트할 수 있어요.")
+            return
+        root = paths.portable_root()
+        if info.needs_full_download or root is None:
+            why = ("이번 버전은 실행 환경(Python/Qt)이 바뀌어서 전체 zip을 새로 받아야 해요."
+                   if info.needs_full_download else "앱 안 업데이트는 휴대용 폴더 버전에서만 돼요.")
+            if QMessageBox.question(self, "업데이트", f"새 버전 v{info.version}이 있어요.\n{why}\n\n다운로드 페이지를 열까요?") \
+                    == QMessageBox.Yes:
+                QDesktopServices.openUrl(QUrl(updater.RELEASES_URL))
+            return
+        changes = updater.fetch_changes()
+        box = QMessageBox(self)
+        box.setWindowTitle("업데이트")
+        box.setText(f"v{__version__} → v{info.version} 으로 업데이트할까요?\n\n"
+                    "앱 코드만 바뀌고, 내 설정·프리셋·프로그램 목록은 그대로예요.\n"
+                    f"지금 버전은 {root / 'backup'} 폴더에 보관돼요. 끝나면 앱이 다시 시작돼요.")
+        if changes:
+            box.setDetailedText(changes)
+        ok = box.addButton("업데이트", QMessageBox.AcceptRole)
+        box.addButton("나중에", QMessageBox.RejectRole)
+        box.exec()
+        if box.clickedButton() is not ok:
+            return
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        try:
+            data = updater._get(updater.ARCHIVE_URL, updater.MAX_ARCHIVE, timeout=60)
+            backup = updater.apply(data, root / "app", info.version)
+        except Exception as e:  # noqa: BLE001
+            QApplication.restoreOverrideCursor()
+            self.append_log(f"업데이트 실패: {e}")
+            QMessageBox.warning(self, "업데이트", f"업데이트하지 못했어요. 지금 버전은 그대로예요.\n\n{e}")
+            return
+        QApplication.restoreOverrideCursor()
+        self.append_log(f"v{info.version} 업데이트 완료 (이전 버전 보관: {backup})")
+        QMessageBox.information(self, "업데이트", f"v{info.version}으로 업데이트했어요. 앱을 다시 시작합니다.")
+        import subprocess
+        subprocess.Popen([str(root / "PC_Setup.exe")], cwd=str(root))  # noqa: S603 - 휴대용 폴더의 자기 실행 파일
+        QApplication.quit()
 
     def closeEvent(self, event) -> None:  # noqa: N802 - Qt 이름
         if self.running:

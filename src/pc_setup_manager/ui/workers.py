@@ -87,3 +87,18 @@ class AiFeedWorker(QRunnable):
             self.signals.done.emit(ai_tools.fetch(self.url), "")
         except Exception as e:  # noqa: BLE001
             self.signals.done.emit(None, str(e))
+
+
+class UpdateCheckWorker(QRunnable):
+    """GitHub에 새 버전이 있는지 확인 (실패해도 조용히 넘어감)."""
+
+    def __init__(self):
+        super().__init__()
+        self.signals = FeedSignals()
+
+    def run(self) -> None:
+        from ..core import updater
+        try:
+            self.signals.done.emit(updater.check(), "")
+        except Exception as e:  # noqa: BLE001
+            self.signals.done.emit(None, str(e))

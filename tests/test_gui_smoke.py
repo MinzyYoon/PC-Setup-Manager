@@ -402,3 +402,16 @@ def test_selection_dialog_groups(app, config_dir, templates_dir):
     dlg = w._last_selection_dialog
     assert "Blender" in dlg.text and "[이미 설치됨 · 건너뜀] 1개" in dlg.text
     w.card_todo.clicked.emit()  # 카드 클릭으로도 열림
+
+
+def test_update_button_and_preset_menu(app, config_dir, templates_dir):
+    from pc_setup_manager.core.updater import UpdateInfo
+    from pc_setup_manager import RUNTIME
+    w = MainWindow(config_dir, templates_dir)
+    w._headless = True
+    assert w.btn_update.isHidden()
+    w._on_update_checked(UpdateInfo("99.0.0", RUNTIME), "", quiet=True)
+    assert not w.btn_update.isHidden() and "99.0.0" in w.btn_update.text()
+    w._on_update_checked(None, "offline", quiet=True)  # 실패해도 조용히
+    texts = [a.text() for a in w.btn_role_menu.menu().actions()]
+    assert "파일로 내보내기…" in texts and "파일에서 가져오기…" in texts

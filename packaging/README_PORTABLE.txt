@@ -27,3 +27,8 @@ app\          PC Setup Manager 코드, 기본 설정(configs), 템플릿(templat
 [라이선스]
 PC Setup Manager: MIT (LICENSE)
 함께 들어 있는 Qt for Python(PySide6, LGPL-3.0)과 Python(PSF)의 고지와 라이선스 전문: THIRD_PARTY_NOTICES.md, licenses\
+
+
+[업데이트]
+새 버전이 나오면 앱 아래에 '새 버전 … 업데이트' 버튼이 뜹니다. 누르면 앱 코드만 받아 바꾸고 다시 시작합니다.
+(더보기 > 업데이트 확인…) 이전 버전은 backup 폴더에 남습니다.
