@@ -499,3 +499,26 @@ def test_test_folder_library_not_reused_for_real_target(app, tmp_path, config_di
     assert w._effective_library_path() is not None
     w.chk_test.setChecked(False)
     assert w._effective_library_path() is None
+
+
+def test_preset_file_includes_folders_and_install_root(app, tmp_path, config_dir, templates_dir):
+    from pc_setup_manager.core.preset import load_preset, save_preset
+    w = MainWindow(config_dir, templates_dir)
+    w._headless = True
+    w.cb_fpreset.setCurrentIndex(w.cb_fpreset.findData("pc_minzy"))
+    w.ed_install_root.setText(r"D:\Apps")
+    f = save_preset(w.current_preset(), tmp_path / "p.json")
+    pr = load_preset(f)
+    assert pr.folder_preset == "pc_minzy" and "03_Career" in pr.folders and pr.install_root == r"D:\Apps"
+    # 다른 PC: 같은 키가 없으면 폴더 목록으로 '내 프리셋'을 만들어 고름
+    w.cb_fpreset.setCurrentIndex(w.cb_fpreset.findData("standard"))
+    w.ed_install_root.setText("")
+    pr.folder_preset = "someone_else"
+    pr.folder_preset_name = "남의 구조"
+    w.apply_preset(pr)
+    assert w.cb_fpreset.currentText().startswith("남의 구조 (가져옴)")
+    assert "03_Career" in w.current_layout()[0].folders and w.ed_install_root.text() == r"D:\Apps"
+    # 다시 가져와도 중복으로 만들지 않음
+    n = w.cb_fpreset.count()
+    w.apply_preset(pr)
+    assert w.cb_fpreset.count() == n

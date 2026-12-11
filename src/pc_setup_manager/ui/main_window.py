@@ -1402,9 +1402,16 @@ class MainWindow(QMainWindow):
         for key, it in self.items_by_key.items():
             cb = self.version_combos.get(key)
             progs[key] = ProgramChoice(it.checkState(COL_NAME) == Qt.Checked, cb.currentData() if cb else None)
+        from dataclasses import asdict
+        key = self.cb_fpreset.currentData() if hasattr(self, "cb_fpreset") else ""
+        fp_name = self.cb_fpreset.currentText().replace("  · 내 프리셋", "") if key else ""
+        layout = self.current_layout()[0]
+        lib = asdict(layout.library) if layout.library.enabled else {}
         return SetupPreset(mode=self.mode, drive=self.cb_drive.currentData(), year=self.sp_year.value(),
                            test_root=self.ed_test.text() if self.chk_test.isChecked() else None,
-                           use_year=False, root_name=self.ed_root.text().strip(), programs=progs)
+                           use_year=False, root_name=self.ed_root.text().strip(), programs=progs,
+                           folder_preset=key or "", folder_preset_name=fp_name, folders=list(layout.folders),
+                           library=lib, install_root=self.ed_install_root.text().strip())
 
     def _preset_dir(self) -> Path:
         t = self.target()
@@ -1455,8 +1462,34 @@ class MainWindow(QMainWindow):
                 self.cb_drive.setCurrentIndex(idx)
             else:
                 self.append_log(f"구성의 드라이브 {preset.drive}가 이 PC에 없어 현재 선택을 유지합니다")
+        if preset.install_root and hasattr(self, "ed_install_root"):
+            self.ed_install_root.setText(preset.install_root)
+            app_settings.save(install_root=preset.install_root)
+        self._apply_folder_from_preset(preset)
         self._rebuild_programs(preset.programs)
         self.refresh_preview()
+
+    def _apply_folder_from_preset(self, preset: SetupPreset) -> None:
+        """프리셋의 폴더 구조를 고른다. 이 PC에 같은 폴더 구조 프리셋이 없으면 폴더 목록으로 '내 프리셋'을 만든다."""
+        if not (preset.folder_preset or preset.folders):
+            return
+        key = preset.folder_preset
+        idx = self.cb_fpreset.findData(key) if key and key != folder_presets.MINE else -1
+        if idx < 0 and preset.folders:
+            name = (preset.folder_preset_name or "가져온 구조").strip()
+            existing = next((p for p in self.folder_presets if p.custom and p.folders == preset.folders), None)
+            try:
+                if existing is None:
+                    lay = layouts.parse_layout("personal", {"folders": preset.folders, "library": preset.library})
+                    existing = folder_presets.add_custom(f"{name} (가져옴)", lay, "프리셋 파일에서 가져온 폴더 구조")
+                    self._load_folder_presets()
+                idx = self.cb_fpreset.findData(existing.key)
+            except cfg.ConfigError as e:
+                self.append_log(f"프리셋의 폴더 구조를 쓸 수 없어 지금 구조를 유지해요: {e}")
+                return
+        if idx >= 0:
+            self.cb_fpreset.setCurrentIndex(idx)
+            app_settings.save(folder_preset=self.cb_fpreset.currentData())
 
     # ----------------------------------------------------------------- env
     def _start_env_probe(self) -> None:

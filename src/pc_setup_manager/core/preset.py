@@ -27,6 +27,12 @@ class SetupPreset:
     root_name: str = "Workspace"
     programs: dict[str, ProgramChoice] = field(default_factory=dict)
     saved_at: str = ""
+    # 폴더 구조와 프로그램 설치 위치 (v0.3.45부터. 없으면 지금 설정 유지)
+    folder_preset: str = ""        # 폴더 구조 프리셋 키 (예: standard, pc_minzy)
+    folder_preset_name: str = ""
+    folders: list[str] = field(default_factory=list)   # 다른 PC에 프리셋이 없을 때 쓸 실제 폴더 목록
+    library: dict = field(default_factory=dict)
+    install_root: str = ""
     schema: int = PRESET_SCHEMA
 
     def to_json(self) -> str:
@@ -43,7 +49,10 @@ class SetupPreset:
                  for k, v in d.get("programs", {}).items()}
         return cls(mode=d["mode"], drive=d.get("drive"), year=int(d.get("year", datetime.now().year)),
                    test_root=d.get("test_root"), use_year=bool(d.get("use_year", True)),
-                   root_name=str(d.get("root_name", "Workspace")), programs=progs, saved_at=d.get("saved_at", ""))
+                   root_name=str(d.get("root_name", "Workspace")), programs=progs, saved_at=d.get("saved_at", ""),
+                   folder_preset=str(d.get("folder_preset") or ""), folder_preset_name=str(d.get("folder_preset_name") or ""),
+                   folders=[str(x) for x in d.get("folders") or []], library=dict(d.get("library") or {}),
+                   install_root=str(d.get("install_root") or ""))
 
 
 def save_preset(preset: SetupPreset, path: Path) -> Path:
