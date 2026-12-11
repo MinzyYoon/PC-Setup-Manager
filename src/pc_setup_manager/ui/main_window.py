@@ -38,7 +38,7 @@ from .program_manager import ProgramManagerDialog
 from .folder_editor import FolderLayoutDialog
 from .uninstall import open_installed_apps
 from .dialogs import (CHECK_COLOR, RESULT_COLOR, RESULT_LABEL, ApprovalDialog, PlanDialog, ResultDialog,
-                      SelectionDialog)
+                      SelectionDialog, InstallProgressDialog)
 from .theme import APPROVAL_LABEL, INSTALL_TYPE_COLOR, INSTALL_TYPE_LABEL, apply_theme
 from .widgets import StatCard
 from .workers import DetectWorker, EnvWorker, ExecWorker
@@ -175,6 +175,8 @@ class MainWindow(QMainWindow):
         self.card_run = StatCard("진행 상태")
         self.card_todo.set_clickable(True, "클릭하면 선택한 프로그램 목록을 한눈에 볼 수 있어요")
         self.card_todo.clicked.connect(self.show_selection)
+        self.card_run.set_clickable(True, "설치 중이면 클릭해서 설치 진행 창을 다시 열 수 있어요")
+        self.card_run.clicked.connect(self._show_progress_dialog)
         for c in (self.card_pc, self.card_todo, self.card_folder, self.card_run):
             crow.addWidget(c, 1)
         v.addLayout(crow)
@@ -1654,6 +1656,8 @@ class MainWindow(QMainWindow):
             it = self.items_by_key.get(key)
             if it is not None:
                 mark = {Status.SUCCESS: "✔ ", Status.FAILED: "✖ ", Status.ALREADY_EXISTS: "✔ "}.get(r.status, "")
+                if getattr(self, "_progress_dlg", None) is not None:
+                    self._progress_dlg.set_done(key, r.status, time.monotonic())
                 it.setText(COL_STATUS, mark + RESULT_LABEL.get(r.status, r.status.value))
                 it.setForeground(COL_STATUS, QBrush(QColor(RESULT_COLOR.get(r.status, "#888"))))
                 if r.details.get("path"):
@@ -1672,28 +1676,40 @@ class MainWindow(QMainWindow):
         self._update_status()
 
     def _prepare_live_list(self, plan: Plan) -> None:
-        """설치 시작 시 목록을 '선택한 것만'으로 바꾸고, 설치할 항목에 '대기 중'을 표시한다.
-        목록에서 바로 진행 상황(설치 중 → ✔ 성공 / ✖ 실패)을 볼 수 있게 한다."""
-        keys = [i.action.program.key for i in plan.items if i.action.category == "program"]
-        if not keys:
+        """설치 시작 시 '설치 진행' 창(설치할 프로그램만, 하나씩 체크)을 띄우고 목록에도 대기 중을 표시한다."""
+        prog_items = [i for i in plan.items if i.action.category == "program"]
+        todo = [i for i in prog_items if i.check is Check.TODO]
+        self._progress_dlg = None
+        if not prog_items:
             return
-        idx = self.cb_filter.findData("selected")
-        if idx >= 0 and self.cb_filter.currentIndex() != idx:
-            self.cb_filter.setCurrentIndex(idx)
-        for key in keys:
-            it = self.items_by_key.get(key)
-            if it is not None:
+        for i in prog_items:
+            it = self.items_by_key.get(i.action.program.key)
+            if it is not None and i.check is Check.TODO:
                 it.setText(COL_STATUS, "대기 중")
                 it.setForeground(COL_STATUS, QBrush(QColor("#8a8f98")))
-                if it.parent():
-                    it.parent().setExpanded(True)
+        if todo:
+            dlg = InstallProgressDialog([(i.action.program.key, i.action.program.name) for i in todo],
+                                        skipped=len(prog_items) - len(todo), on_stop=self._stop, parent=self)
+            self._progress_dlg = dlg
+            if not getattr(self, "_headless", False):
+                dlg.show()
         self._mark_running(0)
+
+    def _show_progress_dialog(self) -> None:
+        dlg = getattr(self, "_progress_dlg", None)
+        if dlg is not None and not getattr(self, "_headless", False):
+            dlg.show()
+            dlg.raise_()
+            dlg.activateWindow()
 
     def _mark_running(self, i: int) -> None:
         items = self._combined.items if getattr(self, "_combined", None) else []
         if i >= len(items) or items[i].action.category != "program":
             return
-        it = self.items_by_key.get(items[i].action.program.key)
+        key = items[i].action.program.key
+        if getattr(self, "_progress_dlg", None) is not None:
+            self._progress_dlg.set_running(key, time.monotonic())
+        it = self.items_by_key.get(key)
         if it is not None:
             it.setText(COL_STATUS, "▶ 설치 중…")
             it.setForeground(COL_STATUS, QBrush(QColor("#2f7de1")))
@@ -1801,6 +1817,8 @@ class MainWindow(QMainWindow):
 
     def _on_exec_done(self, summary: Counter) -> None:
         self._tick.stop()
+        if getattr(self, "_progress_dlg", None) is not None:
+            self._progress_dlg.finish()
         self.running = False
         self.btn_run.setEnabled(True)
         self.btn_stop.setEnabled(False)

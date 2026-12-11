@@ -266,3 +266,92 @@ class SelectionDialog(QDialog):
         copy.setEnabled(bool(self.text))
         bb.rejected.connect(self.reject)
         lay.addWidget(bb)
+
+
+class InstallProgressDialog(QDialog):
+    """설치 진행 체크리스트 창 (모달 아님). 설치할 프로그램만 나열하고 하나씩 끝날 때마다 표시를 바꾼다.
+    rows: [(key, 이름)]. 닫아도 설치는 계속되고, 메인 화면 '진행 상태' 카드를 누르면 다시 열린다."""
+
+    MARK = {"wait": ("○  대기", "#8a8f98"), "run": ("▶  설치 중…", "#2f7de1")}
+    DONE = {Status.SUCCESS: ("✔  완료", "#16a34a"), Status.ALREADY_EXISTS: ("✔  이미 설치됨", "#16a34a"),
+            Status.FAILED: ("✖  실패", "#dc2626"), Status.MANUAL_REQUIRED: ("↗  직접 설치", "#6366f1"),
+            Status.NEEDS_SETUP: ("✔  완료 (추가 설정)", "#d97706"), Status.CANCELLED: ("–  취소", "#8a8f98")}
+
+    def __init__(self, rows, skipped: int = 0, on_stop=None, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("설치 진행")
+        self.setModal(False)
+        self.resize(520, 560)
+        lay = QVBoxLayout(self)
+        self.head = QLabel()
+        self.head.setWordWrap(True)
+        lay.addWidget(self.head)
+        self.tree = QTreeWidget()
+        self.tree.setHeaderLabels(["프로그램", "상태", "걸린 시간"])
+        self.tree.setRootIsDecorated(False)
+        self.tree.setSelectionMode(QTreeWidget.NoSelection)
+        self.tree.setFocusPolicy(Qt.NoFocus)
+        self.items: dict[str, QTreeWidgetItem] = {}
+        for key, name in rows:
+            it = QTreeWidgetItem([name, "", ""])
+            self.tree.addTopLevelItem(it)
+            self.items[key] = it
+            self._set(it, *self.MARK["wait"])
+        self.tree.header().setSectionResizeMode(0, QHeaderView.Stretch)
+        lay.addWidget(self.tree, 1)
+        self.note = QLabel(f"이미 설치된 {skipped}개는 건너뜁니다." if skipped else "")
+        self.note.setStyleSheet("color: gray;")
+        lay.addWidget(self.note)
+        bb = QDialogButtonBox()
+        self.btn_stop = bb.addButton("중지", QDialogButtonBox.ActionRole)
+        self.btn_stop.setToolTip("지금 설치 중인 프로그램이 끝나면 멈춥니다.")
+        if on_stop:
+            self.btn_stop.clicked.connect(on_stop)
+        self.btn_close = bb.addButton("창 닫기", QDialogButtonBox.RejectRole)
+        self.btn_close.setToolTip("창만 닫혀요. 설치는 계속되고, '진행 상태' 카드를 누르면 다시 열려요.")
+        bb.rejected.connect(self.hide)
+        lay.addWidget(bb)
+        self.total, self.done, self.failed = len(rows), 0, 0
+        self._started: dict[str, float] = {}
+        self._update_head()
+
+    @staticmethod
+    def _set(it, text, color):
+        it.setText(1, text)
+        it.setForeground(1, QBrush(QColor(color)))
+
+    def _update_head(self, finished: bool = False):
+        if finished:
+            txt = f"<b>설치 끝 · {self.done} / {self.total}</b>"
+        else:
+            txt = f"<b>설치 중 · {self.done} / {self.total}</b>"
+        if self.failed:
+            txt += f"  <span style='color:#dc2626'>실패 {self.failed}</span>"
+        self.head.setText(txt)
+
+    def set_running(self, key: str, now: float) -> None:
+        it = self.items.get(key)
+        if it is not None:
+            self._started[key] = now
+            self._set(it, *self.MARK["run"])
+            self.tree.scrollToItem(it)
+
+    def set_done(self, key: str, status, now: float) -> None:
+        it = self.items.get(key)
+        if it is None:
+            return
+        self._set(it, *self.DONE.get(status, (str(getattr(status, "value", status)), "#888")))
+        if key in self._started:
+            sec = int(now - self._started[key])
+            it.setText(2, f"{sec // 60}분 {sec % 60:02d}초" if sec >= 60 else f"{sec}초")
+        self.done += 1
+        self.failed += status is Status.FAILED
+        self._update_head()
+
+    def finish(self) -> None:
+        for it in self.items.values():
+            if it.text(1) in (self.MARK["wait"][0], self.MARK["run"][0]):
+                self._set(it, *self.DONE[Status.CANCELLED])
+        self.btn_stop.setEnabled(False)
+        self.btn_close.setText("닫기")
+        self._update_head(finished=True)

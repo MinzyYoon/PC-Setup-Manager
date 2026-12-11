@@ -447,7 +447,8 @@ def test_live_progress_in_list(app, tmp_path, config_dir, templates_dir):
     ip = build_install_plan(w.selected_programs(), w._new_context())
     w._combined = Plan("t", ip.items)
     w._prepare_live_list(w._combined)
-    assert w.cb_filter.currentData() == "selected"
+    dlg = w._progress_dlg
+    assert dlg is not None and dlg.total == 2
     first, second = (i.action.program.key for i in ip.items)
     from pc_setup_manager.ui.main_window import COL_STATUS
     assert w.items_by_key[first].text(COL_STATUS) == "▶ 설치 중…"
@@ -455,3 +456,6 @@ def test_live_progress_in_list(app, tmp_path, config_dir, templates_dir):
     w.run_plan(Plan("없음"), ip)
     _wait(app, lambda: not w.running)
     assert all(w.items_by_key[k].text(COL_STATUS) not in ("대기 중", "▶ 설치 중…") for k in (first, second))
+    dlg = w._progress_dlg
+    assert dlg.done == 2 and all("직접 설치" in dlg.items[k].text(1) for k in (first, second))
+    assert "설치 끝" in dlg.head.text()
