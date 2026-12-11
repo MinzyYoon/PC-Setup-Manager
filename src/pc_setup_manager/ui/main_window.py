@@ -163,8 +163,7 @@ class MainWindow(QMainWindow):
         self.tree_prog.setColumnWidth(COL_VER, 230)
         self.tree_prog.setColumnWidth(COL_STATUS, 150)
         self.tree_prog.setColumnHidden(COL_PATH, True)   # 상태 칸 툴팁에 경로 표시
-        self.tree_prog.setColumnWidth(COL_VER, 200)
-        self.tree_prog.setColumnWidth(COL_STATUS, 120)
+        self.tree_prog.setColumnHidden(COL_NOTE, True)   # 설명은 아래 정보 카드에 표시
         self.tree_prog.itemChanged.connect(self._on_prog_item_changed)
         self.tree_prog.currentItemChanged.connect(lambda cur, _prev: self._show_info(cur))
         pl.addWidget(self.tree_prog, 1)
@@ -516,9 +515,7 @@ class MainWindow(QMainWindow):
                     checked = bool(c and c.selected and selectable)
                 it.setCheckState(COL_NAME, Qt.Checked if checked else Qt.Unchecked)
                 it.setText(COL_NOTE, p.description)
-                it.setForeground(COL_NOTE, QBrush(QColor("#8b93a1")))
-                it.setToolTip(COL_NOTE, p.description)
-                it.setToolTip(COL_NAME, "\n".join(x for x in (self._note_for(p, mode), self._tooltip_for(p, mode)) if x))
+                it.setToolTip(COL_NAME, p.description)
                 self.items_by_key[p.key] = it
                 if p.versions:
                     cb = QComboBox()
