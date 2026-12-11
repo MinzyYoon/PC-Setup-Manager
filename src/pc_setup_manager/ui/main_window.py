@@ -253,9 +253,9 @@ class MainWindow(QMainWindow):
         self.btn_launch.setToolTip("설치된 프로그램을 실행합니다")
         self.btn_launch.clicked.connect(self._launch_selected)
         il.addWidget(self.btn_launch)
-        self.btn_guide = QPushButton("설치 후 할 일")
+        self.btn_guide = QPushButton("단계별 안내")
         self.btn_guide.setVisible(False)
-        self.btn_guide.setToolTip("설치한 다음 해야 할 일을 단계별로 보여줘요")
+        self.btn_guide.setToolTip("설치하고 쓰기까지 해야 할 일(로그인, 설정, 직접 설치 방법)을 단계별로 보여줘요")
         self.btn_guide.clicked.connect(lambda: getattr(self, "_info_key", None) and self.show_guide(self._info_key))
         il.addWidget(self.btn_guide)
         self.btn_site = QPushButton("공식 사이트 열기")
@@ -711,7 +711,7 @@ class MainWindow(QMainWindow):
                 folder = Path(d.path) if Path(d.path).is_dir() else Path(d.path).parent
                 acts.append(("설치 폴더 열기", lambda f=folder: QDesktopServices.openUrl(QUrl.fromLocalFile(str(f)))))
         if self.guide_steps(key):
-            acts.append(("설치 후 할 일 보기", lambda: self.show_guide(key)))
+            acts.append(("단계별 안내 보기", lambda: self.show_guide(key)))
         if p.official_url.startswith("https://"):
             acts.append(("공식 사이트 열기", lambda u=p.official_url: QDesktopServices.openUrl(QUrl(u))))
         return acts

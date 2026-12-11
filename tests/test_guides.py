@@ -20,7 +20,7 @@ def test_guides_json_valid_and_keys_exist():
     progs = json.loads((ROOT / "configs" / "defaults" / "programs.json").read_text(encoding="utf-8"))
     keys = {p["key"] for p in progs["programs"]}
     g = DATA
-    assert g and set(g) <= keys
+    assert g and set(g) == keys  # 기본 목록의 모든 프로그램에 안내가 있음
     for key, steps in g.items():
         assert steps, key
         for s in steps:
@@ -29,7 +29,7 @@ def test_guides_json_valid_and_keys_exist():
             if a:
                 assert a["type"] in guides.ACTION_TYPES, (key, a)
                 if a["type"] == "url":
-                    assert a["value"].startswith("https://"), (key, a)
+                    assert a["value"].startswith("https://") or a["value"] == "{official_url}", (key, a)
 
 
 def test_build_guide_fills_placeholders(tmp_path):
@@ -119,7 +119,7 @@ def test_main_window_guide_links(app, tmp_path, config_dir, templates_dir):
     w.chk_test.setChecked(True)
     w.ed_test.setText(str(tmp_path))
     assert w.guide_steps("claudecode") >= 3
-    assert any(lbl == "설치 후 할 일 보기" for lbl, _ in w.prog_menu_actions("claudecode"))
+    assert any(lbl == "단계별 안내 보기" for lbl, _ in w.prog_menu_actions("claudecode"))
     dlg = w.show_guide("claudecode")
     assert dlg is not None and dlg.guide.steps
     rows = [{"key": "claudecode", "name": "Claude Code", "status": Status.NEEDS_SETUP.value, "message": "",
@@ -133,3 +133,18 @@ def test_main_window_guide_links(app, tmp_path, config_dir, templates_dir):
     gb.click()
     assert opened == ["claudecode"]
     w.close()
+
+
+def test_official_url_placeholder_and_manual_button(app):
+    g = guides.build_guide(_prog("ocam", url="https://ohsoft.net/x"), None, DATA)
+    assert g.steps[0].action == {"type": "url", "value": "https://ohsoft.net/x", "label": "공식 사이트"}
+    g2 = guides.build_guide(_prog("ocam", url=""), None, DATA)
+    assert g2.steps[0].action is None  # 공식 사이트가 없으면 버튼만 빠짐
+    from PySide6.QtWidgets import QPushButton
+    from pc_setup_manager.core.actions import Status
+    from pc_setup_manager.ui.dialogs import C_ACT, InstallDialog
+    rows = [{"key": "ocam", "name": "oCam", "status": Status.MANUAL_REQUIRED.value, "message": "", "output": "",
+             "version": "", "path": "", "todo": [], "url": "https://ohsoft.net/x", "seconds": None}]
+    d = InstallDialog(rows, guide_opener=lambda k: None, guide_count=lambda k: 5, finished_at="now")
+    texts = [b.text() for b in d.table.cellWidget(0, C_ACT).findChildren(QPushButton)]
+    assert "설치 5단계" in texts and "공식 페이지" in texts

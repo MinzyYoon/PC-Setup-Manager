@@ -344,7 +344,7 @@ def test_program_context_menu_actions(app, config_dir, templates_dir):
     w.detections = {"notepadpp": Detection(True, "8.9", "C:/x/notepad++.exe")}
     labels = [a for a, _ in w.prog_menu_actions("notepadpp")]
     assert labels[0] == "실행" and "공식 사이트 열기" in labels
-    assert [a for a, _ in w.prog_menu_actions("vlc")] == ["공식 사이트 열기"]
+    assert [a for a, _ in w.prog_menu_actions("vlc")] == ["단계별 안내 보기", "공식 사이트 열기"]
 
 
 def test_resume_selection_restores_and_deletes(app, config_dir, templates_dir):

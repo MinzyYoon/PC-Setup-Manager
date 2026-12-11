@@ -473,12 +473,12 @@ class InstallDialog(QDialog):
     def _add_action(self, i: int, r: dict) -> None:
         st = r["status"]
         btns: list[QPushButton] = []
-        ok = st in (Status.SUCCESS.value, Status.NEEDS_SETUP.value)
+        ok = st in (Status.SUCCESS.value, Status.NEEDS_SETUP.value, Status.MANUAL_REQUIRED.value)
         n = self.guide_count(r["key"]) if (self.guide_opener and self.guide_count and ok) else 0
         if n:
-            g = QPushButton(f"할 일 {n}단계")
+            g = QPushButton(f"설치 {n}단계" if st == Status.MANUAL_REQUIRED.value else f"할 일 {n}단계")
             g.setObjectName("guide")
-            g.setToolTip("설치 후 할 일을 단계별로 보여줘요 (사이트 열기·명령 복사·터미널 열기 버튼 포함)")
+            g.setToolTip("설치하고 쓰기까지 해야 할 일을 단계별로 보여줘요 (사이트 열기·명령 복사·터미널 열기 버튼 포함)")
             g.clicked.connect(lambda _=False, k=r["key"]: self.guide_opener(k))
             btns.append(g)
         if st == Status.MANUAL_REQUIRED.value and r.get("url"):
@@ -514,8 +514,8 @@ class GuideDialog(QDialog):
         super().__init__(parent)
         self.guide, self.launcher = guide, launcher
         self._g, self._QTimer, self._QUrl, self._QDS = g, QTimer, QUrl, QDesktopServices
-        self.setWindowTitle(f"설치 후 할 일 · {guide.name}")
-        self.resize(560, 520)
+        self.setWindowTitle(f"단계별 안내 · {guide.name}")
+        self.resize(580, min(640, 190 + 82 * max(1, len(guide.steps))))  # 단계 수에 맞춰 높이
         self.done = g.load_done(guide.key)
         lay = QVBoxLayout(self)
         self.head = QLabel()
@@ -595,7 +595,7 @@ class GuideDialog(QDialog):
     def _update_head(self) -> None:
         n, d = len(self.guide.steps), len(self.done & set(range(len(self.guide.steps))))
         mark = "  <span style='color:#16a34a'>✔ 모두 끝</span>" if n and d == n else ""
-        self.head.setText(f"<b>{_esc(self.guide.name)}</b> 설치 후 할 일 · {d} / {n}{mark}")
+        self.head.setText(f"<b>{_esc(self.guide.name)}</b> 단계별 안내 · {d} / {n}{mark}")
 
     def run_action(self, i: int, a: dict) -> str:
         t, v = a["type"], a.get("value", "")

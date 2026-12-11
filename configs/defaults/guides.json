@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "note": "설치 후 할 일 단계별 안내. 동작(action)은 url(https만)·copy(복사)·terminal(폴더에서 터미널 열기, 명령 실행 안 함)·launch(프로그램 실행)·folder(폴더 열기)만 지원. {root} {projects} {downloads} {captures} {recordings}는 현재 폴더 위치로 바뀜.",
+  "note": "설치 후 할 일 단계별 안내. 동작(action)은 url(https만)·copy(복사)·terminal(폴더에서 터미널 열기, 명령 실행 안 함)·launch(프로그램 실행)·folder(폴더 열기)만 지원. {official_url}(공식 사이트) {root} {projects} {downloads} {captures} {recordings}는 현재 폴더 위치로 바뀜.",
   "guides": {
     "claudecode": [
       {
@@ -408,6 +408,1668 @@
           "value": "{projects}",
           "label": "폴더 열기"
         }
+      }
+    ],
+    "msoffice": [
+      {
+        "text": "Word나 Excel 실행",
+        "detail": "Microsoft 365 앱은 아무거나 하나 열면 로그인 창이 떠요.",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "Microsoft 계정으로 로그인",
+        "detail": "회사에서 받은 계정(회사/학교 계정)이나 구독한 개인 계정으로 로그인하면 라이선스가 자동으로 활성화돼요."
+      },
+      {
+        "text": "활성화 확인",
+        "detail": "파일 > 계정에서 '제품 정보'에 구독 이름이 보이면 끝이에요. '정품 인증 필요'가 보이면 계정을 다시 확인해요."
+      },
+      {
+        "text": "OneDrive 저장 위치 확인 (선택)",
+        "detail": "파일을 OneDrive에 저장할지, 내 PC 폴더에 저장할지 정해 두면 헷갈리지 않아요. 파일 > 옵션 > 저장에서 '기본적으로 컴퓨터에 저장'을 켤 수 있어요."
+      }
+    ],
+    "teamviewer": [
+      {
+        "text": "TeamViewer 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "쓰는 방식 고르기",
+        "detail": "남이 내 PC에 들어오게 하려면 화면의 ID와 비밀번호를 알려주면 되고, 내가 다른 PC에 들어가려면 '원격 컴퓨터 제어'에 상대 ID를 넣어요."
+      },
+      {
+        "text": "계정 로그인 (선택)",
+        "detail": "자주 쓰는 PC를 목록에 저장하려면 TeamViewer 계정으로 로그인해요. 개인 사용은 무료지만, 회사 업무용이면 회사 라이선스가 필요해요."
+      },
+      {
+        "text": "무인 접속은 신중하게",
+        "detail": "'무인 접속'은 언제든 원격으로 들어올 수 있게 하는 설정이에요. 필요할 때만 켜고 강한 비밀번호를 써요."
+      }
+    ],
+    "discord": [
+      {
+        "text": "Discord 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "로그인 또는 가입",
+        "detail": "이메일이나 휴대폰 번호로 로그인해요. 휴대폰 앱에서 QR 코드로 로그인할 수도 있어요."
+      },
+      {
+        "text": "서버 참여",
+        "detail": "초대 링크를 받았다면 왼쪽 '+' 버튼 > '서버 참가하기'에 붙여 넣어요."
+      },
+      {
+        "text": "마이크·스피커 설정",
+        "detail": "톱니바퀴(사용자 설정) > 음성 및 비디오에서 입력/출력 장치를 골라요."
+      }
+    ],
+    "slack": [
+      {
+        "text": "Slack 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "워크스페이스 로그인",
+        "detail": "회사 이메일을 넣거나 'workspace 주소(xxx.slack.com)'로 로그인해요. 회사가 SSO를 쓰면 회사 계정 로그인 화면으로 넘어가요."
+      },
+      {
+        "text": "알림 설정",
+        "detail": "왼쪽 위 워크스페이스 이름 > 환경설정 > 알림에서 '멘션과 DM만' 같은 수준을 정해 두면 덜 피곤해요."
+      },
+      {
+        "text": "여러 워크스페이스 추가 (선택)",
+        "detail": "다른 팀도 쓰면 왼쪽 위 '+'로 워크스페이스를 추가해요."
+      }
+    ],
+    "notion": [
+      {
+        "text": "Notion 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "로그인",
+        "detail": "Google 계정이나 이메일로 로그인해요. 회사 워크스페이스가 있으면 회사 이메일로 로그인해요."
+      },
+      {
+        "text": "워크스페이스 고르기",
+        "detail": "왼쪽 위 이름을 누르면 워크스페이스를 바꿀 수 있어요. 초대받은 곳이 안 보이면 초대받은 이메일로 로그인했는지 확인해요."
+      }
+    ],
+    "kakaotalk": [
+      {
+        "text": "공식 사이트에서 설치 파일 받기",
+        "detail": "PC 카카오톡은 winget에 공식 패키지가 없어서 직접 받아 설치해요.",
+        "action": {
+          "type": "url",
+          "value": "https://www.kakaocorp.com/page/service/service/KakaoTalk",
+          "label": "공식 사이트"
+        }
+      },
+      {
+        "text": "설치 후 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "카카오 계정으로 로그인",
+        "detail": "처음 로그인하면 휴대폰 카카오톡에서 'PC 인증'을 확인하라고 나와요. 휴대폰에서 승인하면 돼요."
+      },
+      {
+        "text": "받은 파일 저장 위치 (선택)",
+        "detail": "설정 > 채팅 > 파일 저장 위치를 다운로드 폴더로 정해 두면 정리하기 쉬워요.",
+        "action": {
+          "type": "copy",
+          "value": "{downloads}",
+          "label": "복사"
+        }
+      }
+    ],
+    "teams": [
+      {
+        "text": "Teams 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "Microsoft 계정으로 로그인",
+        "detail": "회사 일이면 회사 계정(회사/학교 계정)으로 로그인해요. 회사 계정과 개인 계정을 같이 쓸 수 있고, 오른쪽 위 프로필에서 바꿔요."
+      },
+      {
+        "text": "장치 설정 확인",
+        "detail": "오른쪽 위 ⋯ > 설정 > 장치에서 마이크·스피커·카메라를 고르고 '테스트 통화'로 확인해요."
+      }
+    ],
+    "zoom": [
+      {
+        "text": "Zoom 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "로그인",
+        "detail": "회사가 SSO를 쓰면 'SSO로 로그인'을 누르고 회사 도메인을 넣어요. 개인이면 Google 계정이나 이메일로 로그인해요."
+      },
+      {
+        "text": "오디오·비디오 테스트",
+        "detail": "설정 > 오디오와 비디오에서 장치를 고르고 테스트해요. 회의에 들어가기 전에 해 두면 편해요."
+      },
+      {
+        "text": "녹화 저장 위치 (선택)",
+        "detail": "설정 > 녹화에서 저장 위치를 녹화 폴더로 바꿀 수 있어요.",
+        "action": {
+          "type": "copy",
+          "value": "{recordings}",
+          "label": "복사"
+        }
+      }
+    ],
+    "googledrive": [
+      {
+        "text": "Google Drive 실행",
+        "detail": "작업 표시줄 오른쪽 아래 트레이에 아이콘이 생겨요.",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "Google 계정으로 로그인",
+        "detail": "브라우저가 열리면 로그인하고 허용을 눌러요."
+      },
+      {
+        "text": "동기화 방식 고르기",
+        "detail": "톱니바퀴 > 환경설정 > Google Drive에서 '파일 스트리밍'(용량을 덜 씀, 필요할 때 받음)이나 '파일 미러링'(PC에도 전부 저장) 중 골라요. 용량이 넉넉하지 않으면 스트리밍이 좋아요."
+      },
+      {
+        "text": "드라이브 문자 또는 폴더 확인",
+        "detail": "스트리밍이면 탐색기에 'Google Drive (G:)' 같은 드라이브가 생겨요. 미러링이면 정한 폴더에 저장돼요."
+      }
+    ],
+    "dropbox": [
+      {
+        "text": "Dropbox 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "로그인",
+        "detail": "Dropbox 계정으로 로그인해요."
+      },
+      {
+        "text": "동기화 폴더 위치 정하기",
+        "detail": "기본은 사용자 폴더 아래 Dropbox예요. 다른 드라이브에 두고 싶으면 트레이 아이콘 > 프로필 > 기본 설정 > 동기화에서 위치를 옮겨요. 최상위 폴더 아래 두고 싶다면 이 경로를 쓰면 돼요.",
+        "action": {
+          "type": "copy",
+          "value": "{root}",
+          "label": "복사"
+        }
+      },
+      {
+        "text": "온라인 전용 설정 (선택)",
+        "detail": "PC 용량이 부족하면 파일을 '온라인 전용'으로 바꿔 필요할 때만 받게 할 수 있어요."
+      }
+    ],
+    "miro": [
+      {
+        "text": "Miro 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "로그인",
+        "detail": "Google·Microsoft 계정이나 이메일로 로그인해요. 회사 팀이 있으면 회사 이메일로 로그인해야 팀 보드가 보여요."
+      },
+      {
+        "text": "보드 열기",
+        "detail": "초대받은 보드 링크를 누르면 앱에서 열려요. 웹 브라우저에서도 똑같이 쓸 수 있어요."
+      }
+    ],
+    "frameio": [
+      {
+        "text": "Frame.io Drive 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "Frame.io 계정으로 로그인",
+        "detail": "Adobe 계정과 연결된 경우 Adobe 로그인으로 들어가요."
+      },
+      {
+        "text": "프로젝트 확인",
+        "detail": "탐색기에 Frame.io 프로젝트가 드라이브처럼 보이면 파일을 끌어다 올리거나 받을 수 있어요."
+      }
+    ],
+    "jandi": [
+      {
+        "text": "잔디 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "팀 로그인",
+        "detail": "초대받은 이메일로 로그인하고, 참여할 팀을 골라요. 회사가 SSO를 쓰면 회사 로그인 화면으로 넘어가요."
+      },
+      {
+        "text": "알림 설정",
+        "detail": "설정 > 알림에서 토픽별 알림을 조절할 수 있어요."
+      }
+    ],
+    "naverworks": [
+      {
+        "text": "네이버웍스 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "회사 계정으로 로그인",
+        "detail": "회사에서 받은 아이디(보통 이메일 형식)와 비밀번호로 로그인해요. 처음이면 비밀번호 변경이나 2단계 인증을 물어볼 수 있어요."
+      },
+      {
+        "text": "메일·캘린더 확인 (선택)",
+        "detail": "메신저 외에 메일, 캘린더, 드라이브도 같은 앱에서 열려요."
+      }
+    ],
+    "telegram": [
+      {
+        "text": "Telegram 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "로그인",
+        "detail": "휴대폰 Telegram이 있으면 'QR 코드로 로그인'이 가장 쉬워요. 휴대폰 앱 > 설정 > 기기 > 데스크톱 기기 연결에서 QR을 찍어요. 없으면 전화번호로 로그인해요."
+      },
+      {
+        "text": "받은 파일 저장 위치 (선택)",
+        "detail": "설정 > 고급 > 다운로드 경로를 바꿀 수 있어요.",
+        "action": {
+          "type": "copy",
+          "value": "{downloads}",
+          "label": "복사"
+        }
+      }
+    ],
+    "google_workspace": [
+      {
+        "text": "Chrome에서 Google Workspace 열기",
+        "detail": "Gmail, Chat, Meet, Docs는 설치 없이 브라우저에서 써요.",
+        "action": {
+          "type": "url",
+          "value": "https://workspace.google.com/",
+          "label": "사이트 열기"
+        }
+      },
+      {
+        "text": "회사 계정으로 로그인",
+        "detail": "개인 Gmail과 같이 쓰면 Chrome 프로필을 회사용으로 하나 따로 만드는 걸 추천해요. 오른쪽 위 프로필 아이콘 > 추가."
+      },
+      {
+        "text": "앱처럼 쓰기 (선택)",
+        "detail": "Chat이나 Meet 페이지에서 주소창 오른쪽의 '설치' 아이콘을 누르면 시작 메뉴에 앱처럼 등록돼요."
+      }
+    ],
+    "jira_confluence": [
+      {
+        "text": "회사 Atlassian 주소 열기",
+        "detail": "보통 회사이름.atlassian.net 형식이에요. 주소를 모르면 팀에 물어봐요.",
+        "action": {
+          "type": "url",
+          "value": "https://www.atlassian.com/software/jira",
+          "label": "Jira 안내"
+        }
+      },
+      {
+        "text": "회사 계정으로 로그인",
+        "detail": "회사가 SSO를 쓰면 회사 계정 로그인 화면으로 넘어가요."
+      },
+      {
+        "text": "즐겨찾기 등록",
+        "detail": "자주 보는 보드나 페이지는 브라우저 즐겨찾기에 넣어 두면 편해요. Chrome에서 '앱으로 설치'도 할 수 있어요."
+      }
+    ],
+    "p4v": [
+      {
+        "text": "P4V 실행",
+        "detail": "처음 실행하면 'Open Connection' 창이 떠요.",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "서버 주소와 사용자 이름 입력",
+        "detail": "Server에는 회사에서 받은 주소(예: ssl:perforce.회사.com:1666), User에는 내 Perforce 아이디를 넣어요. 모르면 팀이나 IT에 물어봐요."
+      },
+      {
+        "text": "워크스페이스 만들기",
+        "detail": "Workspace 옆 'New'를 눌러 이름을 정하고, Workspace root(파일이 내려받아질 폴더)를 프로젝트 폴더 아래로 지정해요.",
+        "action": {
+          "type": "copy",
+          "value": "{projects}",
+          "label": "복사"
+        }
+      },
+      {
+        "text": "받을 범위 정하기",
+        "detail": "워크스페이스 설정의 View(Depot 트리)에서 필요한 경로만 체크하면 용량을 아낄 수 있어요."
+      },
+      {
+        "text": "최신 파일 받기",
+        "detail": "Depot 트리에서 폴더를 오른쪽 클릭 > 'Get Latest Revision'. 처음에는 오래 걸릴 수 있어요."
+      }
+    ],
+    "rider": [
+      {
+        "text": "Rider 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "라이선스 활성화",
+        "detail": "JetBrains 계정으로 로그인하거나 회사 라이선스 서버 주소를 넣어요. 비상업용(개인 학습)은 무료로 쓸 수 있어요."
+      },
+      {
+        "text": "언리얼 쓰면: 설정 확인",
+        "detail": "Rider는 언리얼 C++을 지원해요. .uproject 파일을 Rider로 열면 돼요. 언리얼 에디터 쪽에서 Editor Preferences > Source Code > Source Code Editor를 Rider로 바꿔요."
+      },
+      {
+        "text": "유니티 쓰면: 외부 편집기 지정",
+        "detail": "Unity에서 Edit > Preferences > External Tools > External Script Editor를 Rider로 골라요."
+      }
+    ],
+    "docker": [
+      {
+        "text": "WSL 2 상태 확인",
+        "detail": "Docker Desktop은 WSL 2 위에서 돌아가요. 터미널을 열고 아래 명령을 붙여 넣어 상태를 봐요.",
+        "action": {
+          "type": "terminal",
+          "value": "{root}",
+          "label": "터미널 열기"
+        }
+      },
+      {
+        "text": "wsl --status 입력",
+        "detail": "'기본 버전: 2'가 보이면 괜찮아요. WSL이 없다는 메시지가 나오면 다음 단계로 가요.",
+        "action": {
+          "type": "copy",
+          "value": "wsl --status",
+          "label": "복사"
+        }
+      },
+      {
+        "text": "WSL 설치가 필요하면 (관리자 터미널에서)",
+        "detail": "시작 메뉴에서 '터미널'을 오른쪽 클릭 > 관리자 권한으로 실행한 뒤 이 명령을 붙여 넣고, 끝나면 재부팅해요. 회사 PC라면 IT 정책을 먼저 확인해요.",
+        "action": {
+          "type": "copy",
+          "value": "wsl --install",
+          "label": "복사"
+        }
+      },
+      {
+        "text": "Docker Desktop 실행",
+        "detail": "처음 실행하면 약관 동의 후 엔진이 켜지기까지 1~2분 걸려요.",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "Docker 계정 로그인 (선택)",
+        "detail": "이미지 받는 횟수 제한을 늘리려면 로그인해요. 개인·학습용은 무료지만, 큰 회사(직원 250명 초과 또는 연매출 1천만 달러 초과)에서 업무로 쓰면 유료 구독이 필요해요."
+      },
+      {
+        "text": "동작 확인",
+        "detail": "터미널에 이 명령을 넣어 'Hello from Docker!'가 나오면 끝이에요.",
+        "action": {
+          "type": "copy",
+          "value": "docker run hello-world",
+          "label": "복사"
+        }
+      }
+    ],
+    "figma": [
+      {
+        "text": "Figma 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "로그인",
+        "detail": "브라우저가 열리면 로그인하고 앱으로 돌아와요. 회사 팀이 있으면 회사 이메일로 로그인해요."
+      },
+      {
+        "text": "한글 폰트 쓰려면 (선택)",
+        "detail": "앱으로 쓰면 PC에 설치된 폰트를 바로 쓸 수 있어요. 브라우저로 쓸 때는 Figma 폰트 설치 프로그램이 필요해요."
+      }
+    ],
+    "unityhub": [
+      {
+        "text": "Unity Hub 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "Unity 계정으로 로그인",
+        "detail": "오른쪽 위 계정 아이콘 > Sign in. 계정이 없으면 여기서 만들어요."
+      },
+      {
+        "text": "라이선스 받기",
+        "detail": "Preferences(톱니바퀴) > Licenses에서 라이선스를 추가해요. 개인이면 무료 Personal, 회사면 회사에서 받은 라이선스(시리얼)를 넣어요."
+      },
+      {
+        "text": "에디터 설치",
+        "detail": "Installs > Install Editor에서 버전을 골라요. 특별한 이유가 없으면 LTS 버전을 추천해요. 모듈에서 'Windows Build Support', 문서가 필요하면 'Documentation'을 같이 체크해요."
+      },
+      {
+        "text": "프로젝트 위치 정하기",
+        "detail": "Preferences > Projects에서 기본 프로젝트 위치를 프로젝트 폴더로 바꿔 두면 정리하기 쉬워요.",
+        "action": {
+          "type": "copy",
+          "value": "{projects}",
+          "label": "복사"
+        }
+      }
+    ],
+    "chatgpt": [
+      {
+        "text": "ChatGPT 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "ChatGPT 계정으로 로그인",
+        "detail": "웹에서 쓰던 계정으로 로그인하면 대화 기록이 그대로 보여요."
+      },
+      {
+        "text": "단축키 확인 (선택)",
+        "detail": "설정에서 바로 불러오는 단축키(기본 Alt+Space)를 바꿀 수 있어요. 다른 프로그램 단축키와 겹치면 바꿔요."
+      }
+    ],
+    "claude_desktop": [
+      {
+        "text": "Claude 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "Claude 계정으로 로그인",
+        "detail": "웹(claude.ai)에서 쓰던 계정으로 로그인하면 대화와 프로젝트가 그대로 보여요."
+      },
+      {
+        "text": "컴퓨터 연결 기능 (선택)",
+        "detail": "설정에서 폴더나 도구를 연결하면 Claude가 내 파일을 읽거나 작업할 수 있어요. 필요한 폴더만 허락해요."
+      }
+    ],
+    "antigravity": [
+      {
+        "text": "Antigravity 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "Google 계정으로 로그인",
+        "detail": "브라우저가 열리면 Google 계정으로 로그인하고 앱으로 돌아와요."
+      },
+      {
+        "text": "설정 가져오기 (선택)",
+        "detail": "처음 실행할 때 VS Code나 Cursor 설정을 가져올지 물어봐요. 쓰던 단축키·테마를 그대로 쓰고 싶으면 가져와요."
+      },
+      {
+        "text": "프로젝트 폴더 열기",
+        "detail": "File > Open Folder로 작업할 폴더를 열어요.",
+        "action": {
+          "type": "folder",
+          "value": "{projects}",
+          "label": "폴더 열기"
+        }
+      }
+    ],
+    "gemini_desktop": [
+      {
+        "text": "Gemini 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "Google 계정으로 로그인",
+        "detail": "회사 Google Workspace 계정이면 관리자가 Gemini를 막아 두었을 수 있어요. 안 되면 IT에 확인해요."
+      }
+    ],
+    "perplexity": [
+      {
+        "text": "Perplexity 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "로그인",
+        "detail": "Google·Apple 계정이나 이메일로 로그인하면 검색 기록(Library)이 저장돼요."
+      }
+    ],
+    "alcapture": [
+      {
+        "text": "공식 사이트에서 설치 파일 받기",
+        "detail": "알캡처은(는) 자동 설치를 지원하지 않아서 공식 사이트에서 받아 설치해요.",
+        "action": {
+          "type": "url",
+          "value": "{official_url}",
+          "label": "공식 사이트"
+        }
+      },
+      {
+        "text": "알캡처 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "단축키 확인",
+        "detail": "환경 설정 > 단축키에서 영역·스크롤 캡처 단축키를 확인해요. Windows 기본 캡처(Win+Shift+S)나 다른 캡처 프로그램과 겹치면 바꿔요."
+      },
+      {
+        "text": "저장 위치를 캡처 폴더로",
+        "detail": "환경 설정 > 저장에서 저장 폴더를 바꿔요. 아래 경로를 복사해서 붙여 넣으면 돼요.",
+        "action": {
+          "type": "copy",
+          "value": "{captures}",
+          "label": "복사"
+        }
+      }
+    ],
+    "7zip": [
+      {
+        "text": "오른쪽 클릭 메뉴에서 쓰기",
+        "detail": "파일을 오른쪽 클릭 > '추가 옵션 표시' > 7-Zip에서 압축하기·풀기를 고를 수 있어요."
+      },
+      {
+        "text": "파일 연결 (선택)",
+        "detail": "7-Zip File Manager를 관리자 권한으로 열고 도구 > 옵션에서 .zip, .7z 등을 7-Zip으로 열리게 할 수 있어요."
+      }
+    ],
+    "everything": [
+      {
+        "text": "Everything 실행",
+        "detail": "처음 실행하면 PC의 파일 목록을 만드는 데 몇 초~몇 분 걸려요.",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "검색창에 파일 이름 입력",
+        "detail": "입력하는 즉시 결과가 나와요. 예: *.uasset 은 해당 확장자 전체, 폴더 이름을 같이 적으면 범위가 좁혀져요."
+      },
+      {
+        "text": "빠른 실행 단축키 (선택)",
+        "detail": "도구 > 옵션 > 키보드에서 '검색 창 표시' 단축키를 정해 두면 어디서든 바로 찾을 수 있어요."
+      }
+    ],
+    "powertoys": [
+      {
+        "text": "PowerToys 실행",
+        "detail": "작업 표시줄 트레이에 아이콘이 생기고, 설정 창에서 기능을 켜고 끌 수 있어요.",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "자주 쓰는 기능 켜기",
+        "detail": "FancyZones(창 배치), PowerToys Run(Alt+Space 빠른 실행), 색 선택기(Win+Shift+C), 이름 바꾸기(PowerRename) 정도가 많이 쓰여요."
+      },
+      {
+        "text": "쓰지 않는 기능은 끄기",
+        "detail": "필요 없는 기능은 꺼 두면 단축키 충돌이 줄어요. 특히 Alt+Space는 ChatGPT 앱 단축키와 겹칠 수 있어요."
+      }
+    ],
+    "notepadpp": [
+      {
+        "text": "Notepad++ 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "한글 깨짐 확인",
+        "detail": "파일이 깨져 보이면 인코딩 메뉴에서 UTF-8 또는 EUC-KR(문자 집합 > 한국어)로 바꿔 봐요."
+      },
+      {
+        "text": "오른쪽 클릭 메뉴 사용",
+        "detail": "파일을 오른쪽 클릭 > 'Edit with Notepad++'로 바로 열 수 있어요."
+      }
+    ],
+    "pureref": [
+      {
+        "text": "공식 사이트에서 설치 파일 받기",
+        "detail": "공식 사이트에서 받을 때 금액을 고를 수 있어요. 0으로 해도 받을 수 있고, 회사에서 쓰면 상업용 라이선스를 확인해요.",
+        "action": {
+          "type": "url",
+          "value": "{official_url}",
+          "label": "공식 사이트"
+        }
+      },
+      {
+        "text": "PureRef 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "이미지 끌어다 놓기",
+        "detail": "브라우저나 탐색기에서 이미지를 끌어다 놓으면 보드에 모여요. 오른쪽 클릭 메뉴에 정렬·항상 위 같은 기능이 있어요."
+      },
+      {
+        "text": "보드 저장 위치",
+        "detail": "보드(.pur)는 프로젝트 폴더에 같이 저장해 두면 나중에 찾기 쉬워요.",
+        "action": {
+          "type": "copy",
+          "value": "{projects}",
+          "label": "복사"
+        }
+      }
+    ],
+    "vlc": [
+      {
+        "text": "VLC 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "기본 동영상 앱으로 지정 (선택)",
+        "detail": "Windows 설정 > 앱 > 기본 앱에서 VLC를 골라 동영상 형식을 VLC로 열리게 할 수 있어요."
+      },
+      {
+        "text": "자막 사용",
+        "detail": "영상과 같은 이름의 .srt 파일을 같은 폴더에 두면 자동으로 자막이 나와요."
+      }
+    ],
+    "ocam": [
+      {
+        "text": "공식 사이트에서 설치 파일 받기",
+        "detail": "oCam은(는) 자동 설치를 지원하지 않아서 공식 사이트에서 받아 설치해요.",
+        "action": {
+          "type": "url",
+          "value": "{official_url}",
+          "label": "공식 사이트"
+        }
+      },
+      {
+        "text": "oCam 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "녹화 영역 정하기",
+        "detail": "'크기 조정'으로 녹화할 영역을 맞추거나 전체 화면을 골라요. 소리 녹음은 '소리' 메뉴에서 시스템 소리/마이크를 골라요."
+      },
+      {
+        "text": "저장 위치를 녹화 폴더로",
+        "detail": "메뉴 > 옵션 > 저장에서 폴더를 바꿔요.",
+        "action": {
+          "type": "copy",
+          "value": "{recordings}",
+          "label": "복사"
+        }
+      },
+      {
+        "text": "라이선스 확인",
+        "detail": "개인 사용은 무료(광고 포함)지만 회사에서 쓰면 유료 라이선스가 필요할 수 있어요."
+      }
+    ],
+    "bandizip": [
+      {
+        "text": "오른쪽 클릭 메뉴에서 쓰기",
+        "detail": "파일을 오른쪽 클릭하면 반디집 메뉴로 바로 압축·풀기를 할 수 있어요."
+      },
+      {
+        "text": "라이선스 확인",
+        "detail": "개인 무료 버전은 광고가 있고, 회사(기업)에서 쓰면 유료 라이선스가 필요해요. 회사 PC라면 7-Zip을 쓰는 것도 방법이에요."
+      }
+    ],
+    "honeyview": [
+      {
+        "text": "꿀뷰 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "기본 사진 앱으로 지정 (선택)",
+        "detail": "설정 > 파일 연결에서 jpg, png 등을 꿀뷰로 열리게 할 수 있어요."
+      },
+      {
+        "text": "넘겨보기",
+        "detail": "방향키나 마우스 휠로 같은 폴더의 다음 이미지로 넘어가요. 압축 파일 안 이미지도 바로 볼 수 있어요."
+      }
+    ],
+    "hancom": [
+      {
+        "text": "공식 사이트에서 설치 파일 받기",
+        "detail": "한컴오피스는 구매한 제품의 설치 파일을 받아 설치해요. 회사는 회사에서 주는 설치 파일과 라이선스를 써요.",
+        "action": {
+          "type": "url",
+          "value": "{official_url}",
+          "label": "공식 사이트"
+        }
+      },
+      {
+        "text": "제품 키 또는 계정으로 인증",
+        "detail": "설치 중 제품 키를 넣거나, 한컴 계정(구독형)으로 로그인해요."
+      },
+      {
+        "text": "한글 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      }
+    ],
+    "hancom_viewer": [
+      {
+        "text": "공식 사이트에서 설치 파일 받기",
+        "detail": "무료 뷰어예요. 공식 사이트에서 받아 설치해요.",
+        "action": {
+          "type": "url",
+          "value": "{official_url}",
+          "label": "공식 사이트"
+        }
+      },
+      {
+        "text": "HWP 파일 열기",
+        "detail": "설치하면 .hwp 파일을 더블클릭해서 바로 열고 인쇄할 수 있어요. 편집은 안 돼요."
+      }
+    ],
+    "acrobat_reader": [
+      {
+        "text": "Acrobat Reader 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "기본 PDF 앱으로 지정 (선택)",
+        "detail": "처음 실행할 때 기본 앱으로 할지 물어봐요. 나중에 Windows 설정 > 앱 > 기본 앱에서도 바꿀 수 있어요."
+      },
+      {
+        "text": "서명·주석",
+        "detail": "도구 > 입력 및 서명으로 PDF에 서명하거나 메모를 달 수 있어요. 로그인은 필수가 아니에요."
+      }
+    ],
+    "anydesk": [
+      {
+        "text": "공식 사이트에서 설치 파일 받기",
+        "detail": "winget에서 공식 패키지가 빠져서 공식 사이트에서 받아요. 설치 없이 바로 실행만 할 수도 있어요.",
+        "action": {
+          "type": "url",
+          "value": "{official_url}",
+          "label": "공식 사이트"
+        }
+      },
+      {
+        "text": "AnyDesk 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "접속 방법",
+        "detail": "내 PC에 들어오게 하려면 화면의 주소(번호)를 알려주고, 상대가 접속하면 '수락'을 눌러요. 모르는 사람의 접속 요청은 절대 수락하지 마세요."
+      },
+      {
+        "text": "라이선스 확인",
+        "detail": "개인 사용은 무료이고, 회사 업무용이면 유료 라이선스가 필요해요."
+      }
+    ],
+    "gitlens": [
+      {
+        "text": "VS Code 다시 열기",
+        "detail": "확장은 VS Code를 다시 열면 적용돼요."
+      },
+      {
+        "text": "줄별 작성자 보기",
+        "detail": "코드 줄을 클릭하면 끝에 누가 언제 바꿨는지 흐리게 보여요. 왼쪽 GitLens 아이콘에서 커밋 이력을 볼 수 있어요."
+      },
+      {
+        "text": "유료 기능 안내",
+        "detail": "일부 기능(Pro)은 유료예요. 기본 기능만으로도 충분히 쓸 수 있어요."
+      }
+    ],
+    "nodejs": [
+      {
+        "text": "새 터미널 열기",
+        "detail": "설치 전에 열려 있던 터미널에서는 node가 안 보여요. 새로 열어요.",
+        "action": {
+          "type": "terminal",
+          "value": "{root}",
+          "label": "터미널 열기"
+        }
+      },
+      {
+        "text": "버전 확인",
+        "detail": "아래 명령을 붙여 넣어 버전이 나오면 설치된 거예요.",
+        "action": {
+          "type": "copy",
+          "value": "node -v && npm -v",
+          "label": "복사"
+        }
+      },
+      {
+        "text": "PowerShell에서 npm 오류가 나면",
+        "detail": "'스크립트를 실행할 수 없습니다' 오류가 나면 npm 대신 npm.cmd를 쓰거나, 내 계정에만 실행 정책을 바꿔요. 회사 PC는 IT 정책을 먼저 확인해요.",
+        "action": {
+          "type": "copy",
+          "value": "Set-ExecutionPolicy -Scope CurrentUser RemoteSigned",
+          "label": "복사"
+        }
+      }
+    ],
+    "terminal": [
+      {
+        "text": "Windows Terminal 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "기본 터미널로 지정",
+        "detail": "설정 > 시작에서 '기본 터미널 애플리케이션'을 Windows Terminal로 바꾸면 모든 명령 창이 탭으로 열려요."
+      },
+      {
+        "text": "시작 폴더 정하기 (선택)",
+        "detail": "설정 > 프로필 > 기본값 > 시작 디렉터리에 자주 쓰는 폴더를 넣어요.",
+        "action": {
+          "type": "copy",
+          "value": "{projects}",
+          "label": "복사"
+        }
+      }
+    ],
+    "cmake": [
+      {
+        "text": "새 터미널에서 확인",
+        "detail": "PATH가 바뀌었으니 새 터미널을 열어요.",
+        "action": {
+          "type": "terminal",
+          "value": "{root}",
+          "label": "터미널 열기"
+        }
+      },
+      {
+        "text": "버전 확인",
+        "action": {
+          "type": "copy",
+          "value": "cmake --version",
+          "label": "복사"
+        }
+      },
+      {
+        "text": "Visual Studio와 함께 쓰기",
+        "detail": "Visual Studio의 'C++를 사용한 데스크톱 개발' 워크로드가 있으면 cmake로 VS 프로젝트를 만들 수 있어요."
+      }
+    ],
+    "fork": [
+      {
+        "text": "Fork 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "이름과 이메일 확인",
+        "detail": "설정(Preferences)의 Git 항목에서 커밋에 쓸 이름과 이메일을 정해요. GitHub와 같은 이메일을 쓰면 좋아요."
+      },
+      {
+        "text": "GitHub 계정 연결",
+        "detail": "설정의 Accounts에서 GitHub를 추가하면 저장소 복제(Clone)가 쉬워져요."
+      },
+      {
+        "text": "저장소 복제",
+        "detail": "File > Clone에서 저장소 주소와 받을 폴더를 정해요.",
+        "action": {
+          "type": "copy",
+          "value": "{projects}",
+          "label": "복사"
+        }
+      }
+    ],
+    "sourcetree": [
+      {
+        "text": "Sourcetree 실행",
+        "detail": "처음 실행하면 Atlassian(Bitbucket) 계정 로그인을 물어봐요. 건너뛰기도 할 수 있어요.",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "이름과 이메일 확인",
+        "detail": "도구 > 옵션 > 일반에서 커밋에 쓸 이름과 이메일을 정해요."
+      },
+      {
+        "text": "GitHub 계정 연결",
+        "detail": "도구 > 옵션 > 인증에서 GitHub 계정을 추가해요."
+      },
+      {
+        "text": "저장소 복제",
+        "detail": "Clone 버튼으로 저장소 주소와 받을 폴더를 정해요.",
+        "action": {
+          "type": "copy",
+          "value": "{projects}",
+          "label": "복사"
+        }
+      }
+    ],
+    "winmerge": [
+      {
+        "text": "WinMerge 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "두 파일 또는 폴더 비교",
+        "detail": "파일 > 열기에서 왼쪽·오른쪽을 고르거나, 탐색기에서 두 개를 선택하고 오른쪽 클릭 > WinMerge를 눌러요."
+      },
+      {
+        "text": "Git 비교 도구로 쓰기 (선택)",
+        "detail": "Fork·Sourcetree 설정에서 외부 비교 도구를 WinMerge로 지정할 수 있어요."
+      }
+    ],
+    "dotnet_sdk": [
+      {
+        "text": "새 터미널 열기",
+        "action": {
+          "type": "terminal",
+          "value": "{root}",
+          "label": "터미널 열기"
+        }
+      },
+      {
+        "text": "설치 확인",
+        "detail": "설치된 SDK 목록이 나오면 끝이에요.",
+        "action": {
+          "type": "copy",
+          "value": "dotnet --list-sdks",
+          "label": "복사"
+        }
+      }
+    ],
+    "windbg": [
+      {
+        "text": "WinDbg 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "덤프 파일 열기",
+        "detail": "File > Open dump file에서 .dmp 파일을 열어요."
+      },
+      {
+        "text": "심볼 설정",
+        "detail": "Microsoft 심볼 서버를 쓰면 Windows 함수 이름이 보여요. 명령 창에 아래를 넣어요.",
+        "action": {
+          "type": "copy",
+          "value": ".symfix",
+          "label": "복사"
+        }
+      },
+      {
+        "text": "자동 분석",
+        "detail": "덤프를 연 뒤 아래 명령으로 크래시 원인을 요약해 볼 수 있어요.",
+        "action": {
+          "type": "copy",
+          "value": "!analyze -v",
+          "label": "복사"
+        }
+      }
+    ],
+    "blender": [
+      {
+        "text": "Blender 실행",
+        "detail": "처음 실행하면 언어·단축키 방식을 고르는 화면이 나와요.",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "한국어로 바꾸기 (선택)",
+        "detail": "Edit > Preferences > Interface > Translation에서 Language를 한국어로 바꿔요. 튜토리얼이 대부분 영어라 영어 그대로 두는 사람도 많아요."
+      },
+      {
+        "text": "언리얼로 내보낼 때",
+        "detail": "File > Export > FBX를 쓰고, 단위(Unit Scale)와 축 방향을 언리얼에 맞춰 두면 편해요."
+      }
+    ],
+    "photoshop": [
+      {
+        "text": "Creative Cloud 앱에서 설치",
+        "detail": "Adobe 앱은 Creative Cloud 데스크톱 앱의 '앱' 탭에서 설치해요. Creative Cloud가 없으면 공식 사이트에서 먼저 받아요.",
+        "action": {
+          "type": "url",
+          "value": "{official_url}",
+          "label": "공식 사이트"
+        }
+      },
+      {
+        "text": "Adobe 계정으로 로그인",
+        "detail": "구독(개인/학생/회사)이 있는 계정이어야 해요. 회사 PC는 회사에서 배정한 계정으로 로그인해요."
+      },
+      {
+        "text": "Photoshop 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "작업 파일 위치",
+        "detail": "PSD는 프로젝트 폴더 아래에 두면 정리하기 쉬워요.",
+        "action": {
+          "type": "folder",
+          "value": "{projects}",
+          "label": "폴더 열기"
+        }
+      }
+    ],
+    "illustrator": [
+      {
+        "text": "Creative Cloud 앱에서 설치",
+        "detail": "Adobe 앱은 Creative Cloud 데스크톱 앱의 '앱' 탭에서 설치해요. Creative Cloud가 없으면 공식 사이트에서 먼저 받아요.",
+        "action": {
+          "type": "url",
+          "value": "{official_url}",
+          "label": "공식 사이트"
+        }
+      },
+      {
+        "text": "Adobe 계정으로 로그인",
+        "detail": "구독(개인/학생/회사)이 있는 계정이어야 해요. 회사 PC는 회사에서 배정한 계정으로 로그인해요."
+      },
+      {
+        "text": "Illustrator 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      }
+    ],
+    "aftereffects": [
+      {
+        "text": "Creative Cloud 앱에서 설치",
+        "detail": "Adobe 앱은 Creative Cloud 데스크톱 앱의 '앱' 탭에서 설치해요. Creative Cloud가 없으면 공식 사이트에서 먼저 받아요.",
+        "action": {
+          "type": "url",
+          "value": "{official_url}",
+          "label": "공식 사이트"
+        }
+      },
+      {
+        "text": "Adobe 계정으로 로그인",
+        "detail": "구독(개인/학생/회사)이 있는 계정이어야 해요. 회사 PC는 회사에서 배정한 계정으로 로그인해요."
+      },
+      {
+        "text": "After Effects 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "디스크 캐시 위치 (선택)",
+        "detail": "Edit > Preferences > Media & Disk Cache에서 캐시를 여유 있는 SSD로 옮기면 빨라져요."
+      }
+    ],
+    "substance_painter": [
+      {
+        "text": "Creative Cloud 앱에서 설치",
+        "detail": "Adobe 앱은 Creative Cloud 데스크톱 앱의 '앱' 탭에서 설치해요. Creative Cloud가 없으면 공식 사이트에서 먼저 받아요.",
+        "action": {
+          "type": "url",
+          "value": "{official_url}",
+          "label": "공식 사이트"
+        }
+      },
+      {
+        "text": "Adobe 계정으로 로그인",
+        "detail": "구독(개인/학생/회사)이 있는 계정이어야 해요. 회사 PC는 회사에서 배정한 계정으로 로그인해요."
+      },
+      {
+        "text": "Substance 3D Painter 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "언리얼용 내보내기 설정",
+        "detail": "File > Export Textures에서 'Unreal Engine 4 (Packed)' 같은 프리셋을 쓰면 언리얼에 바로 넣기 좋아요."
+      }
+    ],
+    "substance_designer": [
+      {
+        "text": "Creative Cloud 앱에서 설치",
+        "detail": "Adobe 앱은 Creative Cloud 데스크톱 앱의 '앱' 탭에서 설치해요. Creative Cloud가 없으면 공식 사이트에서 먼저 받아요.",
+        "action": {
+          "type": "url",
+          "value": "{official_url}",
+          "label": "공식 사이트"
+        }
+      },
+      {
+        "text": "Adobe 계정으로 로그인",
+        "detail": "구독(개인/학생/회사)이 있는 계정이어야 해요. 회사 PC는 회사에서 배정한 계정으로 로그인해요."
+      },
+      {
+        "text": "Substance 3D Designer 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      }
+    ],
+    "substance_sampler": [
+      {
+        "text": "Creative Cloud 앱에서 설치",
+        "detail": "Adobe 앱은 Creative Cloud 데스크톱 앱의 '앱' 탭에서 설치해요. Creative Cloud가 없으면 공식 사이트에서 먼저 받아요.",
+        "action": {
+          "type": "url",
+          "value": "{official_url}",
+          "label": "공식 사이트"
+        }
+      },
+      {
+        "text": "Adobe 계정으로 로그인",
+        "detail": "구독(개인/학생/회사)이 있는 계정이어야 해요. 회사 PC는 회사에서 배정한 계정으로 로그인해요."
+      },
+      {
+        "text": "Substance 3D Sampler 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      }
+    ],
+    "maya": [
+      {
+        "text": "공식 사이트에서 설치 파일 받기",
+        "detail": "Maya은(는) Autodesk 계정으로 받아요. 학생·교육용은 Autodesk Education에서 무료 라이선스를 받을 수 있어요.",
+        "action": {
+          "type": "url",
+          "value": "{official_url}",
+          "label": "공식 사이트"
+        }
+      },
+      {
+        "text": "Autodesk Access(설치 관리 앱)로 설치",
+        "detail": "설치 프로그램을 실행하면 Autodesk Access가 같이 설치되고, 여기서 버전과 업데이트를 관리해요."
+      },
+      {
+        "text": "Maya 실행",
+        "detail": "처음 실행하면 Autodesk 계정 로그인으로 라이선스를 확인해요. 회사는 회사 라이선스 방식(이름 사용자/네트워크)을 따라요.",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "프로젝트 폴더 정하기 (선택)",
+        "detail": "작업 파일은 프로젝트 폴더 아래에 두면 정리하기 쉬워요.",
+        "action": {
+          "type": "folder",
+          "value": "{projects}",
+          "label": "폴더 열기"
+        }
+      }
+    ],
+    "3dsmax": [
+      {
+        "text": "공식 사이트에서 설치 파일 받기",
+        "detail": "3ds Max은(는) Autodesk 계정으로 받아요. 학생·교육용은 Autodesk Education에서 무료 라이선스를 받을 수 있어요.",
+        "action": {
+          "type": "url",
+          "value": "{official_url}",
+          "label": "공식 사이트"
+        }
+      },
+      {
+        "text": "Autodesk Access(설치 관리 앱)로 설치",
+        "detail": "설치 프로그램을 실행하면 Autodesk Access가 같이 설치되고, 여기서 버전과 업데이트를 관리해요."
+      },
+      {
+        "text": "3ds Max 실행",
+        "detail": "처음 실행하면 Autodesk 계정 로그인으로 라이선스를 확인해요. 회사는 회사 라이선스 방식(이름 사용자/네트워크)을 따라요.",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "프로젝트 폴더 정하기 (선택)",
+        "detail": "작업 파일은 프로젝트 폴더 아래에 두면 정리하기 쉬워요.",
+        "action": {
+          "type": "folder",
+          "value": "{projects}",
+          "label": "폴더 열기"
+        }
+      }
+    ],
+    "zbrush": [
+      {
+        "text": "공식 사이트에서 설치 파일 받기",
+        "detail": "ZBrush는 Maxon 계정으로 받아요. Maxon App을 설치하면 여기서 ZBrush를 설치·관리해요.",
+        "action": {
+          "type": "url",
+          "value": "{official_url}",
+          "label": "공식 사이트"
+        }
+      },
+      {
+        "text": "Maxon 계정 로그인",
+        "detail": "Maxon App에 구독이 있는 계정으로 로그인하면 라이선스가 활성화돼요."
+      },
+      {
+        "text": "ZBrush 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      }
+    ],
+    "houdini": [
+      {
+        "text": "공식 사이트에서 설치 파일 받기",
+        "detail": "SideFX 계정으로 로그인한 뒤 받아요. 학습용은 무료 Apprentice, 개인 상업용은 Indie 라이선스가 있어요.",
+        "action": {
+          "type": "url",
+          "value": "{official_url}",
+          "label": "공식 사이트"
+        }
+      },
+      {
+        "text": "라이선스 받기",
+        "detail": "설치 후 License Administrator가 열리면 'Apprentice' 또는 가진 라이선스를 활성화해요."
+      },
+      {
+        "text": "Houdini 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      }
+    ],
+    "marmoset": [
+      {
+        "text": "공식 사이트에서 설치 파일 받기",
+        "detail": "Marmoset 계정으로 받아요. 평가판으로 먼저 써 볼 수 있어요.",
+        "action": {
+          "type": "url",
+          "value": "{official_url}",
+          "label": "공식 사이트"
+        }
+      },
+      {
+        "text": "계정 로그인으로 활성화",
+        "detail": "처음 실행할 때 Marmoset 계정으로 로그인하면 라이선스가 활성화돼요."
+      },
+      {
+        "text": "Toolbag 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      }
+    ],
+    "marvelous": [
+      {
+        "text": "공식 사이트에서 설치 파일 받기",
+        "detail": "Marvelous Designer 계정으로 로그인한 뒤 받아요.",
+        "action": {
+          "type": "url",
+          "value": "{official_url}",
+          "label": "공식 사이트"
+        }
+      },
+      {
+        "text": "계정 로그인으로 활성화",
+        "detail": "처음 실행할 때 구독한 계정으로 로그인해요."
+      },
+      {
+        "text": "Marvelous Designer 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      }
+    ],
+    "rizomuv": [
+      {
+        "text": "공식 사이트에서 설치 파일 받기",
+        "detail": "평가판이나 구매한 라이선스로 설치해요.",
+        "action": {
+          "type": "url",
+          "value": "{official_url}",
+          "label": "공식 사이트"
+        }
+      },
+      {
+        "text": "라이선스 활성화",
+        "detail": "처음 실행할 때 라이선스 키를 넣거나 평가판을 시작해요."
+      },
+      {
+        "text": "RizomUV 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      }
+    ],
+    "clipstudio": [
+      {
+        "text": "공식 사이트에서 설치 파일 받기",
+        "detail": "공식 사이트에서 설치 파일을 받아요. 구매 전이면 체험판으로 시작할 수 있어요.",
+        "action": {
+          "type": "url",
+          "value": "{official_url}",
+          "label": "공식 사이트"
+        }
+      },
+      {
+        "text": "CLIP STUDIO 계정 로그인",
+        "detail": "구매한 라이선스(또는 월정액)는 CLIP STUDIO 계정에 연결돼 있어서 로그인하면 활성화돼요."
+      },
+      {
+        "text": "CLIP STUDIO PAINT 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      }
+    ],
+    "krita": [
+      {
+        "text": "Krita 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "한국어로 바꾸기 (선택)",
+        "detail": "Settings > Switch Application Language에서 한국어를 고르고 다시 시작해요."
+      },
+      {
+        "text": "태블릿 확인",
+        "detail": "펜 압력이 안 먹으면 Settings > Configure Krita > Tablet settings에서 'Windows Ink'를 골라 봐요."
+      }
+    ],
+    "xnviewmp": [
+      {
+        "text": "XnView MP 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "텍스처 보기",
+        "detail": "DDS, TGA, EXR 등도 썸네일로 보여서 텍스처 폴더 확인에 좋아요."
+      },
+      {
+        "text": "일괄 변환",
+        "detail": "여러 파일을 고르고 Tools > Batch Convert로 형식·크기를 한꺼번에 바꿀 수 있어요."
+      }
+    ],
+    "inkscape": [
+      {
+        "text": "Inkscape 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "단위 정하기",
+        "detail": "File > Document Properties에서 단위를 px로 맞추면 UI·아이콘 작업에 편해요."
+      }
+    ],
+    "gimp": [
+      {
+        "text": "GIMP 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "한국어 확인",
+        "detail": "설치하면 보통 Windows 언어로 나와요. Edit > Preferences > Interface에서 바꿀 수 있어요."
+      }
+    ],
+    "renderdoc": [
+      {
+        "text": "RenderDoc 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "앱을 실행해서 캡처하기",
+        "detail": "Launch Application 탭에서 실행 파일을 고르고 Launch를 누른 뒤, 앱 안에서 F12나 Print Screen으로 프레임을 캡처해요."
+      },
+      {
+        "text": "언리얼에서 쓰기",
+        "detail": "언리얼은 RenderDoc 플러그인을 켜면 에디터 뷰포트에서 바로 캡처할 수 있어요."
+      }
+    ],
+    "nsight": [
+      {
+        "text": "공식 사이트에서 설치 파일 받기",
+        "detail": "NVIDIA 개발자 계정으로 로그인한 뒤 받아요. NVIDIA GPU에서 쓰는 도구예요.",
+        "action": {
+          "type": "url",
+          "value": "{official_url}",
+          "label": "공식 사이트"
+        }
+      },
+      {
+        "text": "Nsight Graphics 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "프레임 캡처",
+        "detail": "Connect로 실행할 앱을 고르고 'Frame Debugger'로 시작한 뒤 캡처 단축키(기본 F11)를 눌러요."
+      }
+    ],
+    "pix": [
+      {
+        "text": "PIX 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "DirectX 12 앱에 연결",
+        "detail": "Launch Win32로 실행 파일을 고르고 GPU Capture를 켠 뒤 Launch, 앱 안에서 Print Screen으로 캡처해요."
+      }
+    ],
+    "godot": [
+      {
+        "text": "Godot 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "프로젝트 위치 정하기",
+        "detail": "프로젝트 관리자에서 '새 프로젝트'를 만들 때 프로젝트 폴더 아래를 고르면 정리하기 쉬워요.",
+        "action": {
+          "type": "copy",
+          "value": "{projects}",
+          "label": "복사"
+        }
+      },
+      {
+        "text": "공식 튜토리얼",
+        "action": {
+          "type": "url",
+          "value": "https://docs.godotengine.org/",
+          "label": "문서 열기"
+        }
+      }
+    ],
+    "ollama": [
+      {
+        "text": "새 터미널 열기",
+        "action": {
+          "type": "terminal",
+          "value": "{root}",
+          "label": "터미널 열기"
+        }
+      },
+      {
+        "text": "첫 모델 받아서 실행",
+        "detail": "모델을 받아 바로 대화를 시작해요. 모델 크기만큼(수 GB) 받으니 시간이 걸려요.",
+        "action": {
+          "type": "copy",
+          "value": "ollama run llama3.2",
+          "label": "복사"
+        }
+      },
+      {
+        "text": "받은 모델 목록 보기",
+        "action": {
+          "type": "copy",
+          "value": "ollama list",
+          "label": "복사"
+        }
+      },
+      {
+        "text": "다른 모델 찾기",
+        "action": {
+          "type": "url",
+          "value": "https://ollama.com/library",
+          "label": "모델 목록"
+        }
+      }
+    ],
+    "lmstudio": [
+      {
+        "text": "LM Studio 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "모델 받기",
+        "detail": "검색(돋보기) 탭에서 모델을 찾아 내려받아요. PC 메모리(RAM/VRAM)에 맞는 크기를 고르면 앱이 알려줘요."
+      },
+      {
+        "text": "대화 시작",
+        "detail": "Chat 탭에서 받은 모델을 고르면 오프라인으로 대화할 수 있어요."
+      }
+    ],
+    "jan": [
+      {
+        "text": "Jan 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "모델 받기",
+        "detail": "Hub에서 모델을 골라 내려받아요. PC 사양에 맞는 크기를 추천해 줘요."
+      },
+      {
+        "text": "대화 시작",
+        "detail": "새 대화에서 받은 모델을 고르면 오프라인으로 대화할 수 있어요."
+      }
+    ],
+    "upscayl": [
+      {
+        "text": "Upscayl 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "이미지 키우기",
+        "detail": "이미지를 고르고 모델과 저장 폴더를 정한 뒤 Upscayl 버튼을 눌러요. 그래픽카드(Vulkan 지원)가 필요해요."
       }
     ]
   }

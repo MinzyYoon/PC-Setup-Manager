@@ -46,7 +46,7 @@ def load_guides(path: Path | None = None) -> dict[str, list[dict]]:
 
 
 def placeholders(root: Path | None) -> dict[str, str]:
-    """{root} 등 자리표시자 → 현재 폴더 위치. 폴더가 아직 없으면 최상위 폴더로."""
+    """{root} 등 폴더 자리표시자 → 현재 폴더 위치. 폴더가 아직 없으면 최상위 폴더로."""
     if root is None:
         return {}
     root = Path(root)
@@ -75,15 +75,18 @@ def build_guide(program, root: Path | None = None, data: dict | None = None) -> 
     """프로그램의 설치 후 할 일 안내. data를 주지 않으면 guides.json을 읽는다."""
     data = load_guides() if data is None else data
     ctx = placeholders(root)
+    ctx["official_url"] = getattr(program, "official_url", "") or ""  # 공식 사이트 (https가 아니면 버튼이 빠짐)
     raw = data.get(program.key)
     steps: list[Step] = []
     if isinstance(raw, list) and raw:
         for s in raw:
             if not isinstance(s, dict) or not str(s.get("text", "")).strip():
                 continue
-            a = _valid_action(s.get("action"))
+            a = s.get("action")
+            if isinstance(a, dict):
+                a = dict(a, value=_fill(str(a.get("value", "")), ctx))
+            a = _valid_action(a)
             if a:
-                a["value"] = _fill(str(a.get("value", "")), ctx)
                 a.setdefault("label", {"url": "열기", "copy": "복사", "terminal": "터미널 열기",
                                        "launch": "실행", "folder": "폴더 열기"}[a["type"]])
             steps.append(Step(_fill(str(s["text"]), ctx), _fill(str(s.get("detail", "")), ctx), a))
