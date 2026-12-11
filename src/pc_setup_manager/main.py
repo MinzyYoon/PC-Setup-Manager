@@ -41,5 +41,9 @@ def main() -> int:
     except ConfigError as e:
         QMessageBox.critical(None, "설정 파일 오류", str(e))
         return 1
+    from .core.elevation import resume_file_from_argv
+    resume = resume_file_from_argv(sys.argv[1:])
+    if resume:
+        win.resume_selection(resume)
     win.show()
     return app.exec()

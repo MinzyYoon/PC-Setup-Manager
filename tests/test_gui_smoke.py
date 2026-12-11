@@ -346,3 +346,15 @@ def test_program_context_menu_actions(app, config_dir, templates_dir):
     labels = [a for a, _ in w.prog_menu_actions("notepadpp")]
     assert labels[0] == "실행" and "공식 사이트 열기" in labels
     assert [a for a, _ in w.prog_menu_actions("vlc")] == ["공식 사이트 열기"]
+
+
+def test_resume_selection_restores_and_deletes(app, config_dir, templates_dir):
+    from pc_setup_manager.core import paths
+    from pc_setup_manager.core.preset import save_preset
+    w = MainWindow(config_dir, templates_dir)
+    w.items_by_key["vlc"].setCheckState(COL_NAME, Qt.Checked)
+    f = paths.user_data_dir() / "_resume_selection.json"
+    save_preset(w.current_preset(), f)
+    w2 = MainWindow(config_dir, templates_dir)
+    w2.resume_selection(f)
+    assert w2.items_by_key["vlc"].checkState(COL_NAME) == Qt.Checked and not f.exists()

@@ -420,7 +420,9 @@ class MainWindow(QMainWindow):
         if target is None:
             msg = f"{p.name}: 실행할 파일을 찾지 못했어요. 시작 메뉴에서 실행해 주세요."
         else:
-            QDesktopServices.openUrl(QUrl.fromLocalFile(str(target)))
+            from ..core import elevation
+            if not (elevation.is_elevated() and elevation.open_unelevated(target)):
+                QDesktopServices.openUrl(QUrl.fromLocalFile(str(target)))
             msg = f"{p.name} 실행: {target}" if not target.is_dir() else f"{p.name}: 실행 파일 대신 설치 폴더를 열었어요 ({target})"
         self.append_log(msg)
         return msg
@@ -1146,6 +1148,9 @@ class MainWindow(QMainWindow):
             return "환경 확인 중…"
         wg = f"winget {self.env.winget_version}" if self.env.winget_version else "winget 없음 (수동 설치 안내로 전환)"
         adm = {True: "관리자 그룹: 예", False: "관리자 그룹: 아니요", None: "관리자 그룹: 확인 불가"}[self.env.is_admin_member]
+        from ..core.elevation import is_elevated
+        if is_elevated():
+            adm += " · 관리자 권한으로 실행 중"
         return f"{wg} · {adm}"
 
     # ------------------------------------------------ folders/library/app
@@ -1219,12 +1224,58 @@ class MainWindow(QMainWindow):
         if ctx.install_root and install_plan.items:
             install_plan.notes.append(f"프로그램 설치 위치: {ctx.install_root}\\<프로그램 이름> "
                                       "(지원하는 프로그램만, 나머지는 기본 위치)")
+        if confirm and self._offer_elevation(install_plan):
+            return
         dlg = PlanDialog(folder_plan, install_plan, self.mode, confirm, self.env_text(), self)
         if confirm:
             if dlg.exec():
                 self.run_plan(folder_plan, install_plan)
         else:
             dlg.exec()
+
+    def _offer_elevation(self, install_plan: Plan) -> bool:
+        """설치할 프로그램이 2개 이상이고 관리자 권한이 아니면, 관리자 권한으로 다시 실행할지 묻는다.
+        다시 실행하면 True (이 창은 닫힘). 회사 PC도 표준 UAC 확인 창만 사용한다."""
+        from ..core import elevation
+        n = install_plan.count(Check.TODO)
+        if n < 2 or elevation.is_elevated() is not False or getattr(self, "_headless", False):
+            return False
+        if self.env and self.env.is_admin_member is False:
+            return False  # 관리자 계정이 아니면 다시 실행해도 소용없음
+        box = QMessageBox(self)
+        box.setWindowTitle("한 번에 설치하기")
+        box.setText(f"프로그램 {n}개를 설치합니다.\n\n지금처럼 실행하면 프로그램마다 Windows 권한 확인 창이 뜰 수 있어요.\n"
+                    "관리자 권한으로 다시 실행하면 처음 한 번만 '예'를 누르면 되고, 선택한 내용은 그대로 이어집니다.")
+        again = box.addButton("관리자 권한으로 다시 실행", QMessageBox.AcceptRole)
+        box.addButton("그냥 진행", QMessageBox.RejectRole)
+        box.exec()
+        if box.clickedButton() is not again:
+            return False
+        resume = paths.user_data_dir() / "_resume_selection.json"
+        try:
+            resume.unlink(missing_ok=True)
+            save_preset(self.current_preset(), resume)
+        except OSError:
+            resume = None
+        if elevation.relaunch_as_admin(resume):
+            self.append_log("관리자 권한으로 다시 실행합니다")
+            QApplication.instance().quit()
+            return True
+        self.append_log("관리자 권한 실행이 취소되어 그대로 진행합니다")
+        return False
+
+    def resume_selection(self, path: Path) -> None:
+        """관리자 권한으로 다시 실행한 뒤 이전 선택 복원."""
+        try:
+            self.apply_preset(load_preset(path))
+            self.append_log("관리자 권한으로 실행됨 · 이전 선택을 이어서 불러왔어요")
+        except (cfg.ConfigError, OSError) as e:
+            self.append_log(f"이전 선택을 불러오지 못했어요: {e}")
+        finally:
+            try:
+                path.unlink()
+            except OSError:
+                pass
 
     def run_plan(self, folder_plan: Plan | None = None, install_plan: Plan | None = None) -> None:
         folder_plan = folder_plan if folder_plan is not None else self.plan
