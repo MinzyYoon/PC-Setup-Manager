@@ -211,6 +211,9 @@ class MainWindow(QMainWindow):
         self.tree_prog.setColumnHidden(COL_NOTE, True)   # 설명은 아래 정보 카드에 표시
         self.tree_prog.itemChanged.connect(self._on_prog_item_changed)
         self.tree_prog.currentItemChanged.connect(lambda cur, _prev: self._show_info(cur))
+        self.tree_prog.itemDoubleClicked.connect(self._on_prog_double_click)
+        self.tree_prog.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.tree_prog.customContextMenuRequested.connect(self._prog_context_menu)
         pl.addWidget(self.tree_prog, 1)
 
         # 선택한 프로그램 정보 (설명, 라이선스, 공식 사이트)
@@ -420,6 +423,39 @@ class MainWindow(QMainWindow):
             msg = f"{p.name} 실행: {target}" if not target.is_dir() else f"{p.name}: 실행 파일 대신 설치 폴더를 열었어요 ({target})"
         self.append_log(msg)
         return msg
+
+    def _is_installed(self, key: str | None) -> bool:
+        d = self.detections.get(key) if key else None
+        return bool(d and d.installed)
+
+    def _on_prog_double_click(self, it, col: int) -> None:
+        key = it.data(0, ROLE_KEY) if it is not None else None
+        if col != COL_NAME and self._is_installed(key):
+            self.launch_program(key)
+
+    def prog_menu_actions(self, key: str) -> list[tuple[str, object]]:
+        p = self.catalog.by_key(key)
+        acts: list[tuple[str, object]] = []
+        if self._is_installed(key):
+            acts.append(("실행", lambda: self.launch_program(key)))
+            d = self.detections.get(key)
+            if d and d.path:
+                folder = Path(d.path) if Path(d.path).is_dir() else Path(d.path).parent
+                acts.append(("설치 폴더 열기", lambda f=folder: QDesktopServices.openUrl(QUrl.fromLocalFile(str(f)))))
+        if p.official_url.startswith("https://"):
+            acts.append(("공식 사이트 열기", lambda u=p.official_url: QDesktopServices.openUrl(QUrl(u))))
+        return acts
+
+    def _prog_context_menu(self, pos) -> None:
+        it = self.tree_prog.itemAt(pos)
+        key = it.data(0, ROLE_KEY) if it is not None else None
+        if not key:
+            return
+        m = QMenu(self)
+        for label, fn in self.prog_menu_actions(key):
+            m.addAction(label, fn)
+        if not m.isEmpty():
+            m.exec(self.tree_prog.viewport().mapToGlobal(pos))
 
     def _launch_selected(self) -> None:
         key = getattr(self, "_info_key", None)
@@ -805,7 +841,7 @@ class MainWindow(QMainWindow):
                 "승인 상태는 '프로그램 목록 관리 ▾'에서 바꿉니다.")
         else:
             self.lbl_mode_hint.setText("설치할 프로그램을 체크하세요. 체크를 빼면 이번 설치에서만 빠집니다. "
-                                       "프로그램을 클릭하면 아래에 설명과 공식 사이트 버튼이 보입니다.")
+                                       "프로그램을 클릭하면 아래에 설명이 보이고, 설치된 프로그램은 더블클릭이나 오른쪽 클릭으로 실행할 수 있어요.")
         self._update_prog_summary()
         self._apply_filter()
 
@@ -1309,6 +1345,7 @@ class MainWindow(QMainWindow):
         self.append_log(f"로그: {copied or self.logger.text_path}")
         self.refresh_preview()
         if ip.items and not getattr(self, "_headless", False):
+            self.start_detection()  # 새로 설치한 프로그램의 최신 여부까지 다시 확인
             self._show_results(fp, ip, folder_summary)
 
     def _write_environment(self, t: FolderTarget, quiet: bool = False) -> tuple[bool, str]:
