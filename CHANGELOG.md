@@ -1,5 +1,15 @@
 # 변경 이력
 
+## [0.3.2] - 2026-12-11 · 역할 프리셋 + 아트/DCC 프로그램 + 필수 칸
+
+### 추가
+- 역할 프리셋(`configs/defaults/role_presets.json`): 공통 기본 / 아티스트(2D/3D) / Technical Artist / 개발자 / 전체 선택. 메인 화면 '역할 프리셋'에서 고르면 필수 + 역할 프로그램을 체크. 수정본은 `%APPDATA%\PCSetupManager\role_presets.json`
+- 회사 모드에서는 프리셋을 골라도 승인된 프로그램만 체크 (미승인 개수 표시)
+- 프리셋 프로그램이 내 목록에 없으면 확인 후 기본 목록에서 추가 (기존 항목 유지, 저장 전 백업)
+- 카테고리 '아트 / DCC' 추가. Blender, Creative Cloud, Photoshop, Substance 2종을 이동
+- 프로그램 6개 추가 (총 40개): Maya, 3ds Max, ZBrush, Houdini, Marmoset Toolbag (수동 설치, 공식 페이지 안내), Krita (자동, winget `KDE.Krita`)
+- 프로그램 목록에 '필수(★)' 칸을 따로 표시 (이름 옆 표시 제거)
+
 ## [0.3.1] - 2026-12-10 · 휴대용 폴더 버전 + EXE 빌드 준비
 
 ### 추가

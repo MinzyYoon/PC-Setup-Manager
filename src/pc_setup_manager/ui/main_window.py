@@ -26,6 +26,7 @@ from ..core.drives import list_drives, suggest_work_drive
 from ..core.executor import Executor
 from ..core.folder_manager import FolderTarget, build_folder_plan, preview_rows
 from ..core.installer import EnvInfo, InstallContext, append_install_report, build_install_plan
+from ..core import role_presets
 from ..core.preset import ProgramChoice, SetupPreset, default_preset_name, load_preset, save_preset
 from ..core.run_log import RunLogger
 from .program_manager import ProgramManagerDialog
@@ -35,7 +36,7 @@ from .dialogs import CHECK_COLOR, RESULT_COLOR, RESULT_LABEL, ApprovalDialog, Pl
 from .theme import APPROVAL_LABEL, INSTALL_TYPE_COLOR, INSTALL_TYPE_LABEL, apply_theme
 from .workers import DetectWorker, EnvWorker, ExecWorker
 
-COL_NAME, COL_TYPE, COL_VER, COL_STATUS, COL_PATH, COL_NOTE = range(6)
+COL_NAME, COL_REQ, COL_TYPE, COL_VER, COL_STATUS, COL_PATH, COL_NOTE = range(7)
 ROLE_KEY = Qt.UserRole + 1
 
 
@@ -156,14 +157,26 @@ class MainWindow(QMainWindow):
         self.lbl_mode_hint.setWordWrap(True)
         pl.addWidget(self.lbl_mode_hint)
         self.tree_prog = QTreeWidget()
-        self.tree_prog.setHeaderLabels(["프로그램", "설치 방식", "버전", "현재 상태", "설치 경로", "참고"])
-        self.tree_prog.setColumnWidth(COL_NAME, 230)
+        self.tree_prog.setHeaderLabels(["프로그램", "필수", "설치 방식", "버전", "현재 상태", "설치 경로", "참고"])
+        self.tree_prog.setColumnWidth(COL_NAME, 220)
+        self.tree_prog.setColumnWidth(COL_REQ, 44)
         self.tree_prog.setColumnWidth(COL_TYPE, 72)
         self.tree_prog.setColumnWidth(COL_VER, 210)
         self.tree_prog.setColumnWidth(COL_STATUS, 130)
         self.tree_prog.setColumnWidth(COL_PATH, 140)
         self.tree_prog.itemChanged.connect(self._on_prog_item_changed)
         pl.addWidget(self.tree_prog)
+        rrow = QHBoxLayout()
+        rrow.addWidget(QLabel("역할 프리셋"))
+        self.cb_role = QComboBox()
+        self.cb_role.setToolTip("고르면 필수 프로그램 + 역할에 맞는 프로그램을 체크합니다. 체크는 직접 다시 바꿀 수 있습니다.")
+        self.cb_role.activated.connect(self._on_role_selected)
+        rrow.addWidget(self.cb_role)
+        self.lbl_role = QLabel()
+        self.lbl_role.setWordWrap(True)
+        rrow.addWidget(self.lbl_role, 1)
+        pl.insertLayout(1, rrow)
+        self._load_roles()
         prow = QHBoxLayout()
         self.btn_detect = QPushButton("설치 상태 검사")
         self.btn_detect.clicked.connect(self.start_detection)
@@ -345,8 +358,12 @@ class MainWindow(QMainWindow):
             for p in progs:
                 it = QTreeWidgetItem(top)
                 it.setData(0, ROLE_KEY, p.key)
-                name = p.name + ("  ★필수" if p.required else "")
-                it.setText(COL_NAME, name)
+                it.setText(COL_NAME, p.name)
+                if p.required:
+                    it.setText(COL_REQ, "★")
+                    it.setTextAlignment(COL_REQ, Qt.AlignCenter)
+                    it.setForeground(COL_REQ, QBrush(QColor("#e0a100")))
+                    it.setToolTip(COL_REQ, "필수 프로그램 (기본으로 선택됨)")
                 it.setText(COL_TYPE, INSTALL_TYPE_LABEL[p.install_type])
                 it.setForeground(COL_TYPE, QBrush(QColor(INSTALL_TYPE_COLOR[p.install_type])))
                 it.setToolTip(COL_TYPE, self.catalog.install_types.get(p.install_type, ""))
@@ -431,6 +448,57 @@ class MainWindow(QMainWindow):
 
     def _apply_selection_defaults(self) -> None:
         self._rebuild_programs()
+        if hasattr(self, "cb_role"):
+            self.cb_role.setCurrentIndex(0)
+            self.lbl_role.clear()
+
+    # ----------------------------------------------------------- role preset
+    def _load_roles(self) -> None:
+        self.cb_role.clear()
+        self.cb_role.addItem("(선택 안 함)", None)
+        try:
+            self.roles = role_presets.load()
+        except cfg.ConfigError as e:
+            self.roles = []
+            self.lbl_role.setText(f"역할 프리셋 오류: {e}")
+        for r in self.roles:
+            self.cb_role.addItem(r.name, r.key)
+            self.cb_role.setItemData(self.cb_role.count() - 1, r.description, Qt.ToolTipRole)
+
+    def _on_role_selected(self, index: int) -> None:
+        key = self.cb_role.itemData(index)
+        role = next((r for r in self.roles if r.key == key), None)
+        if role is None:
+            return
+        self.apply_role(role)
+
+    def apply_role(self, role, ask_add_missing: bool = True) -> None:
+        res = role_presets.resolve(role, self.catalog, self.mode)
+        addable = [k for k in res.missing if k in {p["key"] for p in store.load_defaults_dict()["programs"]}]
+        if addable and ask_add_missing and not getattr(self, "_headless", False):
+            names = ", ".join(addable)
+            ans = QMessageBox.question(
+                self, "목록에 없는 프로그램",
+                f"'{role.name}' 프리셋의 프로그램 {len(addable)}개가 내 프로그램 목록에 없습니다.\n{names}\n\n"
+                "기본 목록에서 내 목록에 추가할까요? (기존 항목은 바뀌지 않고, 저장 전에 백업합니다)")
+            if ans == QMessageBox.Yes:
+                data, added = store.add_from_defaults(self.catalog_data, addable)
+                if added and self._save_catalog(data):
+                    self.append_log(f"기본 목록에서 추가: {', '.join(added)}")
+                    res = role_presets.resolve(role, self.catalog, self.mode)
+        versions = {k: cb.currentData() for k, cb in self.version_combos.items()}
+        choices = {k: ProgramChoice(selected=k in res.keys, version=versions.get(k))
+                   for k in (p.key for p in self.catalog.programs)}
+        self._rebuild_programs(choices)
+        msg = f"{role.name}: {len(res.keys)}개 선택"
+        if res.not_selectable:
+            msg += f" · 이 모드에서 선택 불가 {len(res.not_selectable)}개"
+            if self.mode == "company":
+                msg += " (회사 미승인)"
+        if res.missing:
+            msg += f" · 목록에 없음 {len(res.missing)}개"
+        self.lbl_role.setText(msg)
+        self.append_log(msg)
 
     def _save_catalog(self, data: dict) -> bool:
         try:

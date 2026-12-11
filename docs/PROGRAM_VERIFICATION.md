@@ -15,7 +15,7 @@
 
 ## 요약
 
-- 전체 34개: AUTO 19 · SEMI_AUTO 8 · MANUAL 7
+- 전체 40개: AUTO 20 · SEMI_AUTO 8 · MANUAL 12 (2026-12-11 아트/DCC 6개 추가)
 - winget ID 확인 27개, winget에 없음 3개(알캡처, PureRef, Nsight Graphics), 설계상 수동 4개(Unreal Engine, Photoshop, Substance Painter/Designer)
 - 명세에서 바뀐 점
   - Photoshop / Substance는 Creative Cloud 앱을 통해서만 설치되므로 **Adobe Creative Cloud(SEMI_AUTO)** 항목을 추가하고 각 앱은 MANUAL로 분류
@@ -68,6 +68,17 @@
 - 버전 선택: Python(3.13 기본, 3.12, 3.11), Visual Studio(2022 기본, 2026), Blender(최신 기본, 4.5 LTS, 4.2 LTS). 3.12, 3.11, LTS ID는 winget 카탈로그 검색 결과 기준이며 B단계 조회 스크립트로 재확인합니다.
 - Visual Studio: Epic 공식 문서 기준 UE 5.5~5.7 기본 VS 2022(17.14), VS 2026은 5.7 실험적, 5.8부터 지원 → 2022 기본.
 - PureRef: 개인 라이선스는 개인 용도 전용, 회사는 Small business(3인 이하) 또는 Business 라이선스 필요.
+
+## 2026-12-11 추가 (아트 / DCC)
+
+| 프로그램 | 방식 | winget ID | 근거 / 비고 |
+|---|---|---|---|
+| Autodesk Maya | MANUAL | - | winget 공식 패키지 없음. Autodesk 계정/Autodesk Access 설치, 라이선스 필요 |
+| Autodesk 3ds Max | MANUAL | - | 위와 같음 |
+| Maxon ZBrush | MANUAL | - | Maxon App으로 설치·라이선스 |
+| SideFX Houdini | MANUAL | - | SideFX Launcher 설치 권장. Apprentice는 비상업용 |
+| Marmoset Toolbag | MANUAL | - | 공식 사이트 설치, 라이선스 필요 |
+| Krita | AUTO | `KDE.Krita` | winstall.app에서 ID 확인(5.3.5.0). 무인 설치는 Windows 2차 검증 대상 |
 
 ## Windows 2차 검증 (두 단계로 분리)
 

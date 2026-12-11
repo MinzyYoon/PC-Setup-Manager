@@ -58,6 +58,10 @@ $env:PYTHONPATH = "src"
 
 EXE는 관리자 권한을 요청하지 않습니다. EXE 옆에 `configs\`, `templates\` 폴더를 두면 포함된 기본값 대신 그것을 씁니다.
 
+## 역할 프리셋
+
+메인 화면 '역할 프리셋'에서 공통 기본 / 아티스트 / Technical Artist / 개발자 / 전체 선택을 고르면 필요한 프로그램이 체크됩니다. 프리셋 내용은 `configs/defaults/role_presets.json`에 있고, `%APPDATA%\PCSetupManager\role_presets.json`에 수정본을 두면 그것을 사용합니다.
+
 ## 설정 파일
 
 | 파일 | 내용 |

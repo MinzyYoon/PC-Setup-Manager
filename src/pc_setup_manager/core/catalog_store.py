@@ -187,3 +187,25 @@ def new_program_template(key: str, name: str, category: str) -> dict:
         "depends_on": [],
         "verification": {"package_query": "n/a", "silent_install": "untested", "checked_at": "", "note": "사용자 추가"},
     }
+
+
+def add_from_defaults(current: dict, keys: list[str]) -> tuple[dict, list[str]]:
+    """기본 목록에 있는 프로그램 중 keys를 사용 목록에 추가한다 (기존 항목은 건드리지 않음).
+
+    역할 프리셋이 내 목록에 없는 프로그램을 가리킬 때 사용자 확인 후 호출한다. 필요한 카테고리도 함께 추가한다.
+    회사 승인은 기본 목록 값(UNVERIFIED)을 따르고, 저장 시 protect_company_approval이 다시 확인한다.
+    """
+    data = copy.deepcopy(current)
+    defaults = load_defaults_dict()
+    have = {p["key"] for p in data.get("programs", [])}
+    have_cats = {c["key"] for c in data.get("categories", [])}
+    def_cats = {c["key"]: c for c in defaults.get("categories", [])}
+    added = []
+    for p in defaults.get("programs", []):
+        if p["key"] in keys and p["key"] not in have:
+            if p["category"] not in have_cats and p["category"] in def_cats:
+                data.setdefault("categories", []).append(copy.deepcopy(def_cats[p["category"]]))
+                have_cats.add(p["category"])
+            data["programs"].append(copy.deepcopy(p))
+            added.append(p["key"])
+    return data, added

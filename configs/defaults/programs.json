@@ -25,6 +25,10 @@
       "name": "개발 및 버전 관리"
     },
     {
+      "key": "art",
+      "name": "아트 / DCC"
+    },
+    {
       "key": "ta",
       "name": "Technical Artist"
     },
@@ -1100,6 +1104,514 @@
       }
     },
     {
+      "key": "blender",
+      "name": "Blender",
+      "category": "art",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": ""
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": null,
+        "source": "winget"
+      },
+      "official_url": "https://www.blender.org/download/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^[Bb]lender"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": "",
+        "verified_ids": [
+          "BlenderFoundation.Blender",
+          "BlenderFoundation.Blender.LTS.4.2",
+          "BlenderFoundation.Blender.LTS.4.5"
+        ]
+      },
+      "versions": {
+        "default": "latest",
+        "options": [
+          {
+            "key": "latest",
+            "label": "최신 버전",
+            "winget_id": "BlenderFoundation.Blender"
+          },
+          {
+            "key": "lts-4.5",
+            "label": "4.5 LTS",
+            "winget_id": "BlenderFoundation.Blender.LTS.4.5"
+          },
+          {
+            "key": "lts-4.2",
+            "label": "4.2 LTS",
+            "winget_id": "BlenderFoundation.Blender.LTS.4.2"
+          }
+        ]
+      }
+    },
+    {
+      "key": "creativecloud",
+      "name": "Adobe Creative Cloud",
+      "category": "art",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 Adobe 계정/배포 방식 확인"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Adobe.CreativeCloud",
+        "source": "winget"
+      },
+      "official_url": "https://www.adobe.com/creativecloud/desktop-app.html",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Adobe Creative Cloud$"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [
+        "Adobe 계정 로그인",
+        "Creative Cloud에서 Photoshop / Substance 3D 설치"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "Adobe 구독/라이선스 필요"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": "회사는 Adobe 배포 방식이 따로 있을 수 있음",
+        "verified_ids": [
+          "Adobe.CreativeCloud"
+        ]
+      }
+    },
+    {
+      "key": "photoshop",
+      "name": "Adobe Photoshop",
+      "category": "art",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 Adobe 라이선스 확인"
+      },
+      "install_type": "MANUAL",
+      "installer": {
+        "method": "manual"
+      },
+      "official_url": "https://www.adobe.com/products/photoshop.html",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Adobe Photoshop"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [],
+      "license_login": {
+        "required": true,
+        "note": "Adobe 구독"
+      },
+      "depends_on": [
+        "creativecloud"
+      ],
+      "verification": {
+        "package_query": "n/a",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": "Creative Cloud 앱에서 설치"
+      }
+    },
+    {
+      "key": "substance_painter",
+      "name": "Substance 3D Painter",
+      "category": "art",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 Adobe 라이선스 확인"
+      },
+      "install_type": "MANUAL",
+      "installer": {
+        "method": "manual"
+      },
+      "official_url": "https://www.adobe.com/products/substance3d/apps/painter.html",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Substance 3D Painter|^Adobe Substance 3D Painter"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [],
+      "license_login": {
+        "required": true,
+        "note": "Adobe 구독/라이선스"
+      },
+      "depends_on": [
+        "creativecloud"
+      ],
+      "verification": {
+        "package_query": "n/a",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": "Creative Cloud 앱에서 설치"
+      }
+    },
+    {
+      "key": "substance_designer",
+      "name": "Substance 3D Designer",
+      "category": "art",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 Adobe 라이선스 확인"
+      },
+      "install_type": "MANUAL",
+      "installer": {
+        "method": "manual"
+      },
+      "official_url": "https://www.adobe.com/products/substance3d/apps/designer.html",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Substance 3D Designer|^Adobe Substance 3D Designer"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [],
+      "license_login": {
+        "required": true,
+        "note": "Adobe 구독/라이선스"
+      },
+      "depends_on": [
+        "creativecloud"
+      ],
+      "verification": {
+        "package_query": "n/a",
+        "silent_install": "untested",
+        "checked_at": "2026-12-10",
+        "note": "Creative Cloud 앱에서 설치"
+      }
+    },
+    {
+      "key": "maya",
+      "name": "Autodesk Maya",
+      "category": "art",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 Autodesk 라이선스(사용자/네트워크) 확인"
+      },
+      "install_type": "MANUAL",
+      "installer": {
+        "method": "manual"
+      },
+      "official_url": "https://www.autodesk.com/products/maya/overview",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Autodesk Maya \\d{4}"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": true,
+        "note": "Autodesk 계정 로그인, 구독 또는 교육용 라이선스"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "n/a",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "winget 공식 패키지 없음. Autodesk 계정 또는 Autodesk Access에서 설치"
+      }
+    },
+    {
+      "key": "3dsmax",
+      "name": "Autodesk 3ds Max",
+      "category": "art",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 Autodesk 라이선스 확인"
+      },
+      "install_type": "MANUAL",
+      "installer": {
+        "method": "manual"
+      },
+      "official_url": "https://www.autodesk.com/products/3ds-max/overview",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Autodesk 3ds Max \\d{4}"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": true,
+        "note": "Autodesk 계정 로그인, 구독 또는 교육용 라이선스"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "n/a",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "winget 공식 패키지 없음. Autodesk 계정 또는 Autodesk Access에서 설치"
+      }
+    },
+    {
+      "key": "zbrush",
+      "name": "Maxon ZBrush",
+      "category": "art",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 Maxon 라이선스 확인"
+      },
+      "install_type": "MANUAL",
+      "installer": {
+        "method": "manual"
+      },
+      "official_url": "https://www.maxon.net/en/zbrush",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^(Maxon )?ZBrush"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": true,
+        "note": "Maxon 계정 로그인 (Maxon App에서 설치·라이선스)"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "n/a",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "winget 공식 패키지 없음. Maxon App에서 설치"
+      }
+    },
+    {
+      "key": "houdini",
+      "name": "SideFX Houdini",
+      "category": "art",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 Houdini 라이선스 서버 확인"
+      },
+      "install_type": "MANUAL",
+      "installer": {
+        "method": "manual"
+      },
+      "official_url": "https://www.sidefx.com/download/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Houdini"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": true,
+        "note": "SideFX 계정 로그인. Apprentice(무료, 비상업)/Indie/FX 라이선스 구분"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "n/a",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "winget 공식 패키지 없음. SideFX Launcher로 설치 권장"
+      }
+    },
+    {
+      "key": "marmoset",
+      "name": "Marmoset Toolbag",
+      "category": "art",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "회사 라이선스 확인"
+      },
+      "install_type": "MANUAL",
+      "installer": {
+        "method": "manual"
+      },
+      "official_url": "https://marmoset.co/toolbag/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Marmoset Toolbag"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": true,
+        "note": "Marmoset 계정 라이선스"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "n/a",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "winget 공식 패키지 없음. 공식 사이트에서 설치"
+      }
+    },
+    {
+      "key": "krita",
+      "name": "Krita",
+      "category": "art",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": true,
+        "approval": "UNVERIFIED",
+        "note": "오픈소스(GPL). 회사 설치 허용 여부 확인"
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "KDE.Krita",
+        "source": "winget"
+      },
+      "official_url": "https://krita.org/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Krita"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "winstall.app에서 ID 확인",
+        "verified_ids": [
+          "KDE.Krita"
+        ]
+      }
+    },
+    {
       "key": "epic",
       "name": "Epic Games Launcher",
       "category": "ta",
@@ -1196,257 +1708,6 @@
         "silent_install": "untested",
         "checked_at": "2026-12-10",
         "note": "Epic Games Launcher에서 설치"
-      }
-    },
-    {
-      "key": "blender",
-      "name": "Blender",
-      "category": "ta",
-      "required": false,
-      "default_selected": {
-        "personal": false,
-        "company": false
-      },
-      "available": {
-        "personal": true
-      },
-      "company": {
-        "candidate": true,
-        "approval": "UNVERIFIED",
-        "note": ""
-      },
-      "install_type": "AUTO",
-      "installer": {
-        "method": "winget",
-        "winget_id": null,
-        "source": "winget"
-      },
-      "official_url": "https://www.blender.org/download/",
-      "detect": [
-        {
-          "type": "registry",
-          "name_regex": "^[Bb]lender"
-        }
-      ],
-      "requires_admin": true,
-      "post_install": [],
-      "license_login": {
-        "required": false,
-        "note": ""
-      },
-      "depends_on": [],
-      "verification": {
-        "package_query": "id_confirmed_via_mirror",
-        "silent_install": "untested",
-        "checked_at": "2026-12-10",
-        "note": "",
-        "verified_ids": [
-          "BlenderFoundation.Blender",
-          "BlenderFoundation.Blender.LTS.4.2",
-          "BlenderFoundation.Blender.LTS.4.5"
-        ]
-      },
-      "versions": {
-        "default": "latest",
-        "options": [
-          {
-            "key": "latest",
-            "label": "최신 버전",
-            "winget_id": "BlenderFoundation.Blender"
-          },
-          {
-            "key": "lts-4.5",
-            "label": "4.5 LTS",
-            "winget_id": "BlenderFoundation.Blender.LTS.4.5"
-          },
-          {
-            "key": "lts-4.2",
-            "label": "4.2 LTS",
-            "winget_id": "BlenderFoundation.Blender.LTS.4.2"
-          }
-        ]
-      }
-    },
-    {
-      "key": "creativecloud",
-      "name": "Adobe Creative Cloud",
-      "category": "ta",
-      "required": false,
-      "default_selected": {
-        "personal": false,
-        "company": false
-      },
-      "available": {
-        "personal": true
-      },
-      "company": {
-        "candidate": true,
-        "approval": "UNVERIFIED",
-        "note": "회사 Adobe 계정/배포 방식 확인"
-      },
-      "install_type": "SEMI_AUTO",
-      "installer": {
-        "method": "winget",
-        "winget_id": "Adobe.CreativeCloud",
-        "source": "winget"
-      },
-      "official_url": "https://www.adobe.com/creativecloud/desktop-app.html",
-      "detect": [
-        {
-          "type": "registry",
-          "name_regex": "^Adobe Creative Cloud$"
-        }
-      ],
-      "requires_admin": false,
-      "post_install": [
-        "Adobe 계정 로그인",
-        "Creative Cloud에서 Photoshop / Substance 3D 설치"
-      ],
-      "license_login": {
-        "required": true,
-        "note": "Adobe 구독/라이선스 필요"
-      },
-      "depends_on": [],
-      "verification": {
-        "package_query": "id_confirmed_via_mirror",
-        "silent_install": "untested",
-        "checked_at": "2026-12-10",
-        "note": "회사는 Adobe 배포 방식이 따로 있을 수 있음",
-        "verified_ids": [
-          "Adobe.CreativeCloud"
-        ]
-      }
-    },
-    {
-      "key": "photoshop",
-      "name": "Adobe Photoshop",
-      "category": "ta",
-      "required": false,
-      "default_selected": {
-        "personal": false,
-        "company": false
-      },
-      "available": {
-        "personal": true
-      },
-      "company": {
-        "candidate": true,
-        "approval": "UNVERIFIED",
-        "note": "회사 Adobe 라이선스 확인"
-      },
-      "install_type": "MANUAL",
-      "installer": {
-        "method": "manual"
-      },
-      "official_url": "https://www.adobe.com/products/photoshop.html",
-      "detect": [
-        {
-          "type": "registry",
-          "name_regex": "^Adobe Photoshop"
-        }
-      ],
-      "requires_admin": false,
-      "post_install": [],
-      "license_login": {
-        "required": true,
-        "note": "Adobe 구독"
-      },
-      "depends_on": [
-        "creativecloud"
-      ],
-      "verification": {
-        "package_query": "n/a",
-        "silent_install": "untested",
-        "checked_at": "2026-12-10",
-        "note": "Creative Cloud 앱에서 설치"
-      }
-    },
-    {
-      "key": "substance_painter",
-      "name": "Substance 3D Painter",
-      "category": "ta",
-      "required": false,
-      "default_selected": {
-        "personal": false,
-        "company": false
-      },
-      "available": {
-        "personal": true
-      },
-      "company": {
-        "candidate": true,
-        "approval": "UNVERIFIED",
-        "note": "회사 Adobe 라이선스 확인"
-      },
-      "install_type": "MANUAL",
-      "installer": {
-        "method": "manual"
-      },
-      "official_url": "https://www.adobe.com/products/substance3d/apps/painter.html",
-      "detect": [
-        {
-          "type": "registry",
-          "name_regex": "^Substance 3D Painter|^Adobe Substance 3D Painter"
-        }
-      ],
-      "requires_admin": false,
-      "post_install": [],
-      "license_login": {
-        "required": true,
-        "note": "Adobe 구독/라이선스"
-      },
-      "depends_on": [
-        "creativecloud"
-      ],
-      "verification": {
-        "package_query": "n/a",
-        "silent_install": "untested",
-        "checked_at": "2026-12-10",
-        "note": "Creative Cloud 앱에서 설치"
-      }
-    },
-    {
-      "key": "substance_designer",
-      "name": "Substance 3D Designer",
-      "category": "ta",
-      "required": false,
-      "default_selected": {
-        "personal": false,
-        "company": false
-      },
-      "available": {
-        "personal": true
-      },
-      "company": {
-        "candidate": true,
-        "approval": "UNVERIFIED",
-        "note": "회사 Adobe 라이선스 확인"
-      },
-      "install_type": "MANUAL",
-      "installer": {
-        "method": "manual"
-      },
-      "official_url": "https://www.adobe.com/products/substance3d/apps/designer.html",
-      "detect": [
-        {
-          "type": "registry",
-          "name_regex": "^Substance 3D Designer|^Adobe Substance 3D Designer"
-        }
-      ],
-      "requires_admin": false,
-      "post_install": [],
-      "license_login": {
-        "required": true,
-        "note": "Adobe 구독/라이선스"
-      },
-      "depends_on": [
-        "creativecloud"
-      ],
-      "verification": {
-        "package_query": "n/a",
-        "silent_install": "untested",
-        "checked_at": "2026-12-10",
-        "note": "Creative Cloud 앱에서 설치"
       }
     },
     {
