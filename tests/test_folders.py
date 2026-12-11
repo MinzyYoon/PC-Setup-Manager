@@ -84,3 +84,21 @@ def test_run_log_written_and_copied(tmp_path, config_dir, templates_dir):
     copied = logger.copy_to(tmp_path / "2026" / "00_PC_Setup" / "Logs")
     assert copied and copied.exists()
     assert logger.copy_to(tmp_path / "2026" / "00_PC_Setup" / "Logs") is None  # 두 번째는 덮어쓰지 않음
+
+
+def test_folder_target_without_year(tmp_path, config_dir, templates_dir):
+    import pytest
+
+    from pc_setup_manager.core.config import ConfigError
+    from pc_setup_manager.core.folder_manager import check_root_name
+
+    assert FolderTarget(tmp_path, 2026).year_root == tmp_path / "2026"
+    assert FolderTarget(tmp_path, 2026, "Workspace").year_root == tmp_path / "Workspace"
+    assert FolderTarget(tmp_path, 2026, "").year_root == tmp_path
+    plan = build_folder_plan(layouts.load_mode("personal", config_dir), FolderTarget(tmp_path, 2026, ""), templates_dir)
+    plan.refresh()
+    assert any(str(i.action.describe()).find("00_PC_Setup") >= 0 for i in plan.items)
+    for bad in ("a/b", "..", "CON", "x:y", "name."):
+        with pytest.raises(ConfigError):
+            check_root_name(bad)
+    assert check_root_name("  ") == ""

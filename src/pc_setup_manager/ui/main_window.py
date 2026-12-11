@@ -24,7 +24,7 @@ from ..core.actions import STATUS_LABEL, Check, Plan, Status
 from ..core.detection import Detection
 from ..core.drives import list_drives, suggest_work_drive
 from ..core.executor import Executor
-from ..core.folder_manager import FolderTarget, build_folder_plan, preview_rows
+from ..core.folder_manager import FolderTarget, build_folder_plan, check_root_name, preview_rows
 from ..core.installer import EnvInfo, InstallContext, append_install_report, build_install_plan
 from ..core import role_presets
 from ..core.preset import ProgramChoice, SetupPreset, default_preset_name, load_preset, save_preset
@@ -107,7 +107,18 @@ class MainWindow(QMainWindow):
         self.sp_year.setValue(datetime.now().year)
         self.sp_year.setSuffix(" 년")
         self.sp_year.valueChanged.connect(self.refresh_preview)
+        self.chk_year = QCheckBox("연도별 폴더")
+        self.chk_year.setToolTip("켜면 D:\\2026 처럼 연도 폴더 안에 만들고, 끄면 원하는 이름의 폴더(또는 드라이브 바로 아래)에 만듭니다.")
+        st = app_settings.load()
+        self.chk_year.setChecked(bool(st.get("use_year", True)))
+        self.chk_year.toggled.connect(self._on_year_toggled)
+        top.addWidget(self.chk_year)
         top.addWidget(self.sp_year)
+        self.ed_root = QLineEdit(str(st.get("root_name", "Workspace")))
+        self.ed_root.setPlaceholderText("폴더 이름 (비우면 드라이브 바로 아래)")
+        self.ed_root.setMaximumWidth(220)
+        self.ed_root.editingFinished.connect(self._on_root_name)
+        top.addWidget(self.ed_root)
         top.addStretch(1)
         v.addLayout(top)
 
@@ -298,6 +309,8 @@ class MainWindow(QMainWindow):
         self.lbl_env = QLabel("환경 확인 중…")
         self.statusBar().addPermanentWidget(self.lbl_env)
         self._on_test_toggled(False)
+        self.sp_year.setVisible(self.chk_year.isChecked())
+        self.ed_root.setVisible(not self.chk_year.isChecked())
 
     # --------------------------------------------------------------- info
     def _show_info(self, it) -> None:
@@ -426,12 +439,44 @@ class MainWindow(QMainWindow):
             self.chk_test.setChecked(True)
             self.refresh_preview()
 
+    def _root_name(self) -> str | None:
+        """None = 연도 폴더 사용. 이름이 잘못되면 ConfigError."""
+        if self.chk_year.isChecked():
+            return None
+        return check_root_name(self.ed_root.text())
+
+    def _root_invalid(self) -> bool:
+        try:
+            self._root_name()
+            return False
+        except cfg.ConfigError:
+            return True
+
+    def _on_year_toggled(self, on: bool) -> None:
+        self.sp_year.setVisible(on)
+        self.ed_root.setVisible(not on)
+        app_settings.save(use_year=on)
+        self.refresh_preview()
+
+    def _on_root_name(self) -> None:
+        try:
+            name = check_root_name(self.ed_root.text())
+        except cfg.ConfigError as e:
+            QMessageBox.warning(self, "폴더 이름", str(e)) if not getattr(self, "_headless", False) else None
+            return
+        app_settings.save(root_name=name)
+        self.refresh_preview()
+
     def target(self) -> FolderTarget | None:
+        try:
+            name = self._root_name()
+        except cfg.ConfigError:
+            return None
         if self.chk_test.isChecked():
             t = self.ed_test.text().strip()
-            return FolderTarget(Path(t), self.sp_year.value()) if t else None
+            return FolderTarget(Path(t), self.sp_year.value(), name) if t else None
         root = self.cb_drive.currentData()
-        return FolderTarget(Path(root), self.sp_year.value()) if root else None
+        return FolderTarget(Path(root), self.sp_year.value(), name) if root else None
 
     # ------------------------------------------------------------ folders
     def refresh_preview(self) -> None:
@@ -441,11 +486,13 @@ class MainWindow(QMainWindow):
         self.tree_folders.clear()
         if t is None:
             self.plan = None
-            self.lbl_target.setText("대상 경로를 선택하세요")
+            self.lbl_target.setText("폴더 이름을 확인하세요" if not self.chk_year.isChecked() and self.chk_test is not None
+                                    and self._root_invalid() else "대상 경로를 선택하세요")
             self.lbl_folder_sum.setText("")
             return
         tag = " [테스트 경로]" if self.chk_test.isChecked() else ""
-        self.lbl_target.setText(f"대상: <b>{t.year_root}</b>{tag}")
+        kind = "" if t.folder_name is None else (" [드라이브 바로 아래]" if t.folder_name == "" else "")
+        self.lbl_target.setText(f"대상: <b>{t.year_root}</b>{tag}{kind}")
         lib_path = app_settings.library_path() if self.mode == "personal" else None
         self.plan = build_folder_plan(self.modes[self.mode], t, self.templates_dir, lib_path)
         nodes: dict[str, QTreeWidgetItem] = {}
@@ -737,7 +784,8 @@ class MainWindow(QMainWindow):
             cb = self.version_combos.get(key)
             progs[key] = ProgramChoice(it.checkState(COL_NAME) == Qt.Checked, cb.currentData() if cb else None)
         return SetupPreset(mode=self.mode, drive=self.cb_drive.currentData(), year=self.sp_year.value(),
-                           test_root=self.ed_test.text() if self.chk_test.isChecked() else None, programs=progs)
+                           test_root=self.ed_test.text() if self.chk_test.isChecked() else None,
+                           use_year=self.chk_year.isChecked(), root_name=self.ed_root.text().strip(), programs=progs)
 
     def _preset_dir(self) -> Path:
         t = self.target()
@@ -777,6 +825,9 @@ class MainWindow(QMainWindow):
         self.sp_year.blockSignals(True)
         self.sp_year.setValue(preset.year)
         self.sp_year.blockSignals(False)
+        self.ed_root.setText(preset.root_name)
+        self.chk_year.setChecked(preset.use_year)
+        self._on_year_toggled(preset.use_year)
         if preset.test_root:
             self.ed_test.setText(preset.test_root)
             self.chk_test.setChecked(True)

@@ -12,17 +12,32 @@ from pathlib import Path
 
 from .. import __version__
 from .actions import Action, Check, CreateFile, CreateFolder, Plan
-from .layouts import ModeConfig
+from .config import ConfigError
+from .layouts import ModeConfig, _check_rel
+
+
+def check_root_name(name: str) -> str:
+    """연도 대신 쓸 최상위 폴더 이름 검증 (한 단계 폴더 이름만, 빈 값 = 드라이브 바로 아래)."""
+    name = name.strip()
+    if not name:
+        return ""
+    if "/" in name or "\\" in name:
+        raise ConfigError("최상위 폴더 이름에는 / 나 \\ 를 쓸 수 없습니다 (한 단계 이름만)")
+    return _check_rel("최상위 폴더 이름", name)
 
 
 @dataclass
 class FolderTarget:
     base: Path  # 드라이브 루트(예: D:\) 또는 테스트 경로
     year: int
+    folder_name: str | None = None  # None: 연도 폴더(2026), "": 드라이브 바로 아래, 그 외: 지정한 폴더 이름
 
     @property
     def year_root(self) -> Path:
-        return self.base / str(self.year)
+        """폴더 구조가 만들어지는 최상위 폴더 (이름은 호환을 위해 유지)."""
+        if self.folder_name is None:
+            return self.base / str(self.year)
+        return self.base / self.folder_name if self.folder_name else self.base
 
 
 def _render(template: str, ctx: dict) -> str:

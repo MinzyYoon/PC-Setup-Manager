@@ -23,6 +23,8 @@ class SetupPreset:
     drive: str | None = None  # 예: "D:\\"
     year: int = field(default_factory=lambda: datetime.now().year)
     test_root: str | None = None  # 테스트 경로를 쓴 경우
+    use_year: bool = True  # False면 연도 폴더 대신 root_name 폴더 사용
+    root_name: str = "Workspace"
     programs: dict[str, ProgramChoice] = field(default_factory=dict)
     saved_at: str = ""
     schema: int = PRESET_SCHEMA
@@ -40,7 +42,8 @@ class SetupPreset:
         progs = {k: ProgramChoice(bool(v.get("selected")), v.get("version"))
                  for k, v in d.get("programs", {}).items()}
         return cls(mode=d["mode"], drive=d.get("drive"), year=int(d.get("year", datetime.now().year)),
-                   test_root=d.get("test_root"), programs=progs, saved_at=d.get("saved_at", ""))
+                   test_root=d.get("test_root"), use_year=bool(d.get("use_year", True)),
+                   root_name=str(d.get("root_name", "Workspace")), programs=progs, saved_at=d.get("saved_at", ""))
 
 
 def save_preset(preset: SetupPreset, path: Path) -> Path:

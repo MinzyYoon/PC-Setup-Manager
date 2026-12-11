@@ -222,3 +222,24 @@ def test_winget_search_fills_id_and_verifies(app, monkeypatch):
     assert p["install_type"] == "AUTO" and p["installer"]["winget_id"] == "Igara.Aseprite"
     assert p["official_url"] == "https://www.aseprite.org/"
     assert "Igara.Aseprite" in p["verification"].get("verified_ids", [])
+
+
+def test_year_folder_toggle(app, tmp_path, config_dir, templates_dir):
+    from pc_setup_manager.core.preset import SetupPreset
+    from pc_setup_manager.ui.main_window import MainWindow
+
+    w = MainWindow(config_dir, templates_dir)
+    w._headless = True
+    w.chk_test.setChecked(True)
+    w.ed_test.setText(str(tmp_path))
+    w.refresh_preview()
+    assert w.target().year_root.name == str(w.sp_year.value())
+    w.ed_root.setText("Workspace")
+    w.chk_year.setChecked(False)
+    assert w.target().year_root == tmp_path / "Workspace" and w.sp_year.isHidden()
+    p = w.current_preset()
+    assert p.use_year is False and p.root_name == "Workspace"
+    w.ed_root.setText("a/b")
+    assert w.target() is None
+    w.apply_preset(SetupPreset(mode="personal", test_root=str(tmp_path)))
+    assert w.chk_year.isChecked()
