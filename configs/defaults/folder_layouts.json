@@ -6,8 +6,6 @@
       "folders": [
         "00_PC_Setup",
         "00_PC_Setup/Configs",
-        "00_PC_Setup/Scripts",
-        "00_PC_Setup/Templates",
         "00_PC_Setup/Logs",
         "00_PC_Setup/Release",
         "01_Work",
@@ -22,10 +20,7 @@
       ],
       "files": {
         "00_PC_Setup/README.md": "pc_setup/README.md",
-        "00_PC_Setup/INSTALL_LIST.md": "pc_setup/INSTALL_LIST.md",
-        "00_PC_Setup/WINDOWS_SETTINGS.md": "pc_setup/WINDOWS_SETTINGS.md",
-        "00_PC_Setup/DEV_SETTINGS.md": "pc_setup/DEV_SETTINGS.md",
-        "00_PC_Setup/CHANGELOG.md": "pc_setup/CHANGELOG.md"
+        "00_PC_Setup/INSTALL_LIST.md": "pc_setup/INSTALL_LIST.md"
       },
       "library": {
         "enabled": true,
@@ -38,8 +33,6 @@
       "folders": [
         "00_PC_Setup",
         "00_PC_Setup/Configs",
-        "00_PC_Setup/Scripts",
-        "00_PC_Setup/Templates",
         "00_PC_Setup/Logs",
         "00_PC_Setup/Release",
         "01_Work",
@@ -52,10 +45,7 @@
       ],
       "files": {
         "00_PC_Setup/README.md": "pc_setup/README.md",
-        "00_PC_Setup/INSTALL_LIST.md": "pc_setup/INSTALL_LIST.md",
-        "00_PC_Setup/WINDOWS_SETTINGS.md": "pc_setup/WINDOWS_SETTINGS.md",
-        "00_PC_Setup/DEV_SETTINGS.md": "pc_setup/DEV_SETTINGS.md",
-        "00_PC_Setup/CHANGELOG.md": "pc_setup/CHANGELOG.md"
+        "00_PC_Setup/INSTALL_LIST.md": "pc_setup/INSTALL_LIST.md"
       },
       "library": {
         "enabled": false,

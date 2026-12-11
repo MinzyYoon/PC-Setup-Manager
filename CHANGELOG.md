@@ -1,5 +1,11 @@
 # 변경 이력
 
+## [0.3.35] - 2026-12-11 · 00_PC_Setup 단순화
+
+### 변경
+- 00_PC_Setup에서 앱이 쓰지 않는 항목 제거: Scripts, Templates 폴더와 WINDOWS_SETTINGS.md, DEV_SETTINGS.md, CHANGELOG.md (새로 만들 때만 적용, 이미 만든 폴더·파일은 건드리지 않음)
+- 남는 것: Configs, Logs, Release, README.md, INSTALL_LIST.md (+ 세팅 후 ENVIRONMENT.json). README에 각 용도 설명
+
 ## [0.3.34] - 2026-12-11 · 전체 선택 / 전체 해제
 
 ### 추가

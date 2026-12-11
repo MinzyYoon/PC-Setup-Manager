@@ -9,8 +9,6 @@
       "folders": [
         "00_PC_Setup",
         "00_PC_Setup/Configs",
-        "00_PC_Setup/Scripts",
-        "00_PC_Setup/Templates",
         "00_PC_Setup/Logs",
         "00_PC_Setup/Release",
         "01_Work",
@@ -36,8 +34,6 @@
       "folders": [
         "00_PC_Setup",
         "00_PC_Setup/Configs",
-        "00_PC_Setup/Scripts",
-        "00_PC_Setup/Templates",
         "00_PC_Setup/Logs",
         "00_PC_Setup/Release",
         "01_Work",
@@ -53,8 +49,6 @@
       "folders": [
         "00_PC_Setup",
         "00_PC_Setup/Configs",
-        "00_PC_Setup/Scripts",
-        "00_PC_Setup/Templates",
         "00_PC_Setup/Logs",
         "00_PC_Setup/Release",
         "01_Work",
@@ -87,8 +81,6 @@
       "folders": [
         "00_PC_Setup",
         "00_PC_Setup/Configs",
-        "00_PC_Setup/Scripts",
-        "00_PC_Setup/Templates",
         "00_PC_Setup/Logs",
         "00_PC_Setup/Release",
         "01_Work",
@@ -120,8 +112,6 @@
       "folders": [
         "00_PC_Setup",
         "00_PC_Setup/Configs",
-        "00_PC_Setup/Scripts",
-        "00_PC_Setup/Templates",
         "00_PC_Setup/Logs",
         "00_PC_Setup/Release",
         "01_Work",
