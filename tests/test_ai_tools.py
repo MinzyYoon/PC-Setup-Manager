@@ -40,3 +40,8 @@ def test_fetch_rejects_bad_feed(mut):
 def test_fetch_requires_https():
     with pytest.raises(ConfigError):
         ai_tools.fetch("http://example.com/x.json", opener=lambda u: b"{}")
+
+
+def test_default_feed_url_is_https():
+    from pc_setup_manager.core.config import URL_RE
+    assert URL_RE.match(ai_tools.DEFAULT_FEED_URL)

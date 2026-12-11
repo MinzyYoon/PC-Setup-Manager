@@ -1,5 +1,11 @@
 # 변경 이력
 
+## [0.3.29] - 2026-12-11 · GitHub 공개 + 온라인 AI 목록 기본 연결
+
+### 변경
+- AI 도구 온라인 목록 기본 주소: 이 저장소의 `configs/defaults/ai_tools.json` (raw.githubusercontent.com). 설정에서 비우면 앱에 든 목록만 사용
+- README에 다운로드 안내
+
 ## [0.3.28] - 2026-12-11 · 로그 토글
 
 ### 변경

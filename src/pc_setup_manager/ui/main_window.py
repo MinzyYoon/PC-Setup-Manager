@@ -480,8 +480,8 @@ class MainWindow(QMainWindow):
         self.ai_tab_index = self.tabs.addTab(tab, "AI 도구")
         self.tabs.currentChanged.connect(self._on_tab_changed)
         self._fill_ai_tools()
-        url = str(app_settings.load().get("ai_feed_url", "") or "")
-        if url and not getattr(self, "_headless", False):
+        url = self.ai_feed_url()
+        if url and not getattr(self, "_headless", False) and not os.environ.get("PCSM_OFFLINE"):
             from .workers import AiFeedWorker
             w = AiFeedWorker(url)
             w.signals.done.connect(self._on_ai_feed)
@@ -521,7 +521,7 @@ class MainWindow(QMainWindow):
             return
         seen = app_settings.load().get("ai_seen")
         flt = self.cb_ai_filter.currentData()
-        url = str(app_settings.load().get("ai_feed_url", "") or "")
+        url = self.ai_feed_url()
         self.btn_ai_refresh.setVisible(bool(url))
         self.lbl_ai_src.setText(f"{c.source} · {c.updated_at} 기준 · {len(c.tools)}개")
         known = {p.key for p in self.catalog.programs}
@@ -579,8 +579,14 @@ class MainWindow(QMainWindow):
         self.tree_prog.setCurrentItem(it)
         self.tree_prog.scrollToItem(it)
 
+    def ai_feed_url(self) -> str:
+        """온라인 목록 주소. 설정에 없으면 기본(GitHub 공개 저장소), 빈 값이면 사용 안 함."""
+        from ..core import ai_tools
+        v = app_settings.load().get("ai_feed_url")
+        return ai_tools.DEFAULT_FEED_URL if v is None else str(v)
+
     def _set_ai_feed_url(self) -> None:
-        cur = str(app_settings.load().get("ai_feed_url", "") or "")
+        cur = self.ai_feed_url()
         url, ok = QInputDialog.getText(self, "AI 도구 온라인 목록",
                                        "목록 파일(ai_tools.json) 주소 (https://…, 비우면 앱에 든 목록만 사용):", text=cur)
         if not ok:
@@ -597,7 +603,7 @@ class MainWindow(QMainWindow):
 
     def _refresh_ai_feed(self) -> None:
         from ..core import ai_tools
-        url = str(app_settings.load().get("ai_feed_url", "") or "")
+        url = self.ai_feed_url()
         try:
             self.ai_catalog = ai_tools.fetch(url)
             self.append_log(f"AI 도구 온라인 목록 갱신: {self.ai_catalog.updated_at}")

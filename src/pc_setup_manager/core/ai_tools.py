@@ -19,6 +19,7 @@ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 ROLES = {"artist": "아티스트", "ta": "TA", "developer": "개발자"}
 MAX_BYTES = 512 * 1024
 CACHE_FILE = "ai_tools.json"
+DEFAULT_FEED_URL = "https://raw.githubusercontent.com/MinzyYoon/pc-setup-manager/main/configs/defaults/ai_tools.json"
 
 
 @dataclass

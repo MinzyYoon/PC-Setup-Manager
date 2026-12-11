@@ -2,7 +2,15 @@
 
 개인 PC와 회사 PC에 같은 작업 폴더 구조를 만들고, 필요한 프로그램을 골라 설치하는 Windows 도구입니다.
 
-현재 버전: **0.3.0** (GUI·폴더 생성, 설치 자동화, 프로그램 관리, 폴더 구조 관리, 앱 보관). Windows 실기 확인 대기 중.
+## 다운로드
+
+[Releases](https://github.com/MinzyYoon/pc-setup-manager/releases)에서 `PC_Setup_Portable_vX.Y.Z.zip`을 받아 **압축을 푼 뒤** `PC_Setup.exe`를 실행하세요. Python 설치는 필요 없습니다.
+코드 서명이 없어 처음 실행할 때 "Windows의 PC 보호" 창이 뜨면 **추가 정보 > 실행**을 누르세요.
+
+주요 기능: 폴더 구조 생성(프리셋), winget 프로그램 선택 설치(역할 프리셋, 설치 위치, 예상 용량, 최신 여부 확인), AI 도구 탭, AI 연동 파일(AGENTS.md / CLAUDE.md / ENVIRONMENT.json).
+변경 내역: [CHANGELOG.md](CHANGELOG.md)
+
+AI 도구 탭의 온라인 목록은 이 저장소의 `configs/defaults/ai_tools.json`을 읽습니다. 이 파일을 고치면 모든 사용자의 앱에 반영됩니다.
 
 요구사항별 구현 여부: `docs/REQUIREMENTS_CHECK.md`
 

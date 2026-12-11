@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / "src"))
 def isolated_user_dir(tmp_path, monkeypatch):
     d = tmp_path / "userdata"
     monkeypatch.setenv("PCSM_CONFIG_HOME", str(d))
+    monkeypatch.setenv("PCSM_OFFLINE", "1")  # 테스트 중에는 온라인 목록을 내려받지 않음
     return d
 
 
