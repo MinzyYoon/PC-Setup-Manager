@@ -253,6 +253,11 @@ class MainWindow(QMainWindow):
         self.btn_launch.setToolTip("설치된 프로그램을 실행합니다")
         self.btn_launch.clicked.connect(self._launch_selected)
         il.addWidget(self.btn_launch)
+        self.btn_guide = QPushButton("설치 후 할 일")
+        self.btn_guide.setVisible(False)
+        self.btn_guide.setToolTip("설치한 다음 해야 할 일을 단계별로 보여줘요")
+        self.btn_guide.clicked.connect(lambda: getattr(self, "_info_key", None) and self.show_guide(self._info_key))
+        il.addWidget(self.btn_guide)
         self.btn_site = QPushButton("공식 사이트 열기")
         self.btn_site.setEnabled(False)
         self.btn_site.clicked.connect(self._open_site)
@@ -448,8 +453,10 @@ class MainWindow(QMainWindow):
             self._info_url = ""
             self.btn_site.setEnabled(False)
             self.btn_launch.setVisible(False)
+            self.btn_guide.setVisible(False)
             return
         self._info_key = p.key
+        self.btn_guide.setVisible(self.guide_steps(p.key) > 0)
         d = self.detections.get(p.key)
         self.btn_launch.setVisible(bool(d and d.installed))  # 설치된 프로그램에만 표시
         from html import escape
@@ -703,9 +710,46 @@ class MainWindow(QMainWindow):
             if d and d.path:
                 folder = Path(d.path) if Path(d.path).is_dir() else Path(d.path).parent
                 acts.append(("설치 폴더 열기", lambda f=folder: QDesktopServices.openUrl(QUrl.fromLocalFile(str(f)))))
+        if self.guide_steps(key):
+            acts.append(("설치 후 할 일 보기", lambda: self.show_guide(key)))
         if p.official_url.startswith("https://"):
             acts.append(("공식 사이트 열기", lambda u=p.official_url: QDesktopServices.openUrl(QUrl(u))))
         return acts
+
+    # ------------------------------------------------------------ 설치 후 할 일
+    def _guide_data(self) -> dict:
+        if getattr(self, "_guides_cache", None) is None:
+            from ..core import guides
+            self._guides_cache = guides.load_guides()
+        return self._guides_cache
+
+    def guide_steps(self, key: str) -> int:
+        """설치 후 할 일 단계 수 (guides.json 안내 또는 post_install). 없으면 0."""
+        from ..core import guides
+        try:
+            p = self.catalog.by_key(key)
+        except KeyError:
+            return 0
+        if not guides.has_steps(p, self._guide_data()):
+            return 0
+        t = self.target()
+        return len(guides.build_guide(p, t.year_root if t else None, self._guide_data()).steps)
+
+    def show_guide(self, key: str):
+        from ..core import elevation, guides
+        from .dialogs import GuideDialog
+        try:
+            p = self.catalog.by_key(key)
+        except KeyError:
+            return None
+        t = self.target()
+        g = guides.build_guide(p, t.year_root if t else None, self._guide_data())
+        dlg = GuideDialog(g, launcher=self.launch_program, elevated=elevation.is_elevated(), parent=self)
+        dlg.setAttribute(Qt.WA_DeleteOnClose, True)
+        self._guide_dlg = dlg
+        if not getattr(self, "_headless", False):
+            dlg.show()
+        return dlg
 
     def _prog_context_menu(self, pos) -> None:
         it = self.tree_prog.itemAt(pos)
@@ -1789,7 +1833,8 @@ class MainWindow(QMainWindow):
         for r in skipped:
             d = self.detections.get(r["key"])
             r.update(status=Status.ALREADY_EXISTS.value, version=d.version if d else "", path=d.path if d else "")
-        dlg = InstallDialog(rows, skipped, on_stop=self._stop, launcher=self.launch_program, parent=self)
+        dlg = InstallDialog(rows, skipped, on_stop=self._stop, launcher=self.launch_program, parent=self,
+                            guide_opener=self.show_guide, guide_count=self.guide_steps)
         self._progress_dlg = dlg
         winget_mod.progress_hook = self._progress_bridge.progress.emit
         if todo and not getattr(self, "_headless", False):
@@ -1854,6 +1899,7 @@ class MainWindow(QMainWindow):
             try:
                 d = json.loads(self.last_result_path().read_text(encoding="utf-8"))
                 dlg = InstallDialog(d["rows"], launcher=self.launch_program, parent=self,
+                                    guide_opener=self.show_guide, guide_count=self.guide_steps,
                                     finished_at=d.get("finished_at", ""))
             except (OSError, ValueError, KeyError):
                 if not getattr(self, "_headless", False):
@@ -2081,7 +2127,8 @@ class MainWindow(QMainWindow):
         dlg = getattr(self, "_progress_dlg", None)
         prog = [i for i in ip.items if i.result]
         if dlg is None:
-            dlg = InstallDialog([], launcher=self.launch_program, parent=self)
+            dlg = InstallDialog([], launcher=self.launch_program, parent=self,
+                            guide_opener=self.show_guide, guide_count=self.guide_steps)
             self._progress_dlg = dlg
         done_keys = {r["key"] for r in dlg.rows}
         dlg.skipped = [result_row(i) for i in prog if i.action.program.key not in done_keys]

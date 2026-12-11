@@ -255,9 +255,10 @@ class InstallDialog(QDialog):
     - 저장된 결과(rows)로 다시 열 수도 있다 (view_only)."""
 
     def __init__(self, rows: list[dict], skipped: list[dict] | None = None, on_stop=None, launcher=None,
-                 parent=None, finished_at: str = ""):
+                 parent=None, finished_at: str = "", guide_opener=None, guide_count=None):
         super().__init__(parent)
         self.setWindowTitle("설치")
+        self.guide_opener, self.guide_count = guide_opener, guide_count
         self.setModal(False)
         self.resize(620, 600)
         self.launcher, self.on_retry = launcher, None
@@ -471,11 +472,161 @@ class InstallDialog(QDialog):
 
     def _add_action(self, i: int, r: dict) -> None:
         st = r["status"]
+        btns: list[QPushButton] = []
+        ok = st in (Status.SUCCESS.value, Status.NEEDS_SETUP.value)
+        n = self.guide_count(r["key"]) if (self.guide_opener and self.guide_count and ok) else 0
+        if n:
+            g = QPushButton(f"할 일 {n}단계")
+            g.setObjectName("guide")
+            g.setToolTip("설치 후 할 일을 단계별로 보여줘요 (사이트 열기·명령 복사·터미널 열기 버튼 포함)")
+            g.clicked.connect(lambda _=False, k=r["key"]: self.guide_opener(k))
+            btns.append(g)
         if st == Status.MANUAL_REQUIRED.value and r.get("url"):
             b = QPushButton("공식 페이지")
             b.clicked.connect(lambda _=False, u=r["url"]: open_url(u))
-            self.table.setCellWidget(i, C_ACT, b)
+            btns.append(b)
         elif self.launcher and st in (Status.SUCCESS.value, Status.ALREADY_EXISTS.value, Status.NEEDS_SETUP.value):
             b = QPushButton("실행")
             b.clicked.connect(lambda _=False, k=r["key"]: self.launcher(k))
-            self.table.setCellWidget(i, C_ACT, b)
+            btns.append(b)
+        if not btns:
+            return
+        box = QWidget()
+        bl = QHBoxLayout(box)
+        bl.setContentsMargins(2, 0, 2, 0)
+        bl.setSpacing(4)
+        bl.addStretch(1)
+        for b in btns:
+            bl.addWidget(b)
+        self.table.setCellWidget(i, C_ACT, box)
+
+
+# ----------------------------------------------------------------------------- 설치 후 할 일 안내
+class GuideDialog(QDialog):
+    """설치 후 할 일을 번호 붙은 단계로 보여준다. 단계마다 체크(기억됨)와 동작 버튼(사이트 열기·복사·터미널·실행).
+    명령은 앱이 대신 실행하지 않고 복사만 한다."""
+
+    def __init__(self, guide, launcher=None, elevated: bool | None = None, parent=None):
+        from PySide6.QtCore import QTimer, QUrl
+        from PySide6.QtGui import QDesktopServices
+        from PySide6.QtWidgets import QCheckBox, QFrame, QScrollArea
+        from ..core import guides as g
+        super().__init__(parent)
+        self.guide, self.launcher = guide, launcher
+        self._g, self._QTimer, self._QUrl, self._QDS = g, QTimer, QUrl, QDesktopServices
+        self.setWindowTitle(f"설치 후 할 일 · {guide.name}")
+        self.resize(560, 520)
+        self.done = g.load_done(guide.key)
+        lay = QVBoxLayout(self)
+        self.head = QLabel()
+        lay.addWidget(self.head)
+        if elevated:
+            warn = QLabel("앱이 관리자 권한으로 실행 중이에요. 여기서 연 터미널도 관리자 권한이 되니, "
+                          "Claude Code처럼 내 계정에 설치하는 도구는 시작 메뉴에서 일반 터미널을 열어 쓰는 게 좋아요.")
+            warn.setWordWrap(True)
+            warn.setStyleSheet("color:#d97706;")
+            lay.addWidget(warn)
+        area = QScrollArea()
+        area.setWidgetResizable(True)
+        area.setFrameShape(QFrame.NoFrame)
+        body = QWidget()
+        bl = QVBoxLayout(body)
+        bl.setContentsMargins(0, 0, 0, 0)
+        bl.setSpacing(8)
+        self.checks: list = []
+        self.buttons: list = []
+        for i, st in enumerate(guide.steps):
+            card = QFrame()
+            card.setObjectName("card")
+            cl = QHBoxLayout(card)
+            cl.setContentsMargins(12, 8, 12, 8)
+            chk = QCheckBox()
+            chk.setChecked(i in self.done)
+            chk.toggled.connect(lambda on, i=i: self._toggle(i, on))
+            cl.addWidget(chk, 0, Qt.AlignTop)
+            txt = f"<b>{i + 1}. {_esc(st.text)}</b>"
+            if st.detail:
+                txt += f"<br><span style='color:#8b93a1'>{_esc(st.detail)}</span>"
+            if st.action and st.action["type"] == "copy":
+                txt += f"<br><code style='background:rgba(127,127,127,0.15)'>&nbsp;{_esc(st.action['value'])}&nbsp;</code>"
+            lbl = QLabel(txt)
+            lbl.setWordWrap(True)
+            lbl.setTextFormat(Qt.RichText)
+            lbl.setTextInteractionFlags(Qt.TextSelectableByMouse)
+            cl.addWidget(lbl, 1)
+            btn = None
+            if st.action and not (st.action["type"] == "launch" and launcher is None):
+                btn = QPushButton(st.action.get("label") or "열기")
+                btn.setToolTip(self._tip(st.action))
+                btn.clicked.connect(lambda _=False, a=st.action, i=i: self.run_action(i, a))
+                cl.addWidget(btn, 0, Qt.AlignTop)
+            self.checks.append(chk)
+            self.buttons.append(btn)
+            bl.addWidget(card)
+        bl.addStretch(1)
+        area.setWidget(body)
+        lay.addWidget(area, 1)
+        self.msg = QLabel("체크 표시는 기억돼요. 명령은 앱이 대신 실행하지 않고 복사만 해 드려요.")
+        self.msg.setWordWrap(True)
+        self.msg.setStyleSheet("color: gray;")
+        lay.addWidget(self.msg)
+        bb = QDialogButtonBox()
+        reset = bb.addButton("체크 모두 해제", QDialogButtonBox.ResetRole)
+        reset.clicked.connect(lambda: [c.setChecked(False) for c in self.checks])
+        bb.addButton("닫기", QDialogButtonBox.RejectRole)
+        bb.rejected.connect(self.reject)
+        lay.addWidget(bb)
+        self._update_head()
+
+    @staticmethod
+    def _tip(a: dict) -> str:
+        return {"url": f"브라우저로 열기: {a['value']}", "copy": f"클립보드에 복사: {a['value']}",
+                "terminal": f"이 폴더에서 새 터미널 창 열기 (명령은 실행하지 않음): {a['value']}",
+                "folder": f"탐색기로 열기: {a['value']}", "launch": "설치된 프로그램 실행"}.get(a["type"], "")
+
+    def _toggle(self, i: int, on: bool) -> None:
+        (self.done.add if on else self.done.discard)(i)
+        try:
+            self._g.save_done(self.guide.key, self.done)
+        except OSError:
+            pass
+        self._update_head()
+
+    def _update_head(self) -> None:
+        n, d = len(self.guide.steps), len(self.done & set(range(len(self.guide.steps))))
+        mark = "  <span style='color:#16a34a'>✔ 모두 끝</span>" if n and d == n else ""
+        self.head.setText(f"<b>{_esc(self.guide.name)}</b> 설치 후 할 일 · {d} / {n}{mark}")
+
+    def run_action(self, i: int, a: dict) -> str:
+        t, v = a["type"], a.get("value", "")
+        btn = self.buttons[i] if i < len(self.buttons) else None
+        if t == "url" and v.startswith("https://"):
+            self._QDS.openUrl(self._QUrl(v))
+            msg = f"브라우저에서 열었어요: {v}"
+        elif t == "copy":
+            QGuiApplication.clipboard().setText(v)
+            msg = f"복사했어요: {v}  (터미널이나 입력 칸에 Ctrl+V로 붙여 넣으세요)"
+            if btn is not None:
+                old = btn.text()
+                btn.setText("복사됨 ✔")
+                self._QTimer.singleShot(1500, lambda b=btn, o=old: b.setText(o))
+        elif t == "folder":
+            from pathlib import Path
+            ok = Path(v).is_dir() and self._QDS.openUrl(self._QUrl.fromLocalFile(v))
+            msg = f"폴더를 열었어요: {v}" if ok else f"폴더가 아직 없어요: {v}"
+        elif t == "terminal":
+            from pathlib import Path
+            ok = self._g.open_terminal(Path(v))
+            msg = (f"터미널을 열었어요: {v}" if ok else
+                   f"터미널을 열지 못했어요. 시작 메뉴에서 'Terminal'을 열고 cd \"{v}\" 로 이동해 주세요.")
+        elif t == "launch" and self.launcher:
+            msg = self.launcher(self.guide.key) or ""
+        else:
+            msg = ""
+        self.msg.setText(msg)
+        return msg
+
+
+def _esc(s: str) -> str:
+    from html import escape
+    return escape(str(s))

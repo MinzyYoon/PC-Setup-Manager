@@ -1,5 +1,13 @@
 # 변경 이력
 
+## [0.3.48] - 2026-12-11 · 설치 후 할 일 단계별 안내
+
+### 추가
+- 설치 후 할 일 안내 창: 번호 붙은 단계 + 체크(기억됨, %APPDATA%\PCSetupManager\guide_done.json) + 단계별 버튼(사이트 열기 / 명령 복사 / 폴더에서 터미널 열기 / 실행 / 폴더 열기)
+- 안내 데이터 configs/defaults/guides.json (Claude Code, Cursor, Git, Git LFS, GitHub Desktop, Visual Studio, Epic, Unreal, Chrome, OBS, ShareX, Creative Cloud, Python, Copilot, Codex CLI, VS Code). 안내가 없는 프로그램은 '실행 → post_install → 공식 사이트' 단계로 자동 구성
+- 여는 곳: 설치 창 '할 일 N단계' 버튼, 정보 카드 '설치 후 할 일', 목록 오른쪽 클릭 '설치 후 할 일 보기'
+- 명령은 앱이 대신 실행하지 않고 복사만 함. 터미널은 폴더에서 창만 열고, url은 https만 허용
+
 ## [0.3.47] - 2026-12-11 · 설치 감지 정확도
 
 ### 수정

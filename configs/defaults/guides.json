@@ -1,0 +1,414 @@
+{
+  "schema_version": 1,
+  "note": "설치 후 할 일 단계별 안내. 동작(action)은 url(https만)·copy(복사)·terminal(폴더에서 터미널 열기, 명령 실행 안 함)·launch(프로그램 실행)·folder(폴더 열기)만 지원. {root} {projects} {downloads} {captures} {recordings}는 현재 폴더 위치로 바뀜.",
+  "guides": {
+    "claudecode": [
+      {
+        "text": "관리자 권한이 아닌 일반 터미널을 열어요",
+        "detail": "프로젝트 폴더에서 열리게 해 두었어요. Claude Code는 터미널을 연 폴더를 기준으로 작업해요.",
+        "action": {
+          "type": "terminal",
+          "value": "{projects}",
+          "label": "터미널 열기"
+        }
+      },
+      {
+        "text": "터미널에 claude 를 입력하고 Enter",
+        "detail": "처음 실행하면 로그인 방법을 물어봐요.",
+        "action": {
+          "type": "copy",
+          "value": "claude",
+          "label": "복사"
+        }
+      },
+      {
+        "text": "브라우저가 열리면 Claude 계정으로 로그인",
+        "detail": "Claude Pro/Max 구독 계정이나 Anthropic Console(API) 계정 중 하나를 고르면 돼요. 로그인 후 터미널로 돌아오면 바로 쓸 수 있어요."
+      },
+      {
+        "text": "최상위 폴더의 CLAUDE.md 확인",
+        "detail": "PC Setup Manager가 만든 CLAUDE.md와 ENVIRONMENT.json에 이 PC의 폴더 구조와 설치된 도구가 적혀 있어서, Claude Code가 환경을 알고 작업해요.",
+        "action": {
+          "type": "folder",
+          "value": "{root}",
+          "label": "폴더 열기"
+        }
+      },
+      {
+        "text": "사용법 문서 보기",
+        "action": {
+          "type": "url",
+          "value": "https://code.claude.com/docs",
+          "label": "문서 열기"
+        }
+      }
+    ],
+    "cursor": [
+      {
+        "text": "Cursor 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "Sign in 으로 Cursor 계정 로그인",
+        "detail": "Google·GitHub 계정으로도 가입할 수 있어요. 무료 플랜으로 시작해도 돼요."
+      },
+      {
+        "text": "VS Code 설정 가져오기 (선택)",
+        "detail": "처음 실행할 때 'Import VS Code settings'를 고르면 확장·단축키·테마를 그대로 가져와요."
+      },
+      {
+        "text": "프로젝트 폴더 열기",
+        "detail": "File > Open Folder로 작업할 폴더를 열어요.",
+        "action": {
+          "type": "folder",
+          "value": "{projects}",
+          "label": "폴더 열기"
+        }
+      }
+    ],
+    "git": [
+      {
+        "text": "터미널 열기",
+        "action": {
+          "type": "terminal",
+          "value": "{root}",
+          "label": "터미널 열기"
+        }
+      },
+      {
+        "text": "이름 등록 (커밋에 표시될 이름)",
+        "detail": "따옴표 안을 내 이름이나 GitHub 아이디로 바꿔서 실행해요.",
+        "action": {
+          "type": "copy",
+          "value": "git config --global user.name \"내 이름\"",
+          "label": "복사"
+        }
+      },
+      {
+        "text": "이메일 등록",
+        "detail": "GitHub 계정 이메일을 써요. 이메일을 공개하기 싫으면 GitHub의 noreply 이메일을 써도 돼요.",
+        "action": {
+          "type": "copy",
+          "value": "git config --global user.email \"me@example.com\"",
+          "label": "복사"
+        }
+      },
+      {
+        "text": "GitHub noreply 이메일 확인 (선택)",
+        "detail": "Settings > Emails 에서 '...@users.noreply.github.com' 주소를 볼 수 있어요.",
+        "action": {
+          "type": "url",
+          "value": "https://github.com/settings/emails",
+          "label": "열기"
+        }
+      },
+      {
+        "text": "잘 들어갔는지 확인",
+        "detail": "user.name, user.email 두 줄이 보이면 끝이에요. 회사 PC는 기존 값이 있는지 먼저 확인하세요.",
+        "action": {
+          "type": "copy",
+          "value": "git config --global --list",
+          "label": "복사"
+        }
+      }
+    ],
+    "gitlfs": [
+      {
+        "text": "터미널 열기",
+        "action": {
+          "type": "terminal",
+          "value": "{root}",
+          "label": "터미널 열기"
+        }
+      },
+      {
+        "text": "Git LFS 켜기 (PC에서 처음 한 번)",
+        "detail": "'Git LFS initialized.'가 나오면 끝이에요.",
+        "action": {
+          "type": "copy",
+          "value": "git lfs install",
+          "label": "복사"
+        }
+      },
+      {
+        "text": "언리얼 프로젝트에서 큰 파일 추적 (프로젝트마다)",
+        "detail": "프로젝트 폴더에서 실행하면 .gitattributes에 기록돼요.",
+        "action": {
+          "type": "copy",
+          "value": "git lfs track \"*.uasset\" \"*.umap\"",
+          "label": "복사"
+        }
+      }
+    ],
+    "githubdesktop": [
+      {
+        "text": "GitHub Desktop 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "Sign in to GitHub.com",
+        "detail": "브라우저가 열리면 GitHub에 로그인하고 'Authorize desktop'을 눌러요 (비밀번호를 앱에 입력하지 않는 공식 인증 방식)."
+      },
+      {
+        "text": "Git 이름·이메일 확인",
+        "detail": "File > Options > Git 에서 이름과 이메일이 맞는지 확인해요."
+      },
+      {
+        "text": "저장소 위치를 프로젝트 폴더로",
+        "detail": "Clone 할 때 Local path를 프로젝트 폴더 아래로 지정하면 정리가 쉬워요.",
+        "action": {
+          "type": "folder",
+          "value": "{projects}",
+          "label": "폴더 열기"
+        }
+      }
+    ],
+    "visualstudio": [
+      {
+        "text": "Visual Studio Installer 열기",
+        "detail": "시작 메뉴에서 'Visual Studio Installer'를 열고 Visual Studio 2022 옆의 '수정'을 눌러요."
+      },
+      {
+        "text": "워크로드 체크",
+        "detail": "'C++를 사용한 게임 개발'과 'C++를 사용한 데스크톱 개발'을 체크해요."
+      },
+      {
+        "text": "개별 구성 요소 확인",
+        "detail": "오른쪽 설치 세부 정보에서 Windows 10/11 SDK와 .NET 관련 항목이 포함됐는지, 언리얼 문서의 권장 목록과 비교해요.",
+        "action": {
+          "type": "url",
+          "value": "https://dev.epicgames.com/documentation/en-us/unreal-engine/setting-up-visual-studio-development-environment-for-cplusplus-projects-in-unreal-engine",
+          "label": "언리얼 권장 설정"
+        }
+      },
+      {
+        "text": "Microsoft 계정 로그인",
+        "detail": "Community는 무료지만 로그인해 두어야 30일 후에도 계속 쓸 수 있어요.",
+        "action": {
+          "type": "launch",
+          "label": "Visual Studio 실행"
+        }
+      }
+    ],
+    "epic": [
+      {
+        "text": "Epic Games Launcher 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "Epic 계정 로그인"
+      },
+      {
+        "text": "언리얼 엔진 설치",
+        "detail": "왼쪽 '언리얼 엔진' > '라이브러리' > 엔진 버전 옆 '+' > 버전 고르고 '설치'. 설치 위치는 여유 공간이 큰 드라이브(SSD)로 바꾸는 걸 추천해요 (약 60GB)."
+      },
+      {
+        "text": "설치 옵션에서 필요 없는 플랫폼 빼기",
+        "detail": "버전 옆 ▾ > 옵션에서 Android·iOS 등 안 쓰는 대상 플랫폼을 빼면 용량을 크게 줄일 수 있어요."
+      }
+    ],
+    "unreal": [
+      {
+        "text": "Epic Games Launcher에서 설치",
+        "detail": "언리얼 엔진은 Epic Games Launcher의 '라이브러리'에서 버전을 골라 설치해요.",
+        "action": {
+          "type": "url",
+          "value": "https://www.unrealengine.com/download",
+          "label": "다운로드 안내"
+        }
+      },
+      {
+        "text": "Visual Studio 준비",
+        "detail": "C++ 프로젝트를 만들 거라면 Visual Studio 워크로드를 먼저 확인해요 (Visual Studio Community의 할 일 참고)."
+      },
+      {
+        "text": "Unreal Insights 위치",
+        "detail": "엔진 폴더의 Engine/Binaries/Win64/UnrealInsights.exe 로 실행해요. 따로 설치할 필요 없어요."
+      },
+      {
+        "text": "회사 PC라면",
+        "detail": "사내 엔진·커스텀 빌드를 쓰는지 먼저 확인하세요."
+      }
+    ],
+    "chrome": [
+      {
+        "text": "다운로드 폴더 경로 복사",
+        "action": {
+          "type": "copy",
+          "value": "{downloads}",
+          "label": "경로 복사"
+        }
+      },
+      {
+        "text": "Chrome 다운로드 설정 열기",
+        "detail": "Chrome 주소창에 붙여 넣고 Enter (보안상 앱에서 바로 열 수 없어요).",
+        "action": {
+          "type": "copy",
+          "value": "chrome://settings/downloads",
+          "label": "주소 복사"
+        }
+      },
+      {
+        "text": "'위치' 옆 '변경'을 눌러 복사한 경로로 지정",
+        "detail": "'다운로드 전에 각 파일의 저장 위치 확인'은 취향대로 켜요."
+      }
+    ],
+    "obs": [
+      {
+        "text": "녹화 폴더 경로 복사",
+        "action": {
+          "type": "copy",
+          "value": "{recordings}",
+          "label": "경로 복사"
+        }
+      },
+      {
+        "text": "OBS 실행 → 설정 > 출력 > 녹화 경로에 붙여넣기",
+        "action": {
+          "type": "launch",
+          "label": "OBS 실행"
+        }
+      }
+    ],
+    "sharex": [
+      {
+        "text": "캡처 폴더 경로 복사",
+        "action": {
+          "type": "copy",
+          "value": "{captures}",
+          "label": "경로 복사"
+        }
+      },
+      {
+        "text": "ShareX 실행 → 작업 설정 > 경로 > 스크린샷 폴더에 붙여넣기",
+        "action": {
+          "type": "launch",
+          "label": "ShareX 실행"
+        }
+      }
+    ],
+    "creativecloud": [
+      {
+        "text": "Creative Cloud 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "Adobe 계정 로그인",
+        "detail": "회사 라이선스라면 회사 계정(Enterprise ID)으로 로그인해요."
+      },
+      {
+        "text": "필요한 앱 설치",
+        "detail": "'앱' 탭에서 Photoshop, Substance 3D Painter/Designer 등을 '설치'. 설정 > 앱 > 설치 위치에서 드라이브를 바꿀 수 있어요."
+      }
+    ],
+    "python": [
+      {
+        "text": "터미널 열기",
+        "action": {
+          "type": "terminal",
+          "value": "{root}",
+          "label": "터미널 열기"
+        }
+      },
+      {
+        "text": "Python 확인",
+        "detail": "'Python 3.x' 가 나오면 정상이에요.",
+        "action": {
+          "type": "copy",
+          "value": "python --version",
+          "label": "복사"
+        }
+      },
+      {
+        "text": "pip 확인",
+        "detail": "버전이 나오면 패키지를 설치할 수 있어요.",
+        "action": {
+          "type": "copy",
+          "value": "python -m pip --version",
+          "label": "복사"
+        }
+      },
+      {
+        "text": "안 나오면",
+        "detail": "터미널을 새로 열어 보세요. 그래도 안 되면 Windows 설정 > 앱 > 고급 앱 설정 > 앱 실행 별칭에서 'python.exe' 별칭을 꺼요."
+      }
+    ],
+    "copilot": [
+      {
+        "text": "VS Code 실행",
+        "action": {
+          "type": "launch",
+          "label": "VS Code 실행"
+        }
+      },
+      {
+        "text": "GitHub 로그인",
+        "detail": "왼쪽 아래 계정 아이콘 > 'GitHub로 로그인하여 GitHub Copilot 사용'을 눌러 브라우저에서 승인해요."
+      },
+      {
+        "text": "Copilot 플랜 확인",
+        "detail": "무료(Copilot Free) 또는 구독 상태를 확인해요.",
+        "action": {
+          "type": "url",
+          "value": "https://github.com/settings/copilot",
+          "label": "열기"
+        }
+      }
+    ],
+    "codex_cli": [
+      {
+        "text": "일반 터미널 열기",
+        "action": {
+          "type": "terminal",
+          "value": "{projects}",
+          "label": "터미널 열기"
+        }
+      },
+      {
+        "text": "codex 입력 후 Enter",
+        "action": {
+          "type": "copy",
+          "value": "codex",
+          "label": "복사"
+        }
+      },
+      {
+        "text": "ChatGPT 계정으로 로그인",
+        "detail": "'Sign in with ChatGPT'를 고르면 브라우저에서 로그인해요. API 키를 쓸 수도 있어요."
+      }
+    ],
+    "vscode": [
+      {
+        "text": "VS Code 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "설정 동기화 켜기 (선택)",
+        "detail": "왼쪽 아래 계정 아이콘 > '설정 동기화 켜기'로 GitHub/Microsoft 계정에 확장·설정을 백업해요."
+      },
+      {
+        "text": "프로젝트 폴더 열기",
+        "action": {
+          "type": "folder",
+          "value": "{projects}",
+          "label": "폴더 열기"
+        }
+      }
+    ]
+  }
+}
