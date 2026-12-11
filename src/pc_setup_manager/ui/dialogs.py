@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections import Counter
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QPointF, QSize, Qt
 from PySide6.QtGui import QBrush, QColor, QGuiApplication
 from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QHeaderView, QLabel, QProgressBar, QPushButton,
                                QTableWidget, QTableWidgetItem, QTreeWidget, QTreeWidgetItem,
@@ -207,11 +207,34 @@ class SelectionDialog(QDialog):
 
 # ----------------------------------------------------------------------------- 설치 창 (진행 + 결과)
 STATE_TEXT = {"wait": ("대기", "#8a8f98"), "run": ("설치 중", "#2f7de1")}
-DONE_TEXT = {Status.SUCCESS: ("✔ 완료", "#16a34a"), Status.NEEDS_SETUP: ("✔ 완료 · 할 일 있음", "#d97706"),
+DONE_TEXT = {Status.SUCCESS: ("완료", "#16a34a"), Status.NEEDS_SETUP: ("완료 · 할 일 있음", "#d97706"),
              Status.ALREADY_EXISTS: ("이미 설치됨", "#8a8f98"), Status.FAILED: ("실패", "#dc2626"),
              Status.MANUAL_REQUIRED: ("직접 설치", "#6366f1"), Status.CANCELLED: ("취소", "#8a8f98")}
 COLS = ["프로그램", "상태", "진행", "걸린 시간", "버전", "경로", "다음 할 일", ""]
 C_NAME, C_STATE, C_BAR, C_TIME, C_VER, C_PATH, C_TODO, C_ACT = range(8)
+
+
+_ICONS: dict = {}
+
+
+def _check_icon(color: str | None):
+    """완료 항목 앞의 체크 아이콘. color=None이면 같은 크기의 빈 아이콘 (글자 위치를 맞추기 위함)."""
+    from PySide6.QtGui import QIcon, QPainter, QPen, QPixmap
+    if color in _ICONS:
+        return _ICONS[color]
+    pm = QPixmap(28, 28)
+    pm.fill(Qt.transparent)
+    if color:
+        qp = QPainter(pm)
+        qp.setRenderHint(QPainter.Antialiasing)
+        pen = QPen(QColor(color), 3.2)
+        pen.setCapStyle(Qt.RoundCap)
+        pen.setJoinStyle(Qt.RoundJoin)
+        qp.setPen(pen)
+        qp.drawPolyline([QPointF(6, 15), QPointF(11.5, 20.5), QPointF(22, 8)])
+        qp.end()
+    _ICONS[color] = QIcon(pm)
+    return _ICONS[color]
 
 
 def result_row(item) -> dict:
@@ -251,6 +274,7 @@ class InstallDialog(QDialog):
         self.table.setSelectionMode(QTableWidget.NoSelection)
         self.table.setFocusPolicy(Qt.NoFocus)
         self.table.setShowGrid(False)
+        self.table.setIconSize(QSize(14, 14))
         lay.addWidget(self.table, 1)
         self.note = QLabel()
         self.note.setStyleSheet("color: gray;")
@@ -296,6 +320,8 @@ class InstallDialog(QDialog):
         it = self.table.item(i, C_STATE)
         it.setText(text)
         it.setForeground(QBrush(QColor(color)))
+        done_ok = st in (Status.SUCCESS.value, Status.NEEDS_SETUP.value)
+        it.setIcon(_check_icon(color if done_ok else None))  # 체크가 없는 줄도 같은 자리를 비워 글자 위치를 맞춤
         if r.get("message") and st not in ("wait", "run"):
             it.setToolTip(r["message"] + (("\n\n" + r["output"][-1500:]) if r.get("output") else ""))
         sec = r.get("seconds")
@@ -447,6 +473,5 @@ class InstallDialog(QDialog):
             self.table.setCellWidget(i, C_ACT, b)
         elif self.launcher and st in (Status.SUCCESS.value, Status.ALREADY_EXISTS.value, Status.NEEDS_SETUP.value):
             b = QPushButton("실행")
-            b.setObjectName("launch")
             b.clicked.connect(lambda _=False, k=r["key"]: self.launcher(k))
             self.table.setCellWidget(i, C_ACT, b)

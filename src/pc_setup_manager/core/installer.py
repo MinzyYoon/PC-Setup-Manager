@@ -200,7 +200,10 @@ class InstallProgram(Action):
         rc, out = self.ctx.runner([code_exe, "--install-extension", ext], 600)
         if rc == 0:
             return self._result(Status.SUCCESS, "확장 설치 완료")
-        return self._result(Status.FAILED, f"확장 설치 실패 ({rc})", output=out[-400:])
+        from . import elevation
+        hint = (" · 관리자 권한으로 실행 중이면 VS Code 확장이 설치되지 않을 수 있어요. 앱을 일반으로 다시 열고 재시도하세요"
+                if elevation.is_elevated() else "")
+        return self._result(Status.FAILED, f"확장 설치 실패 ({rc}){hint}", output=out[-400:])
 
 
 def order_by_dependencies(choices: list[tuple[Program, str | None]]) -> list[tuple[Program, str | None]]:

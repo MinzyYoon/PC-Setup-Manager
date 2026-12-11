@@ -54,6 +54,9 @@ CODES: dict[int, CodeInfo] = {
     0x8A150041: CodeInfo(Outcome.FAILED, "패키지 약관 미동의"),
     0x8A150046: CodeInfo(Outcome.FAILED, "소스 약관 미동의"),
     0x8A150056: CodeInfo(Outcome.FAILED, "관리자 권한으로는 설치할 수 없는 프로그램"),
+    0x8A15007D: CodeInfo(Outcome.FAILED, "관리자 권한으로 실행 중이라 설치할 수 없음 (사용자 전용 프로그램). "
+                                         "앱을 일반으로 다시 열고 이 항목만 설치하세요"),
+    0x8A150006: CodeInfo(Outcome.FAILED, "설치 프로그램 실행 실패. 잠시 후 재시도하거나 공식 사이트에서 설치하세요"),
     0x8A15002B: CodeInfo(Outcome.ALREADY_INSTALLED, "이미 최신 버전이 설치됨"),
     0x8A150061: CodeInfo(Outcome.ALREADY_INSTALLED, "이미 설치됨"),
     0x8A150101: CodeInfo(Outcome.RETRY_LATER, "프로그램이 실행 중임. 종료 후 다시 시도"),
