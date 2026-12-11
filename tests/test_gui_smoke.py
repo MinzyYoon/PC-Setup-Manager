@@ -434,3 +434,24 @@ def test_select_all_and_none(app, config_dir, templates_dir):
     w.rb_company.setChecked(True)
     w.set_all_checked(True)
     assert all(p.selectable_in("company") for p, _ in w.selected_programs())
+
+
+def test_live_progress_in_list(app, tmp_path, config_dir, templates_dir):
+    from pc_setup_manager.core.actions import Plan
+    from pc_setup_manager.core.installer import build_install_plan
+    w = MainWindow(config_dir, templates_dir)
+    w._headless = True
+    w.set_all_checked(False)
+    for k in ("kakaotalk", "ocam"):
+        w.items_by_key[k].setCheckState(COL_NAME, Qt.Checked)
+    ip = build_install_plan(w.selected_programs(), w._new_context())
+    w._combined = Plan("t", ip.items)
+    w._prepare_live_list(w._combined)
+    assert w.cb_filter.currentData() == "selected"
+    first, second = (i.action.program.key for i in ip.items)
+    from pc_setup_manager.ui.main_window import COL_STATUS
+    assert w.items_by_key[first].text(COL_STATUS) == "▶ 설치 중…"
+    assert w.items_by_key[second].text(COL_STATUS) == "대기 중"
+    w.run_plan(Plan("없음"), ip)
+    _wait(app, lambda: not w.running)
+    assert all(w.items_by_key[k].text(COL_STATUS) not in ("대기 중", "▶ 설치 중…") for k in (first, second))

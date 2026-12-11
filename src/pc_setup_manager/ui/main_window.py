@@ -1632,6 +1632,7 @@ class MainWindow(QMainWindow):
         self._run_started = time.monotonic()
         self._run_text = (f"진행 중 0 / {len(combined.items)}", self._next_label(0))
         self._tick.start()
+        self._prepare_live_list(combined)
         self._update_status()
         self.executor = Executor(self.logger)
         w = ExecWorker(combined, self.executor)
@@ -1652,7 +1653,8 @@ class MainWindow(QMainWindow):
             key = item.action.program.key
             it = self.items_by_key.get(key)
             if it is not None:
-                it.setText(COL_STATUS, RESULT_LABEL.get(r.status, r.status.value))
+                mark = {Status.SUCCESS: "✔ ", Status.FAILED: "✖ ", Status.ALREADY_EXISTS: "✔ "}.get(r.status, "")
+                it.setText(COL_STATUS, mark + RESULT_LABEL.get(r.status, r.status.value))
                 it.setForeground(COL_STATUS, QBrush(QColor(RESULT_COLOR.get(r.status, "#888"))))
                 if r.details.get("path"):
                     it.setText(COL_PATH, r.details["path"])
@@ -1666,7 +1668,36 @@ class MainWindow(QMainWindow):
             self._run_text = (f"진행 중 {i} / {total}", self._next_label(i))
             if r and r.status in (Status.SUCCESS, Status.FAILED):
                 self.append_log(f"{STATUS_LABEL[r.status]}: {item.action.describe()} {r.message}")
+        self._mark_running(i)
         self._update_status()
+
+    def _prepare_live_list(self, plan: Plan) -> None:
+        """설치 시작 시 목록을 '선택한 것만'으로 바꾸고, 설치할 항목에 '대기 중'을 표시한다.
+        목록에서 바로 진행 상황(설치 중 → ✔ 성공 / ✖ 실패)을 볼 수 있게 한다."""
+        keys = [i.action.program.key for i in plan.items if i.action.category == "program"]
+        if not keys:
+            return
+        idx = self.cb_filter.findData("selected")
+        if idx >= 0 and self.cb_filter.currentIndex() != idx:
+            self.cb_filter.setCurrentIndex(idx)
+        for key in keys:
+            it = self.items_by_key.get(key)
+            if it is not None:
+                it.setText(COL_STATUS, "대기 중")
+                it.setForeground(COL_STATUS, QBrush(QColor("#8a8f98")))
+                if it.parent():
+                    it.parent().setExpanded(True)
+        self._mark_running(0)
+
+    def _mark_running(self, i: int) -> None:
+        items = self._combined.items if getattr(self, "_combined", None) else []
+        if i >= len(items) or items[i].action.category != "program":
+            return
+        it = self.items_by_key.get(items[i].action.program.key)
+        if it is not None:
+            it.setText(COL_STATUS, "▶ 설치 중…")
+            it.setForeground(COL_STATUS, QBrush(QColor("#2f7de1")))
+            self.tree_prog.scrollToItem(it)
 
     def _next_label(self, i: int) -> str:
         items = self._combined.items if getattr(self, "_combined", None) else []
