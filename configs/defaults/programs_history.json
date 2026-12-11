@@ -3,340 +3,453 @@
  "signatures": {
   "3dsmax": [
    "26c3e0c51c44b120",
-   "a6f15bb1df3e2b5b"
+   "a6f15bb1df3e2b5b",
+   "4d2819f4b4c8d0ea"
   ],
   "7zip": [
    "814d9cc0cd6c6bf5",
-   "b99eb3711e352c98"
+   "b99eb3711e352c98",
+   "2fe884101368e7a2"
   ],
   "acrobat_reader": [
    "3344917b257a4c44",
-   "70037042c6f71d62"
+   "70037042c6f71d62",
+   "65748ec7f44ff1b0"
   ],
   "aftereffects": [
    "4f89466f28b1d084",
-   "5d64413dc8f7001f"
+   "5d64413dc8f7001f",
+   "94cc3054d12e23b7"
   ],
   "alcapture": [
    "57fd3ae91de1b4c9",
-   "c10b4024c10b0866"
+   "c10b4024c10b0866",
+   "a1bd7d6a0b603520"
   ],
   "anydesk": [
    "9b7bc371c7714d42",
-   "f8591860cb7ebd6a"
+   "f8591860cb7ebd6a",
+   "aaeba4f654abdd68"
   ],
   "bandizip": [
    "01b9c99975751681",
-   "ed62795f06860e91"
+   "ed62795f06860e91",
+   "6fc3b7221e6a51cd"
   ],
   "blender": [
    "0fcea6b4d0f646ef",
    "8c971a715854576c",
-   "b2d1b7d993303858"
+   "b2d1b7d993303858",
+   "7ae3eafdd38fba6e"
   ],
   "chatgpt": [
    "65cd243b7b6d6330",
-   "e2383adbe85f4ab9"
+   "e2383adbe85f4ab9",
+   "66a644ec4a4c9703"
   ],
   "chrome": [
    "2503f95908db6042",
-   "6ac204d952bde023"
+   "6ac204d952bde023",
+   "4c41d6f1c30c0c7c"
   ],
   "claudecode": [
    "42543a830d3f84e9",
-   "b4cd8c6fbf92ecc6"
+   "b4cd8c6fbf92ecc6",
+   "95dd0f0d342cc0da"
   ],
   "clipstudio": [
    "1380b6ff5d3e76c0",
-   "72322814415e1db9"
+   "72322814415e1db9",
+   "880526b487e19a48"
   ],
   "cmake": [
    "63615ceed3c6176e",
-   "dda56e6281c3c9b1"
+   "dda56e6281c3c9b1",
+   "fce7b49c130fd2dd"
   ],
   "copilot": [
    "02b97c2d001696be",
-   "19e84d4cad18cad3"
+   "19e84d4cad18cad3",
+   "b9625d7d603ebcd9"
   ],
   "creativecloud": [
    "560234ce7fbdd4e3",
    "be173e9b05524df9",
-   "cf7e1bb8bbf07731"
+   "cf7e1bb8bbf07731",
+   "78ba7dd28cdbc3ae"
   ],
   "cursor": [
    "4337231748af6a3a",
-   "a0f66eb3081a8170"
+   "a0f66eb3081a8170",
+   "ca7fec187f5382b7"
   ],
   "discord": [
    "8b1d40a5f56f9829",
-   "d36c94b575ab9387"
+   "d36c94b575ab9387",
+   "685f995e0bee8b4e"
   ],
   "docker": [
    "3d422fdb8aeee27f",
-   "65344fdb21543643"
+   "65344fdb21543643",
+   "cacb867ba943dc61"
   ],
   "dotnet_sdk": [
    "15621528773cb8de",
-   "dcda000d3eaf3f74"
+   "dcda000d3eaf3f74",
+   "c10000c9d01b9afb"
   ],
   "dropbox": [
    "445c1e7c4d2a62b8",
-   "fa60c6f929e3a619"
+   "fa60c6f929e3a619",
+   "08ade999cae5ef6a"
   ],
   "epic": [
    "895f4cf8f6f84697",
-   "f30835b387bb6019"
+   "f30835b387bb6019",
+   "930c79ce8107d50e"
   ],
   "everything": [
    "45a1a71c242e4595",
-   "e71d1be680e2f74b"
+   "e71d1be680e2f74b",
+   "bff8c9ee213c291a"
   ],
   "figma": [
    "0250844d3e3925b0",
-   "755f82121c314c8d"
+   "755f82121c314c8d",
+   "cbffe8afaf87d318"
   ],
   "fork": [
    "b054fa2eb7a20527",
-   "d3759ef5dac0829f"
+   "d3759ef5dac0829f",
+   "c6e0691d5a25bb5e"
   ],
   "frameio": [
    "521c4826d8293165",
-   "b95c70eab4dca8ef"
+   "b95c70eab4dca8ef",
+   "b9e9933437b422be"
   ],
   "gimp": [
    "0dbb6e1fc4e72798",
-   "497f68e03d403a2f"
+   "497f68e03d403a2f",
+   "90e3284c9236895f"
   ],
   "git": [
    "203c1080e2154f4f",
-   "a483cef1f44b30eb"
+   "a483cef1f44b30eb",
+   "a02d55901879a16b"
   ],
   "githubdesktop": [
    "19f80440a042b217",
-   "2323ba08785b12c9"
+   "2323ba08785b12c9",
+   "34f782986c899815"
   ],
   "gitlens": [
    "5630a08ce818a1b1",
-   "a98368929824b9ad"
+   "a98368929824b9ad",
+   "f0213cd150108b33"
   ],
   "gitlfs": [
    "0ee9c995d69921c1",
-   "bbc7df9109cf6d15"
+   "bbc7df9109cf6d15",
+   "c27e1090cbc5a966"
   ],
   "godot": [
    "1af7b17bb36b72e0",
-   "d3284fd60e20584f"
+   "d3284fd60e20584f",
+   "3b762618bea7daf4"
   ],
   "google_workspace": [
    "6a51ee5a112f40dc",
-   "7b2e8ab007c78105"
+   "7b2e8ab007c78105",
+   "28d79909c62cc7d1"
   ],
   "googledrive": [
    "b706312f125ef611",
-   "ecef58e375f514e1"
+   "ecef58e375f514e1",
+   "133cbe261dbec8b4"
   ],
   "hancom": [
    "099ed1355768fa55",
-   "139a044bc3297fc9"
+   "139a044bc3297fc9",
+   "206b7e0ed9a2598c"
   ],
   "hancom_viewer": [
    "6189a2df78bfebb8",
-   "9eb765b723b99d0f"
+   "9eb765b723b99d0f",
+   "b4e79ec0805dab30"
   ],
   "honeyview": [
    "af3b69dbedc25f3d",
-   "cc63a86f5a65baa9"
+   "cc63a86f5a65baa9",
+   "bda22a8c5babe40a"
   ],
   "houdini": [
    "1653e24a6e37104d",
-   "a6118b2d5b3d504a"
+   "a6118b2d5b3d504a",
+   "f93c100ecc025981"
   ],
   "illustrator": [
    "1919501c422df78c",
-   "bc246ee2bf9484ad"
+   "bc246ee2bf9484ad",
+   "e41725235838764a"
   ],
   "inkscape": [
    "23ba6cb8d58ef0d6",
-   "d89101a770f9dc85"
+   "d89101a770f9dc85",
+   "b5fa070b1b8ac142"
   ],
   "jandi": [
    "7bdf43f2b69fb6cf",
-   "e8d03c2ab4468755"
+   "e8d03c2ab4468755",
+   "11759a9a7d51e27c"
   ],
   "jira_confluence": [
    "18203f51f4f7f9e5",
-   "3450af8d8051e4ad"
+   "3450af8d8051e4ad",
+   "9099d696d7fd9273"
   ],
   "kakaotalk": [
    "61b885655b7a12db",
-   "f7952b1a121b6384"
+   "f7952b1a121b6384",
+   "ce0bcfdafa54c98b"
   ],
   "krita": [
    "d80ac81b3d577034",
-   "f175110f5d1f29a2"
+   "f175110f5d1f29a2",
+   "264c1ab732438526"
   ],
   "marmoset": [
    "7ee0bc6c4239877e",
-   "f44999e672433486"
+   "f44999e672433486",
+   "6d18c26dd46c3a3c"
   ],
   "marvelous": [
    "94348f152b803e14",
-   "c4a6d943debda546"
+   "c4a6d943debda546",
+   "2fc3df3fd2d09f58"
   ],
   "maya": [
    "54cacf477e752d55",
-   "b8d0735d41b3b8a5"
+   "b8d0735d41b3b8a5",
+   "de2f2aeef14900d1"
   ],
   "miro": [
    "c8b750ee788f5c29",
-   "fcb28cb0133f7f73"
+   "fcb28cb0133f7f73",
+   "2c70bd11442844f4"
   ],
   "msoffice": [
    "101ac5503d31995b",
-   "5e8fde1581df0618"
+   "5e8fde1581df0618",
+   "66436ea21338d08d"
   ],
   "naverworks": [
    "c5d40ec35e4c9edb",
-   "f2c1e1035412f019"
+   "f2c1e1035412f019",
+   "6cbc65486fa3fc5d"
   ],
   "nodejs": [
    "60c33c64c9b656c7",
-   "bb981bd2315a277f"
+   "bb981bd2315a277f",
+   "1315645a94b0a1a1"
   ],
   "notepadpp": [
    "6d3f5f3159a8b70f",
-   "ac0d846fcc00d4d2"
+   "ac0d846fcc00d4d2",
+   "66322b1036848847"
   ],
   "notion": [
    "25f91e7701a6aeea",
-   "69890a216acb4167"
+   "69890a216acb4167",
+   "66b440192674d969"
   ],
   "nsight": [
    "211bd240abf671be",
-   "8587d0e875214e3a"
+   "8587d0e875214e3a",
+   "80216871f17a13aa"
   ],
   "obs": [
    "d620e4dbf6680580",
-   "ef8a5746fff1a921"
+   "ef8a5746fff1a921",
+   "2caf5547d7ae030b"
   ],
   "p4v": [
    "5398bc5cc5905bd7",
-   "b1941ae03025e0d6"
+   "b1941ae03025e0d6",
+   "31a84be65a63f3c1"
   ],
   "photoshop": [
    "8799cb012904c2c1",
    "8e15e77b82f0d0ed",
-   "cf6938ebc715dbb3"
+   "cf6938ebc715dbb3",
+   "db8148b1a536347f"
   ],
   "pix": [
    "918c3e59043307f7",
-   "be48d36e05edf7e0"
+   "be48d36e05edf7e0",
+   "a3a1cebe5334312e"
   ],
   "powertoys": [
    "e027abec691684e2",
-   "f799f3e5cfc82930"
+   "f799f3e5cfc82930",
+   "be6a2940ca37f945"
   ],
   "pureref": [
    "3ff24429498c942b",
-   "47ff998cbf5d0c84"
+   "47ff998cbf5d0c84",
+   "defc09d66f35776b"
   ],
   "python": [
    "0f7ca9ab7a18f6ac",
-   "553a8053f4b68f2e"
+   "553a8053f4b68f2e",
+   "75937d0fecfe1e2c"
   ],
   "renderdoc": [
    "03172a25c9e7671e",
-   "fdd1db63c66fbdc8"
+   "fdd1db63c66fbdc8",
+   "7242134d4bdbc1cf"
   ],
   "rider": [
    "29a25d7b73eaa0fd",
-   "2d5fd633bf8ed361"
+   "2d5fd633bf8ed361",
+   "20d1c7293b9892da"
   ],
   "rizomuv": [
    "0a9973067fa8ca4b",
-   "c7f7ec161ccf83b3"
+   "c7f7ec161ccf83b3",
+   "a93f44a1484fd39f"
   ],
   "sharex": [
    "82427952a60278cd",
-   "82f03610c6d46874"
+   "82f03610c6d46874",
+   "c8bdfc3b3ac6432b"
   ],
   "slack": [
    "36a41c697d3ec886",
-   "d2be2d1983144611"
+   "d2be2d1983144611",
+   "d6a3133425fe5962"
   ],
   "sourcetree": [
    "73f16350b51ecba8",
-   "aa1fc064356586dd"
+   "aa1fc064356586dd",
+   "d1cc9b168d942079"
   ],
   "substance_designer": [
    "744bad0ec556a122",
    "eee0f031f432a025",
-   "f435744efead67d3"
+   "f435744efead67d3",
+   "f4c6e34229cff7fc"
   ],
   "substance_painter": [
    "084b6cc4daf983af",
    "2e8bedb403d78cb4",
-   "c0bf26bb14acb0cc"
+   "c0bf26bb14acb0cc",
+   "697681e4d28eb8d5"
   ],
   "substance_sampler": [
    "959279164a85befa",
-   "cda23855540832cc"
+   "cda23855540832cc",
+   "6b015343a7e49cf4"
   ],
   "teams": [
    "2cf2f1a4d363bd6d",
-   "6902805a8657ede5"
+   "6902805a8657ede5",
+   "ff40779f8e64c109"
   ],
   "teamviewer": [
    "7f3377c642062f8d",
-   "8326af696c536766"
+   "8326af696c536766",
+   "a2436e7753ee2e81"
   ],
   "telegram": [
    "664559645b7fdee9",
-   "8fd924b3d2b3b368"
+   "8fd924b3d2b3b368",
+   "b89b01b67555741d"
   ],
   "terminal": [
    "1fe2f8e2678b954b",
-   "dd812ce9d14f5328"
+   "dd812ce9d14f5328",
+   "4a8581fde0c36c89"
   ],
   "unityhub": [
    "2667f6bbc48e894b",
-   "ccbf662a4fba7941"
+   "ccbf662a4fba7941",
+   "5a9c1dc56d3f12d8"
   ],
   "unreal": [
    "22a22f1c05d44b3d",
-   "e9fcca46b5351704"
+   "e9fcca46b5351704",
+   "a3d072a3144290fb"
   ],
   "visualstudio": [
    "6330ab72066f49e5",
-   "bd65de1e734ea650"
+   "bd65de1e734ea650",
+   "ea521cca14ce1847"
   ],
   "vlc": [
    "898b157399df302a",
-   "d54fa4ee4c6735fd"
+   "d54fa4ee4c6735fd",
+   "687886b8eb9d592c"
   ],
   "vscode": [
    "5e558623e64e2cb8",
-   "7792c8079ba774d9"
+   "7792c8079ba774d9",
+   "975042dc673e4f6c"
   ],
   "windbg": [
    "330f07afff117220",
-   "8f355708754e1668"
+   "8f355708754e1668",
+   "4a3cfc17379d0e68"
   ],
   "winmerge": [
    "66e536ca69fbebd5",
-   "9485042f570de9af"
+   "9485042f570de9af",
+   "45745138db705965"
   ],
   "xnviewmp": [
    "72b9c450360e2047",
-   "92ad857cffc1d268"
+   "92ad857cffc1d268",
+   "604953cc423fe40b"
   ],
   "zbrush": [
    "70edf2e605b7e318",
-   "c1e1c934c046dbd0"
+   "c1e1c934c046dbd0",
+   "224f6c389ca5c345"
   ],
   "zoom": [
    "5d04f68316f9a09e",
-   "75dcd01b0aee013d"
+   "75dcd01b0aee013d",
+   "58219771700a01ea"
+  ],
+  "ocam": [
+   "f2df5fa851b2583d"
+  ],
+  "claude_desktop": [
+   "d01b02fc5d3a5be6"
+  ],
+  "codex_cli": [
+   "3a38e3bf447ac5c2"
+  ],
+  "antigravity": [
+   "252927a3c8626b13"
+  ],
+  "gemini_desktop": [
+   "b95bcb50b4684505"
+  ],
+  "perplexity": [
+   "57c31b417f354aef"
+  ],
+  "ollama": [
+   "5d97a7fecd1dce67"
+  ],
+  "lmstudio": [
+   "b24e1f86a801a906"
+  ],
+  "jan": [
+   "a0a8b16c01f18916"
+  ],
+  "upscayl": [
+   "97ea1b4390aaa2a8"
   ]
  }
 }

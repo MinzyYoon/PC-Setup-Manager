@@ -1759,7 +1759,7 @@
     {
       "key": "gitlfs",
       "name": "Git LFS",
-      "description": "Git에서 텍스처·FBX 같은 대용량 파일을 다루기 위한 확장",
+      "description": "Git에서 텍스처·FBX 같은 대용량 파일을 다루기 위한 확장. Git for Windows에 기본 포함돼 있어 보통은 따로 설치할 필요 없음",
       "category": "dev",
       "required": false,
       "default_selected": {
@@ -1793,7 +1793,7 @@
       ],
       "requires_admin": true,
       "post_install": [
-        "git lfs install 실행"
+        "git lfs install 실행 (처음 한 번)"
       ],
       "license_login": {
         "required": false,
