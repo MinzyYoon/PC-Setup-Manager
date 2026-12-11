@@ -1,0 +1,394 @@
+{
+ "schema_version": 1,
+ "updated_at": "2026-12-11",
+ "baseline": "2026-12-11",
+ "note": "AI 도구 탭 목록. kind: coding/chat/image3d/media/local/gamedev, for: artist/ta/developer. program: 설치 가능하면 programs.json의 key. 설정의 ai_feed_url(https)이 있으면 그 파일을 우선 사용.",
+ "kinds": {
+  "coding": "코딩 에이전트",
+  "chat": "대화형 AI",
+  "image3d": "이미지 / 3D 생성",
+  "media": "영상 / 음성",
+  "local": "내 PC에서 실행 (로컬)",
+  "gamedev": "게임 개발 특화"
+ },
+ "tools": [
+  {
+   "key": "cursor",
+   "name": "Cursor",
+   "kind": "coding",
+   "for": [
+    "ta",
+    "developer"
+   ],
+   "price": "무료 플랜 + 유료",
+   "description": "AI가 여러 파일을 함께 고쳐 주는 코드 에디터 (VS Code 기반)",
+   "url": "https://cursor.com/",
+   "company_note": "입력한 내용이 외부 서버로 전송됨 · 회사 자료는 보안 정책 확인 후",
+   "added": "2026-12-11",
+   "program": "cursor"
+  },
+  {
+   "key": "claude_code",
+   "name": "Claude Code",
+   "kind": "coding",
+   "for": [
+    "ta",
+    "developer"
+   ],
+   "price": "유료 (구독 또는 API)",
+   "description": "터미널에서 코드베이스를 읽고 고치는 Anthropic 코딩 에이전트",
+   "url": "https://claude.com/claude-code",
+   "company_note": "입력한 내용이 외부 서버로 전송됨 · 회사 자료는 보안 정책 확인 후",
+   "added": "2026-12-11",
+   "program": "claudecode"
+  },
+  {
+   "key": "codex",
+   "name": "OpenAI Codex",
+   "kind": "coding",
+   "for": [
+    "ta",
+    "developer"
+   ],
+   "price": "ChatGPT 요금제 포함 / API",
+   "description": "터미널·IDE에서 쓰는 OpenAI 코딩 에이전트",
+   "url": "https://developers.openai.com/codex",
+   "company_note": "입력한 내용이 외부 서버로 전송됨 · 회사 자료는 보안 정책 확인 후",
+   "added": "2026-12-11",
+   "program": "codex_cli"
+  },
+  {
+   "key": "antigravity",
+   "name": "Google Antigravity",
+   "kind": "coding",
+   "for": [
+    "ta",
+    "developer"
+   ],
+   "price": "요금제 확인",
+   "description": "AI 에이전트가 작업을 나눠 진행하는 Google 코드 에디터",
+   "url": "https://antigravity.google/",
+   "company_note": "입력한 내용이 외부 서버로 전송됨 · 회사 자료는 보안 정책 확인 후",
+   "added": "2026-12-11",
+   "program": "antigravity"
+  },
+  {
+   "key": "copilot",
+   "name": "GitHub Copilot",
+   "kind": "coding",
+   "for": [
+    "ta",
+    "developer"
+   ],
+   "price": "무료 플랜 + 유료",
+   "description": "VS Code·Visual Studio 안에서 코드 자동 완성과 채팅",
+   "url": "https://github.com/features/copilot",
+   "company_note": "입력한 내용이 외부 서버로 전송됨 · 회사 자료는 보안 정책 확인 후",
+   "added": "2026-12-11",
+   "program": "copilot"
+  },
+  {
+   "key": "chatgpt",
+   "name": "ChatGPT",
+   "kind": "chat",
+   "for": [
+    "artist",
+    "ta",
+    "developer"
+   ],
+   "price": "무료 플랜 + 유료",
+   "description": "질문·문서·이미지 생성까지 하는 범용 AI",
+   "url": "https://chatgpt.com/",
+   "company_note": "입력한 내용이 외부 서버로 전송됨 · 회사 자료는 보안 정책 확인 후",
+   "added": "2026-12-11",
+   "program": "chatgpt"
+  },
+  {
+   "key": "claude",
+   "name": "Claude",
+   "kind": "chat",
+   "for": [
+    "artist",
+    "ta",
+    "developer"
+   ],
+   "price": "무료 플랜 + 유료",
+   "description": "긴 문서·코드 이해와 글쓰기에 강한 범용 AI",
+   "url": "https://claude.ai/",
+   "company_note": "입력한 내용이 외부 서버로 전송됨 · 회사 자료는 보안 정책 확인 후",
+   "added": "2026-12-11",
+   "program": "claude_desktop"
+  },
+  {
+   "key": "gemini",
+   "name": "Gemini",
+   "kind": "chat",
+   "for": [
+    "artist",
+    "ta",
+    "developer"
+   ],
+   "price": "무료 플랜 + 유료",
+   "description": "Google 서비스(문서·드라이브)와 연결되는 범용 AI",
+   "url": "https://gemini.google.com/",
+   "company_note": "입력한 내용이 외부 서버로 전송됨 · 회사 자료는 보안 정책 확인 후",
+   "added": "2026-12-11",
+   "program": "gemini_desktop"
+  },
+  {
+   "key": "perplexity",
+   "name": "Perplexity",
+   "kind": "chat",
+   "for": [
+    "artist",
+    "ta",
+    "developer"
+   ],
+   "price": "무료 플랜 + 유료",
+   "description": "출처 링크를 달아 답하는 AI 검색 (레퍼런스·자료 조사)",
+   "url": "https://www.perplexity.ai/",
+   "company_note": "입력한 내용이 외부 서버로 전송됨 · 회사 자료는 보안 정책 확인 후",
+   "added": "2026-12-11",
+   "program": "perplexity"
+  },
+  {
+   "key": "midjourney",
+   "name": "Midjourney",
+   "kind": "image3d",
+   "for": [
+    "artist"
+   ],
+   "price": "유료",
+   "description": "콘셉트·무드 이미지 생성 (웹)",
+   "url": "https://www.midjourney.com/",
+   "company_note": "입력한 내용이 외부 서버로 전송됨 · 회사 자료는 보안 정책 확인 후",
+   "added": "2026-12-11"
+  },
+  {
+   "key": "firefly",
+   "name": "Adobe Firefly",
+   "kind": "image3d",
+   "for": [
+    "artist"
+   ],
+   "price": "Adobe 요금제 / 크레딧",
+   "description": "포토샵과 연결되는 이미지 생성, 상업 사용 정책이 명확한 편",
+   "url": "https://firefly.adobe.com/",
+   "company_note": "입력한 내용이 외부 서버로 전송됨 · 회사 자료는 보안 정책 확인 후",
+   "added": "2026-12-11"
+  },
+  {
+   "key": "krea",
+   "name": "Krea",
+   "kind": "image3d",
+   "for": [
+    "artist"
+   ],
+   "price": "무료 플랜 + 유료",
+   "description": "실시간 이미지 생성·업스케일·여러 모델 모음 (웹)",
+   "url": "https://www.krea.ai/",
+   "company_note": "입력한 내용이 외부 서버로 전송됨 · 회사 자료는 보안 정책 확인 후",
+   "added": "2026-12-11"
+  },
+  {
+   "key": "scenario",
+   "name": "Scenario",
+   "kind": "image3d",
+   "for": [
+    "artist",
+    "ta"
+   ],
+   "price": "요금제 확인",
+   "description": "프로젝트 화풍으로 모델을 학습해 일관된 게임 에셋 생성",
+   "url": "https://www.scenario.com/",
+   "company_note": "입력한 내용이 외부 서버로 전송됨 · 회사 자료는 보안 정책 확인 후",
+   "added": "2026-12-11"
+  },
+  {
+   "key": "meshy",
+   "name": "Meshy",
+   "kind": "image3d",
+   "for": [
+    "artist",
+    "ta"
+   ],
+   "price": "무료 크레딧 + 유료",
+   "description": "텍스트·이미지로 3D 모델 생성, 리메시·리깅 지원",
+   "url": "https://www.meshy.ai/",
+   "company_note": "입력한 내용이 외부 서버로 전송됨 · 회사 자료는 보안 정책 확인 후",
+   "added": "2026-12-11"
+  },
+  {
+   "key": "tripo",
+   "name": "Tripo",
+   "kind": "image3d",
+   "for": [
+    "artist",
+    "ta"
+   ],
+   "price": "무료 크레딧 + 유료",
+   "description": "이미지·텍스트로 3D 모델 생성, Substance Painter 연동",
+   "url": "https://www.tripo3d.ai/",
+   "company_note": "입력한 내용이 외부 서버로 전송됨 · 회사 자료는 보안 정책 확인 후",
+   "added": "2026-12-11"
+  },
+  {
+   "key": "rodin",
+   "name": "Rodin (Hyper3D)",
+   "kind": "image3d",
+   "for": [
+    "artist",
+    "ta"
+   ],
+   "price": "요금제 확인",
+   "description": "디테일이 높은 단일 오브젝트 3D 생성",
+   "url": "https://hyper3d.ai/",
+   "company_note": "입력한 내용이 외부 서버로 전송됨 · 회사 자료는 보안 정책 확인 후",
+   "added": "2026-12-11"
+  },
+  {
+   "key": "upscayl",
+   "name": "Upscayl",
+   "kind": "image3d",
+   "for": [
+    "artist"
+   ],
+   "price": "무료 (오픈소스)",
+   "description": "이미지 해상도를 AI로 키우는 앱",
+   "url": "https://upscayl.org/",
+   "company_note": "내 PC에서만 동작 (모델 다운로드만 인터넷)",
+   "added": "2026-12-11",
+   "program": "upscayl"
+  },
+  {
+   "key": "comfyui",
+   "name": "ComfyUI",
+   "kind": "image3d",
+   "for": [
+    "artist",
+    "ta"
+   ],
+   "price": "무료 (오픈소스)",
+   "description": "노드로 이미지·영상 생성 파이프라인을 짜는 로컬 도구 (GPU 필요)",
+   "url": "https://www.comfy.org/",
+   "company_note": "내 PC에서만 동작 (모델 다운로드만 인터넷)",
+   "added": "2026-12-11"
+  },
+  {
+   "key": "elevenlabs",
+   "name": "ElevenLabs",
+   "kind": "media",
+   "for": [
+    "artist",
+    "ta",
+    "developer"
+   ],
+   "price": "무료 플랜 + 유료",
+   "description": "음성·효과음 생성 (라이선스 조건 확인)",
+   "url": "https://elevenlabs.io/",
+   "company_note": "입력한 내용이 외부 서버로 전송됨 · 회사 자료는 보안 정책 확인 후",
+   "added": "2026-12-11"
+  },
+  {
+   "key": "suno",
+   "name": "Suno",
+   "kind": "media",
+   "for": [
+    "artist"
+   ],
+   "price": "무료 크레딧 + 유료",
+   "description": "프롬프트로 음악 생성 (상업 사용 조건 확인)",
+   "url": "https://suno.com/",
+   "company_note": "입력한 내용이 외부 서버로 전송됨 · 회사 자료는 보안 정책 확인 후",
+   "added": "2026-12-11"
+  },
+  {
+   "key": "runway",
+   "name": "Runway",
+   "kind": "media",
+   "for": [
+    "artist"
+   ],
+   "price": "무료 크레딧 + 유료",
+   "description": "영상 생성·편집 (콘셉트 영상, 레퍼런스)",
+   "url": "https://runwayml.com/",
+   "company_note": "입력한 내용이 외부 서버로 전송됨 · 회사 자료는 보안 정책 확인 후",
+   "added": "2026-12-11"
+  },
+  {
+   "key": "ollama",
+   "name": "Ollama",
+   "kind": "local",
+   "for": [
+    "ta",
+    "developer"
+   ],
+   "price": "무료 (오픈소스)",
+   "description": "오픈 AI 모델을 내 PC에서 실행 (명령어 기반)",
+   "url": "https://ollama.com/",
+   "company_note": "내 PC에서만 동작 (모델 다운로드만 인터넷)",
+   "added": "2026-12-11",
+   "program": "ollama"
+  },
+  {
+   "key": "lmstudio",
+   "name": "LM Studio",
+   "kind": "local",
+   "for": [
+    "ta",
+    "developer"
+   ],
+   "price": "무료",
+   "description": "로컬 AI 모델을 화면에서 쉽게 받아 쓰는 앱",
+   "url": "https://lmstudio.ai/",
+   "company_note": "내 PC에서만 동작 · 회사 사용은 라이선스 확인",
+   "added": "2026-12-11",
+   "program": "lmstudio"
+  },
+  {
+   "key": "jan",
+   "name": "Jan",
+   "kind": "local",
+   "for": [
+    "artist",
+    "ta",
+    "developer"
+   ],
+   "price": "무료 (오픈소스)",
+   "description": "오프라인 AI 채팅 앱",
+   "url": "https://jan.ai/",
+   "company_note": "내 PC에서만 동작 (모델 다운로드만 인터넷)",
+   "added": "2026-12-11",
+   "program": "jan"
+  },
+  {
+   "key": "ludo",
+   "name": "Ludo.ai",
+   "kind": "gamedev",
+   "for": [
+    "artist",
+    "ta",
+    "developer"
+   ],
+   "price": "요금제 확인",
+   "description": "게임 기획 아이디어·시장 분석·콘셉트",
+   "url": "https://ludo.ai/",
+   "company_note": "입력한 내용이 외부 서버로 전송됨 · 회사 자료는 보안 정책 확인 후",
+   "added": "2026-12-11"
+  },
+  {
+   "key": "unity_ai",
+   "name": "Unity AI",
+   "kind": "gamedev",
+   "for": [
+    "ta",
+    "developer"
+   ],
+   "price": "Unity 요금제 확인",
+   "description": "Unity 에디터 안의 AI 어시스턴트·에셋 생성",
+   "url": "https://unity.com/products/ai",
+   "company_note": "입력한 내용이 외부 서버로 전송됨 · 회사 자료는 보안 정책 확인 후",
+   "added": "2026-12-11"
+  }
+ ]
+}

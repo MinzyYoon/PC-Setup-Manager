@@ -358,3 +358,16 @@ def test_resume_selection_restores_and_deletes(app, config_dir, templates_dir):
     w2 = MainWindow(config_dir, templates_dir)
     w2.resume_selection(f)
     assert w2.items_by_key["vlc"].checkState(COL_NAME) == Qt.Checked and not f.exists()
+
+
+def test_ai_tab_filters_and_goto_program(app, config_dir, templates_dir):
+    w = MainWindow(config_dir, templates_dir)
+    assert w.tabs.tabText(w.ai_tab_index).startswith("AI 도구")
+    root = w.tree_ai.invisibleRootItem()
+    assert root.childCount() >= 5
+    w.cb_ai_filter.setCurrentIndex(w.cb_ai_filter.findData("installable"))
+    first = w.tree_ai.topLevelItem(0).child(0)
+    w.tree_ai.setCurrentItem(first)
+    assert w._ai_tool and w._ai_tool.program
+    w._ai_goto_program()
+    assert w.tabs.currentIndex() == 0 and w.tree_prog.currentItem() is w.items_by_key[w._ai_tool.program]

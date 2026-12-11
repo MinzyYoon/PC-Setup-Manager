@@ -313,6 +313,7 @@ class MainWindow(QMainWindow):
         frow.addWidget(self.lbl_folder_sum)
         fl.addLayout(frow)
         self.tabs.addTab(ftab, "폴더")
+        self._build_ai_tab()
         v.addWidget(self.tabs, 1)
         self._load_roles()
 
@@ -325,6 +326,7 @@ class MainWindow(QMainWindow):
         mm.addSeparator()
         mm.addAction("앱 보관 (00_PC_Setup에 복사)…", self._archive_app)
         mm.addAction("환경 요약 파일 갱신 (AI 도구용 ENVIRONMENT.json)", self._refresh_environment)
+        mm.addAction("AI 도구 온라인 목록 주소…", self._set_ai_feed_url)
         mm.addAction("설치된 앱 관리(제거)…", lambda: open_installed_apps(self))
         mm.addAction("로그 폴더 열기", lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(paths.app_log_dir()))))
         mm.addSeparator()
@@ -408,6 +410,190 @@ class MainWindow(QMainWindow):
         self._info_url = p.official_url
         self.btn_site.setEnabled(bool(p.official_url))
         self.btn_site.setToolTip(p.official_url)
+
+    # ------------------------------------------------------------ AI 도구 탭
+    def _build_ai_tab(self) -> None:
+        from ..core import ai_tools
+        tab = QWidget()
+        al = QVBoxLayout(tab)
+        top = QHBoxLayout()
+        top.addWidget(QLabel("<b>보기</b>"))
+        self.cb_ai_filter = QComboBox()
+        for lab, key in (("전체", "all"), ("새로 추가된 것", "new"), ("아티스트", "artist"), ("TA", "ta"),
+                         ("개발자", "developer"), ("내 PC에서 실행 (로컬)", "local"), ("바로 설치 가능", "installable")):
+            self.cb_ai_filter.addItem(lab, key)
+        self.cb_ai_filter.currentIndexChanged.connect(self._fill_ai_tools)
+        top.addWidget(self.cb_ai_filter)
+        self.btn_ai_refresh = QPushButton("온라인 목록 새로 고침")
+        self.btn_ai_refresh.clicked.connect(self._refresh_ai_feed)
+        top.addWidget(self.btn_ai_refresh)
+        self.lbl_ai_src = QLabel()
+        self.lbl_ai_src.setStyleSheet("color: gray;")
+        top.addWidget(self.lbl_ai_src, 1)
+        al.addLayout(top)
+        hint = QLabel("새로 나온 AI 도구를 종류별로 모아 둔 목록이에요. 클릭하면 설명과 회사에서 쓸 때 주의점이 보여요. "
+                      "설치할 수 있는 도구는 '프로그램 탭에서 보기'로 체크해서 설치하세요.")
+        hint.setWordWrap(True)
+        hint.setStyleSheet("color: gray;")
+        al.addWidget(hint)
+        self.tree_ai = QTreeWidget()
+        self.tree_ai.setHeaderLabels(["도구", "누구에게", "가격", "회사 사용", "설치"])
+        self.tree_ai.setColumnWidth(0, 230)
+        self.tree_ai.setColumnWidth(1, 150)
+        self.tree_ai.setColumnWidth(2, 170)
+        self.tree_ai.setColumnWidth(3, 120)
+        self.tree_ai.currentItemChanged.connect(lambda cur, _p: self._show_ai_info(cur))
+        al.addWidget(self.tree_ai, 1)
+        card = QFrame()
+        card.setObjectName("info")
+        cl = QHBoxLayout(card)
+        self.lbl_ai_info = QLabel("도구를 클릭하면 여기에 설명이 보여요.")
+        self.lbl_ai_info.setWordWrap(True)
+        cl.addWidget(self.lbl_ai_info, 1)
+        self.btn_ai_prog = QPushButton("프로그램 탭에서 보기")
+        self.btn_ai_prog.setVisible(False)
+        self.btn_ai_prog.clicked.connect(self._ai_goto_program)
+        cl.addWidget(self.btn_ai_prog)
+        self.btn_ai_site = QPushButton("사이트 열기")
+        self.btn_ai_site.setEnabled(False)
+        self.btn_ai_site.clicked.connect(lambda: self._ai_tool and QDesktopServices.openUrl(QUrl(self._ai_tool.url)))
+        cl.addWidget(self.btn_ai_site)
+        al.addWidget(card)
+        self._ai_tool = None
+        try:
+            self.ai_catalog = ai_tools.load()
+        except (OSError, ValueError, cfg.ConfigError) as e:
+            self.ai_catalog = None
+            self.lbl_ai_src.setText(f"AI 도구 목록을 읽지 못했어요: {e}")
+        self.ai_tab_index = self.tabs.addTab(tab, "AI 도구")
+        self.tabs.currentChanged.connect(self._on_tab_changed)
+        self._fill_ai_tools()
+        url = str(app_settings.load().get("ai_feed_url", "") or "")
+        if url and not getattr(self, "_headless", False):
+            from .workers import AiFeedWorker
+            w = AiFeedWorker(url)
+            w.signals.done.connect(self._on_ai_feed)
+            self.pool.start(w)
+
+    def _on_ai_feed(self, cat, err: str) -> None:
+        if cat is not None:
+            self.ai_catalog = cat
+            self._fill_ai_tools()
+        elif err:
+            self.append_log(f"AI 도구 온라인 목록: {err} (앱에 든 목록 사용)")
+
+    def _ai_new_count(self) -> int:
+        from ..core import ai_tools
+        c = self.ai_catalog
+        if not c:
+            return 0
+        seen = app_settings.load().get("ai_seen")
+        return sum(1 for t in c.tools if ai_tools.is_new(t, seen, c.baseline))
+
+    def _update_ai_tab_title(self) -> None:
+        n = self._ai_new_count()
+        self.tabs.setTabText(self.ai_tab_index, f"AI 도구 (NEW {n})" if n else "AI 도구")
+
+    def _on_tab_changed(self, index: int) -> None:
+        if index == getattr(self, "ai_tab_index", -1) and self.ai_catalog:
+            self._fill_ai_tools()  # NEW 표시는 이번에 보여 준 뒤 '본 것'으로 기록
+            newest = max((t.added for t in self.ai_catalog.tools), default=self.ai_catalog.baseline)
+            app_settings.save(ai_seen=newest)
+            self._update_ai_tab_title()
+
+    def _fill_ai_tools(self, _i: int = 0) -> None:
+        from ..core import ai_tools
+        self.tree_ai.clear()
+        c = self.ai_catalog
+        if not c:
+            return
+        seen = app_settings.load().get("ai_seen")
+        flt = self.cb_ai_filter.currentData()
+        url = str(app_settings.load().get("ai_feed_url", "") or "")
+        self.btn_ai_refresh.setVisible(bool(url))
+        self.lbl_ai_src.setText(f"{c.source} · {c.updated_at} 기준 · {len(c.tools)}개")
+        known = {p.key for p in self.catalog.programs}
+        for kind, kname in c.kinds.items():
+            rows = []
+            for t in (x for x in c.tools if x.kind == kind):
+                new = ai_tools.is_new(t, seen, c.baseline)
+                installable = bool(t.program and t.program in known)
+                ok = {"all": True, "new": new, "local": t.local, "installable": installable}.get(flt, flt in t.roles)
+                if ok:
+                    rows.append((t, new, installable))
+            if not rows:
+                continue
+            cat = QTreeWidgetItem([f"{kname} ({len(rows)})"])
+            f = cat.font(0)
+            f.setBold(True)
+            cat.setFont(0, f)
+            self.tree_ai.addTopLevelItem(cat)
+            for t, new, installable in rows:
+                it = QTreeWidgetItem(cat, [("NEW  " if new else "") + t.name,
+                                           " · ".join(ai_tools.ROLES[r] for r in t.roles), t.price,
+                                           "내 PC에서만" if t.local else "외부 전송",
+                                           "설치 가능" if installable else "웹 / 직접"])
+                it.setData(0, ROLE_KEY, t.key)
+                if new:
+                    it.setForeground(0, QBrush(QColor("#2f7de1")))
+                it.setForeground(3, QBrush(QColor("#16a34a" if t.local else "#d08a1c")))
+                if installable:
+                    it.setForeground(4, QBrush(QColor("#16a34a")))
+            cat.setExpanded(True)
+        self._update_ai_tab_title()
+
+    def _show_ai_info(self, it) -> None:
+        from html import escape
+        key = it.data(0, ROLE_KEY) if it is not None else None
+        t = next((x for x in self.ai_catalog.tools if x.key == key), None) if key and self.ai_catalog else None
+        self._ai_tool = t
+        self.btn_ai_site.setEnabled(t is not None)
+        if t is None:
+            self.btn_ai_prog.setVisible(False)
+            return
+        self.lbl_ai_info.setText(f"<b>{escape(t.name)}</b> &nbsp;<span style='color:#8b93a1'>{escape(t.price)}</span><br>"
+                                 f"{escape(t.description)}<br><span style='color:#8b93a1'>회사 사용: "
+                                 f"{escape(t.company_note)}</span>")
+        self.btn_ai_prog.setVisible(bool(t.program and t.program in self.items_by_key))
+
+    def _ai_goto_program(self) -> None:
+        t = self._ai_tool
+        it = self.items_by_key.get(t.program) if t and t.program else None
+        if it is None:
+            return
+        self.tabs.setCurrentIndex(0)
+        if self.cb_filter.currentData() != "all":
+            self.cb_filter.setCurrentIndex(0)
+        self.tree_prog.setCurrentItem(it)
+        self.tree_prog.scrollToItem(it)
+
+    def _set_ai_feed_url(self) -> None:
+        cur = str(app_settings.load().get("ai_feed_url", "") or "")
+        url, ok = QInputDialog.getText(self, "AI 도구 온라인 목록",
+                                       "목록 파일(ai_tools.json) 주소 (https://…, 비우면 앱에 든 목록만 사용):", text=cur)
+        if not ok:
+            return
+        url = url.strip()
+        if url and not cfg.URL_RE.match(url):
+            QMessageBox.warning(self, "AI 도구 목록", "https:// 로 시작하는 주소를 넣어 주세요.")
+            return
+        app_settings.save(ai_feed_url=url)
+        if url:
+            self._refresh_ai_feed()
+        else:
+            self._fill_ai_tools()
+
+    def _refresh_ai_feed(self) -> None:
+        from ..core import ai_tools
+        url = str(app_settings.load().get("ai_feed_url", "") or "")
+        try:
+            self.ai_catalog = ai_tools.fetch(url)
+            self.append_log(f"AI 도구 온라인 목록 갱신: {self.ai_catalog.updated_at}")
+        except cfg.ConfigError as e:
+            self.append_log(str(e))
+            if not getattr(self, "_headless", False):
+                QMessageBox.warning(self, "AI 도구 목록", str(e))
+        self._fill_ai_tools()
 
     def launch_program(self, key: str) -> str:
         """설치된 프로그램 실행 (시작 메뉴 바로가기 → 실행 파일 → 설치 폴더). 반환: 결과 메시지."""

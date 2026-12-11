@@ -22,6 +22,7 @@ EXT_ID_RE = re.compile(r"^[A-Za-z0-9-]+\.[A-Za-z0-9.-]+$")
 ALLOWED_VERSION_COMMANDS = {
     "git --version", "git lfs version", "python --version", "node --version", "cmake --version",
     "claude --version", "code --version", "npm --version", "blender --version", "p4 -V",
+    "codex --version", "ollama --version",
 }
 URL_RE = re.compile(r"^https://[A-Za-z0-9.-]+\.[A-Za-z]{2,}(:\d+)?(/\S*)?$")
 UNSAFE_OVERRIDE_CHARS = set("&|;<>`$\n\r%^")

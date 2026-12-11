@@ -8,7 +8,7 @@ from pc_setup_manager.core import layouts
 
 def test_catalog_loads_83_programs(config_dir):
     cat = cfg.load_catalog(config_dir)
-    assert len(cat.programs) == 83
+    assert len(cat.programs) == 92
     assert {c.key for c in cat.categories} == {"basic", "office", "comm", "dev", "art", "ta", "ai"}
 
 

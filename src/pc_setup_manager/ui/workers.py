@@ -67,3 +67,23 @@ class EnvWorker(QRunnable):
         from ..core.installer import probe_environment
         from ..core.winget import WingetClient
         self.signals.done.emit(probe_environment(WingetClient()))
+
+
+class FeedSignals(QObject):
+    done = Signal(object, str)  # AiCatalog | None, 오류 메시지
+
+
+class AiFeedWorker(QRunnable):
+    """AI 도구 온라인 목록 내려받기 (실패해도 기존 목록 유지)."""
+
+    def __init__(self, url: str):
+        super().__init__()
+        self.url = url
+        self.signals = FeedSignals()
+
+    def run(self) -> None:
+        from ..core import ai_tools
+        try:
+            self.signals.done.emit(ai_tools.fetch(self.url), "")
+        except Exception as e:  # noqa: BLE001
+            self.signals.done.emit(None, str(e))

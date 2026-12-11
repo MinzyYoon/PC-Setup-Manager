@@ -42,7 +42,7 @@
     },
     {
       "key": "ai",
-      "name": "AI 개발 환경"
+      "name": "AI 도구"
     }
   ],
   "programs": [
@@ -4086,6 +4086,448 @@
         "silent_install": "untested",
         "checked_at": "2026-12-11",
         "note": "code --install-extension 으로 설치"
+      }
+    },
+    {
+      "key": "claude_desktop",
+      "name": "Claude (데스크톱)",
+      "description": "Anthropic Claude 대화형 AI 데스크톱 앱",
+      "category": "ai",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": false,
+        "approval": "UNVERIFIED",
+        "note": "회사 데이터 입력 전 보안 정책 확인"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Anthropic.Claude",
+        "source": "winget"
+      },
+      "official_url": "https://claude.ai/download",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Claude$"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [
+        "Claude 계정 로그인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "Claude 계정 로그인"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "wingetly 미러에서 ID 확인",
+        "verified_ids": [
+          "Anthropic.Claude"
+        ]
+      }
+    },
+    {
+      "key": "codex_cli",
+      "name": "OpenAI Codex CLI",
+      "description": "터미널에서 쓰는 OpenAI 코딩 에이전트",
+      "category": "ai",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": false,
+        "approval": "UNVERIFIED",
+        "note": "회사 데이터 입력 전 보안 정책 확인"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "OpenAI.Codex",
+        "source": "winget"
+      },
+      "official_url": "https://developers.openai.com/codex",
+      "detect": [
+        {
+          "type": "command",
+          "command": "codex --version"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [
+        "ChatGPT 계정 또는 API 키 로그인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "ChatGPT 계정 또는 API 키 로그인"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "wingetly 미러에서 ID 확인",
+        "verified_ids": [
+          "OpenAI.Codex"
+        ]
+      }
+    },
+    {
+      "key": "antigravity",
+      "name": "Google Antigravity",
+      "description": "Google의 AI 에이전트 중심 코드 에디터",
+      "category": "ai",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": false,
+        "approval": "UNVERIFIED",
+        "note": "회사 데이터 입력 전 보안 정책 확인"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Google.Antigravity",
+        "source": "winget"
+      },
+      "official_url": "https://antigravity.google/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Antigravity"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [
+        "Google 계정 로그인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "Google 계정 로그인"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "wingetly 미러에서 ID 확인",
+        "verified_ids": [
+          "Google.Antigravity"
+        ]
+      }
+    },
+    {
+      "key": "gemini_desktop",
+      "name": "Gemini (데스크톱)",
+      "description": "Google Gemini 대화형 AI 데스크톱 앱",
+      "category": "ai",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": false,
+        "approval": "UNVERIFIED",
+        "note": "회사 데이터 입력 전 보안 정책 확인"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Google.GeminiDesktop",
+        "source": "winget"
+      },
+      "official_url": "https://gemini.google.com/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Gemini"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [
+        "Google 계정 로그인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "Google 계정 로그인"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "wingetly 미러에서 ID 확인",
+        "verified_ids": [
+          "Google.GeminiDesktop"
+        ]
+      }
+    },
+    {
+      "key": "perplexity",
+      "name": "Perplexity",
+      "description": "출처를 달아 답하는 AI 검색 앱",
+      "category": "ai",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": false,
+        "approval": "UNVERIFIED",
+        "note": "회사 데이터 입력 전 보안 정책 확인"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Perplexity.Perplexity",
+        "source": "winget"
+      },
+      "official_url": "https://www.perplexity.ai/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Perplexity"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [
+        "Perplexity 계정 로그인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "Perplexity 계정 로그인"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "wingetly 미러에서 ID 확인",
+        "verified_ids": [
+          "Perplexity.Perplexity"
+        ]
+      }
+    },
+    {
+      "key": "ollama",
+      "name": "Ollama",
+      "description": "내 PC에서 오픈 AI 모델을 내려받아 실행 (오프라인 사용 가능)",
+      "category": "ai",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": false,
+        "approval": "UNVERIFIED",
+        "note": "내 PC에서만 동작, 모델 다운로드만 인터넷 사용"
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Ollama.Ollama",
+        "source": "winget"
+      },
+      "official_url": "https://ollama.com/",
+      "detect": [
+        {
+          "type": "command",
+          "command": "ollama --version"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "wingetly 미러에서 ID 확인",
+        "verified_ids": [
+          "Ollama.Ollama"
+        ]
+      }
+    },
+    {
+      "key": "lmstudio",
+      "name": "LM Studio",
+      "description": "로컬 AI 모델을 쉽게 받아 쓰는 데스크톱 앱",
+      "category": "ai",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": false,
+        "approval": "UNVERIFIED",
+        "note": "내 PC에서만 동작, 회사 사용은 라이선스 확인"
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "ElementLabs.LMStudio",
+        "source": "winget"
+      },
+      "official_url": "https://lmstudio.ai/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^LM Studio"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "wingetly 미러에서 ID 확인",
+        "verified_ids": [
+          "ElementLabs.LMStudio"
+        ]
+      }
+    },
+    {
+      "key": "jan",
+      "name": "Jan",
+      "description": "오프라인 로컬 AI 채팅 앱 (오픈소스)",
+      "category": "ai",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": false,
+        "approval": "UNVERIFIED",
+        "note": "내 PC에서만 동작"
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Jan.Jan",
+        "source": "winget"
+      },
+      "official_url": "https://jan.ai/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Jan$"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "wingetly 미러에서 ID 확인",
+        "verified_ids": [
+          "Jan.Jan"
+        ]
+      }
+    },
+    {
+      "key": "upscayl",
+      "name": "Upscayl",
+      "description": "AI로 이미지 해상도를 키우는 무료 앱 (로컬 실행)",
+      "category": "ai",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": false,
+        "approval": "UNVERIFIED",
+        "note": "내 PC에서만 동작"
+      },
+      "install_type": "AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Upscayl.Upscayl",
+        "source": "winget"
+      },
+      "official_url": "https://upscayl.org/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Upscayl"
+        }
+      ],
+      "requires_admin": false,
+      "post_install": [],
+      "license_login": {
+        "required": false,
+        "note": ""
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-11",
+        "note": "wingetly 미러에서 ID 확인",
+        "verified_ids": [
+          "Upscayl.Upscayl"
+        ]
       }
     }
   ]
