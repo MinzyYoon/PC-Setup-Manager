@@ -27,7 +27,7 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE p, LPWSTR a, int n) {
     _snwprintf(py, MAX_PATH, L"%ls\\runtime\\pythonw.exe", dir);
     py[MAX_PATH - 1] = 0;
     if (GetFileAttributesW(py) == INVALID_FILE_ATTRIBUTES) {
-        MessageBoxW(NULL, L"runtime\\pythonw.exe를 찾을 수 없습니다.\n폴더 전체(PC_Setup.exe, runtime, app)를 함께 복사했는지 확인하세요.",
+        MessageBoxW(NULL, L"runtime\\pythonw.exe를 찾을 수 없습니다.\n\nzip 파일 안에서 바로 실행했다면, 먼저 마우스 오른쪽 > \"압축 풀기\"로 폴더를 푼 뒤 그 안의 PC_Setup.exe를 실행하세요.\n(폴더 전체: PC_Setup.exe, runtime, app)",
                     L"PC Setup Manager", MB_ICONERROR);
         return 3;
     }

@@ -326,3 +326,14 @@ def test_update_state_display(app, config_dir, templates_dir):
     assert "업데이트 있음" in w.items_by_key["chrome"].text(COL_STATUS)
     assert "최신" in w.items_by_key["notepadpp"].text(COL_STATUS)
     assert w.items_by_key["alcapture"].text(COL_STATUS) == "설치됨 3.29"
+
+
+def test_close_blocked_while_running(app, config_dir, templates_dir):
+    from PySide6.QtGui import QCloseEvent
+    w = MainWindow(config_dir, templates_dir)
+    w._headless = True
+    w.running = True
+    ev = QCloseEvent()
+    w.closeEvent(ev)
+    assert not ev.isAccepted()
+    w.running = False

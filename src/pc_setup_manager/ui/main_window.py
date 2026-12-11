@@ -1,11 +1,13 @@
 """단일 설치 화면."""
 from __future__ import annotations
 
+import time
+
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QThreadPool
+from PySide6.QtCore import QTimer, Qt, QThreadPool
 from PySide6.QtGui import QBrush, QColor, QDesktopServices
 from PySide6.QtCore import QUrl
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox, QFileDialog, QGroupBox,
@@ -52,6 +54,9 @@ class MainWindow(QMainWindow):
         self.templates_dir = templates_dir or paths.resource_dir("templates")
         self.pool = QThreadPool.globalInstance()
         self.detections: dict[str, Detection] = {}
+        self._tick = QTimer(self)
+        self._tick.setInterval(1000)
+        self._tick.timeout.connect(self._on_tick)
         self.version_combos: dict[str, QComboBox] = {}
         self.items_by_key: dict[str, QTreeWidgetItem] = {}
         self.plan: Plan | None = None
@@ -1126,7 +1131,10 @@ class MainWindow(QMainWindow):
         self.progress.setMaximum(max(len(combined.items), 1))
         self.progress.setValue(0)
         self._run_counts = Counter()
-        self._run_text = (f"진행 중 0 / {len(combined.items)}", "")
+        self._combined = combined
+        self._run_started = time.monotonic()
+        self._run_text = (f"진행 중 0 / {len(combined.items)}", self._next_label(0))
+        self._tick.start()
         self._update_status()
         self.executor = Executor(self.logger)
         w = ExecWorker(combined, self.executor)
@@ -1155,15 +1163,42 @@ class MainWindow(QMainWindow):
                 self.detections[key] = Detection(True, r.details.get("version", ""), r.details.get("path", ""), "install")
             self.lbl_result.setText(f"{i} / {total} · {item.action.program.name}: {RESULT_LABEL.get(r.status)}")
             self._run_counts[r.status] += 1
-            self._run_text = (f"진행 중 {i} / {total}", f"지금: {item.action.program.name}")
+            self._run_text = (f"진행 중 {i} / {total}", self._next_label(i))
             self.append_log(f"{RESULT_LABEL.get(r.status)}: {item.action.program.name} {r.message}")
         else:
-            self._run_text = (f"진행 중 {i} / {total}", "폴더 만드는 중")
+            self._run_text = (f"진행 중 {i} / {total}", self._next_label(i))
             if r and r.status in (Status.SUCCESS, Status.FAILED):
                 self.append_log(f"{STATUS_LABEL[r.status]}: {item.action.describe()} {r.message}")
         self._update_status()
 
+    def _next_label(self, i: int) -> str:
+        items = self._combined.items if getattr(self, "_combined", None) else []
+        if i >= len(items):
+            return "마무리 중"
+        a = items[i].action
+        return f"설치 중: {a.program.name}" if a.category == "program" else "폴더 만드는 중"
+
+    def _on_tick(self) -> None:
+        if not self.running:
+            self._tick.stop()
+            return
+        sec = int(time.monotonic() - self._run_started)
+        head, sub = self._run_text
+        sub = sub.split("  ·  경과")[0]
+        self._run_text = (head, f"{sub}  ·  경과 {sec // 60}분 {sec % 60:02d}초")
+        self._update_status()
+
+    def closeEvent(self, event) -> None:  # noqa: N802 - Qt 이름
+        if self.running:
+            if not getattr(self, "_headless", False):
+                QMessageBox.information(self, "설치 중", "설치가 진행 중이라 지금은 닫을 수 없어요.\n"
+                                        "'중지'를 누르면 지금 설치 중인 프로그램이 끝난 뒤 멈추고, 그다음 닫을 수 있어요.")
+            event.ignore()
+            return
+        super().closeEvent(event)
+
     def _on_exec_done(self, summary: Counter) -> None:
+        self._tick.stop()
         self.running = False
         self.btn_run.setEnabled(True)
         self.btn_stop.setEnabled(False)
