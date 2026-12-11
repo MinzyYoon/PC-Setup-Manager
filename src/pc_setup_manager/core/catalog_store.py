@@ -55,6 +55,7 @@ def load_active_dict() -> dict:
         data = load_defaults_dict()
         parse_catalog(data)
         data[KNOWN_KEY] = sorted(p["key"] for p in data.get("programs", []))
+        data[SIG_KEY] = {p["key"]: _sig(p) for p in data.get("programs", [])}
         with open(path, "x", encoding="utf-8") as f:
             f.write(_dump(data))
         return data
@@ -71,6 +72,19 @@ def load_active_dict() -> dict:
 
 
 KNOWN_KEY = "known_default_keys"
+SIG_KEY = "default_signatures"
+
+
+def _sig(p: dict) -> str:
+    import hashlib
+    return hashlib.sha1(json.dumps(p, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+
+
+def _history() -> dict[str, list[str]]:
+    try:
+        return read_json(defaults_path().with_name("programs_history.json")).get("signatures", {})
+    except ConfigError:
+        return {}
 
 
 def merge_new_defaults(active: dict, defaults: dict) -> tuple[dict, list[str]]:
@@ -93,17 +107,34 @@ def merge_new_defaults(active: dict, defaults: dict) -> tuple[dict, list[str]]:
     for p in d_progs:
         if p["key"] in added:
             data["programs"].append(copy.deepcopy(p))
-    desc = 0
     by_key = {p["key"]: p for p in d_progs}
+    # 사용자가 손대지 않은 기본 항목은 새 기본 정의로 갱신 (손댄 항목은 그대로)
+    old_sigs = dict(data.get(SIG_KEY) or {})
+    history = _history()
+    new_sigs: dict[str, str] = {}
+    updated = []
+    for i, p in enumerate(data["programs"]):
+        dp = by_key.get(p["key"])
+        if not dp:
+            continue
+        cur, new = _sig(p), _sig(dp)
+        if cur == new:
+            new_sigs[p["key"]] = new
+        elif old_sigs.get(p["key"]) == cur or cur in history.get(p["key"], ()):
+            data["programs"][i] = copy.deepcopy(dp)
+            new_sigs[p["key"]] = new
+            updated.append(p["key"])
+    desc = 0
     for p in data["programs"]:
         dp = by_key.get(p["key"])
         if dp and not p.get("description") and dp.get("description"):
             p["description"] = dp["description"]
             desc += 1
     new_known = sorted(known | {p["key"] for p in d_progs})
-    changed = added or desc or sorted(known) != new_known
+    changed = bool(added or desc or updated) or sorted(known) != new_known or old_sigs != new_sigs
     data[KNOWN_KEY] = new_known
-    return data, (added or (["(설명)"] if desc else []) or (["(기록)"] if changed else []))
+    data[SIG_KEY] = new_sigs
+    return data, (added + updated or (["(설명)"] if desc else []) or (["(기록)"] if changed else []))
 
 
 def load_active() -> ProgramCatalog:

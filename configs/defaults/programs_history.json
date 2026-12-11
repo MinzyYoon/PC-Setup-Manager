@@ -1,0 +1,342 @@
+{
+ "note": "이전 버전 기본 목록의 항목 서명. 사용자 목록의 항목이 이 중 하나와 같으면 손대지 않은 것으로 보고 새 기본 정의로 갱신한다.",
+ "signatures": {
+  "3dsmax": [
+   "26c3e0c51c44b120",
+   "a6f15bb1df3e2b5b"
+  ],
+  "7zip": [
+   "814d9cc0cd6c6bf5",
+   "b99eb3711e352c98"
+  ],
+  "acrobat_reader": [
+   "3344917b257a4c44",
+   "70037042c6f71d62"
+  ],
+  "aftereffects": [
+   "4f89466f28b1d084",
+   "5d64413dc8f7001f"
+  ],
+  "alcapture": [
+   "57fd3ae91de1b4c9",
+   "c10b4024c10b0866"
+  ],
+  "anydesk": [
+   "9b7bc371c7714d42",
+   "f8591860cb7ebd6a"
+  ],
+  "bandizip": [
+   "01b9c99975751681",
+   "ed62795f06860e91"
+  ],
+  "blender": [
+   "0fcea6b4d0f646ef",
+   "8c971a715854576c",
+   "b2d1b7d993303858"
+  ],
+  "chatgpt": [
+   "65cd243b7b6d6330",
+   "e2383adbe85f4ab9"
+  ],
+  "chrome": [
+   "2503f95908db6042",
+   "6ac204d952bde023"
+  ],
+  "claudecode": [
+   "42543a830d3f84e9",
+   "b4cd8c6fbf92ecc6"
+  ],
+  "clipstudio": [
+   "1380b6ff5d3e76c0",
+   "72322814415e1db9"
+  ],
+  "cmake": [
+   "63615ceed3c6176e",
+   "dda56e6281c3c9b1"
+  ],
+  "copilot": [
+   "02b97c2d001696be",
+   "19e84d4cad18cad3"
+  ],
+  "creativecloud": [
+   "560234ce7fbdd4e3",
+   "be173e9b05524df9",
+   "cf7e1bb8bbf07731"
+  ],
+  "cursor": [
+   "4337231748af6a3a",
+   "a0f66eb3081a8170"
+  ],
+  "discord": [
+   "8b1d40a5f56f9829",
+   "d36c94b575ab9387"
+  ],
+  "docker": [
+   "3d422fdb8aeee27f",
+   "65344fdb21543643"
+  ],
+  "dotnet_sdk": [
+   "15621528773cb8de",
+   "dcda000d3eaf3f74"
+  ],
+  "dropbox": [
+   "445c1e7c4d2a62b8",
+   "fa60c6f929e3a619"
+  ],
+  "epic": [
+   "895f4cf8f6f84697",
+   "f30835b387bb6019"
+  ],
+  "everything": [
+   "45a1a71c242e4595",
+   "e71d1be680e2f74b"
+  ],
+  "figma": [
+   "0250844d3e3925b0",
+   "755f82121c314c8d"
+  ],
+  "fork": [
+   "b054fa2eb7a20527",
+   "d3759ef5dac0829f"
+  ],
+  "frameio": [
+   "521c4826d8293165",
+   "b95c70eab4dca8ef"
+  ],
+  "gimp": [
+   "0dbb6e1fc4e72798",
+   "497f68e03d403a2f"
+  ],
+  "git": [
+   "203c1080e2154f4f",
+   "a483cef1f44b30eb"
+  ],
+  "githubdesktop": [
+   "19f80440a042b217",
+   "2323ba08785b12c9"
+  ],
+  "gitlens": [
+   "5630a08ce818a1b1",
+   "a98368929824b9ad"
+  ],
+  "gitlfs": [
+   "0ee9c995d69921c1",
+   "bbc7df9109cf6d15"
+  ],
+  "godot": [
+   "1af7b17bb36b72e0",
+   "d3284fd60e20584f"
+  ],
+  "google_workspace": [
+   "6a51ee5a112f40dc",
+   "7b2e8ab007c78105"
+  ],
+  "googledrive": [
+   "b706312f125ef611",
+   "ecef58e375f514e1"
+  ],
+  "hancom": [
+   "099ed1355768fa55",
+   "139a044bc3297fc9"
+  ],
+  "hancom_viewer": [
+   "6189a2df78bfebb8",
+   "9eb765b723b99d0f"
+  ],
+  "honeyview": [
+   "af3b69dbedc25f3d",
+   "cc63a86f5a65baa9"
+  ],
+  "houdini": [
+   "1653e24a6e37104d",
+   "a6118b2d5b3d504a"
+  ],
+  "illustrator": [
+   "1919501c422df78c",
+   "bc246ee2bf9484ad"
+  ],
+  "inkscape": [
+   "23ba6cb8d58ef0d6",
+   "d89101a770f9dc85"
+  ],
+  "jandi": [
+   "7bdf43f2b69fb6cf",
+   "e8d03c2ab4468755"
+  ],
+  "jira_confluence": [
+   "18203f51f4f7f9e5",
+   "3450af8d8051e4ad"
+  ],
+  "kakaotalk": [
+   "61b885655b7a12db",
+   "f7952b1a121b6384"
+  ],
+  "krita": [
+   "d80ac81b3d577034",
+   "f175110f5d1f29a2"
+  ],
+  "marmoset": [
+   "7ee0bc6c4239877e",
+   "f44999e672433486"
+  ],
+  "marvelous": [
+   "94348f152b803e14",
+   "c4a6d943debda546"
+  ],
+  "maya": [
+   "54cacf477e752d55",
+   "b8d0735d41b3b8a5"
+  ],
+  "miro": [
+   "c8b750ee788f5c29",
+   "fcb28cb0133f7f73"
+  ],
+  "msoffice": [
+   "101ac5503d31995b",
+   "5e8fde1581df0618"
+  ],
+  "naverworks": [
+   "c5d40ec35e4c9edb",
+   "f2c1e1035412f019"
+  ],
+  "nodejs": [
+   "60c33c64c9b656c7",
+   "bb981bd2315a277f"
+  ],
+  "notepadpp": [
+   "6d3f5f3159a8b70f",
+   "ac0d846fcc00d4d2"
+  ],
+  "notion": [
+   "25f91e7701a6aeea",
+   "69890a216acb4167"
+  ],
+  "nsight": [
+   "211bd240abf671be",
+   "8587d0e875214e3a"
+  ],
+  "obs": [
+   "d620e4dbf6680580",
+   "ef8a5746fff1a921"
+  ],
+  "p4v": [
+   "5398bc5cc5905bd7",
+   "b1941ae03025e0d6"
+  ],
+  "photoshop": [
+   "8799cb012904c2c1",
+   "8e15e77b82f0d0ed",
+   "cf6938ebc715dbb3"
+  ],
+  "pix": [
+   "918c3e59043307f7",
+   "be48d36e05edf7e0"
+  ],
+  "powertoys": [
+   "e027abec691684e2",
+   "f799f3e5cfc82930"
+  ],
+  "pureref": [
+   "3ff24429498c942b",
+   "47ff998cbf5d0c84"
+  ],
+  "python": [
+   "0f7ca9ab7a18f6ac",
+   "553a8053f4b68f2e"
+  ],
+  "renderdoc": [
+   "03172a25c9e7671e",
+   "fdd1db63c66fbdc8"
+  ],
+  "rider": [
+   "29a25d7b73eaa0fd",
+   "2d5fd633bf8ed361"
+  ],
+  "rizomuv": [
+   "0a9973067fa8ca4b",
+   "c7f7ec161ccf83b3"
+  ],
+  "sharex": [
+   "82427952a60278cd",
+   "82f03610c6d46874"
+  ],
+  "slack": [
+   "36a41c697d3ec886",
+   "d2be2d1983144611"
+  ],
+  "sourcetree": [
+   "73f16350b51ecba8",
+   "aa1fc064356586dd"
+  ],
+  "substance_designer": [
+   "744bad0ec556a122",
+   "eee0f031f432a025",
+   "f435744efead67d3"
+  ],
+  "substance_painter": [
+   "084b6cc4daf983af",
+   "2e8bedb403d78cb4",
+   "c0bf26bb14acb0cc"
+  ],
+  "substance_sampler": [
+   "959279164a85befa",
+   "cda23855540832cc"
+  ],
+  "teams": [
+   "2cf2f1a4d363bd6d",
+   "6902805a8657ede5"
+  ],
+  "teamviewer": [
+   "7f3377c642062f8d",
+   "8326af696c536766"
+  ],
+  "telegram": [
+   "664559645b7fdee9",
+   "8fd924b3d2b3b368"
+  ],
+  "terminal": [
+   "1fe2f8e2678b954b",
+   "dd812ce9d14f5328"
+  ],
+  "unityhub": [
+   "2667f6bbc48e894b",
+   "ccbf662a4fba7941"
+  ],
+  "unreal": [
+   "22a22f1c05d44b3d",
+   "e9fcca46b5351704"
+  ],
+  "visualstudio": [
+   "6330ab72066f49e5",
+   "bd65de1e734ea650"
+  ],
+  "vlc": [
+   "898b157399df302a",
+   "d54fa4ee4c6735fd"
+  ],
+  "vscode": [
+   "5e558623e64e2cb8",
+   "7792c8079ba774d9"
+  ],
+  "windbg": [
+   "330f07afff117220",
+   "8f355708754e1668"
+  ],
+  "winmerge": [
+   "66e536ca69fbebd5",
+   "9485042f570de9af"
+  ],
+  "xnviewmp": [
+   "72b9c450360e2047",
+   "92ad857cffc1d268"
+  ],
+  "zbrush": [
+   "70edf2e605b7e318",
+   "c1e1c934c046dbd0"
+  ],
+  "zoom": [
+   "5d04f68316f9a09e",
+   "75dcd01b0aee013d"
+  ]
+ }
+}

@@ -113,7 +113,7 @@ def test_merge_adds_new_default_programs_but_not_deleted(tmp_path):
     # 사용자가 지운 항목은 다시 넣지 않음
     merged["programs"] = [p for p in merged["programs"] if p["key"] != "slack"]
     again, added2 = st.merge_new_defaults(merged, defaults)
-    assert "slack" not in {p["key"] for p in again["programs"]} and added2 == []
+    assert "slack" not in {p["key"] for p in again["programs"]} and not [k for k in added2 if not k.startswith("(")]
 
 
 def test_load_active_upgrades_old_user_file(isolated_user_dir):
@@ -125,3 +125,21 @@ def test_load_active_upgrades_old_user_file(isolated_user_dir):
     data = st.load_active_dict()
     assert "notion" in {p["key"] for p in data["programs"]}
     assert any(st.backup_dir().glob("programs_*.json"))
+
+
+def test_untouched_default_items_follow_new_definition():
+    import copy as _c
+    from pc_setup_manager.core import catalog_store as st
+    new_def = st.load_defaults_dict()
+    old_def = _c.deepcopy(new_def)
+    kakao = next(p for p in old_def["programs"] if p["key"] == "kakaotalk")
+    kakao["install_type"] = "SEMI_AUTO"  # 예전 정의
+    git = next(p for p in old_def["programs"] if p["key"] == "git")
+    git["name"] = "Git"
+    first, _ = st.merge_new_defaults(old_def, old_def)  # 예전 버전에서 서명 기록
+    user = _c.deepcopy(first)
+    next(p for p in user["programs"] if p["key"] == "git")["name"] = "내 Git"  # 사용자가 고친 항목
+    merged, changed = st.merge_new_defaults(user, new_def)
+    assert next(p for p in merged["programs"] if p["key"] == "kakaotalk")["install_type"] == "MANUAL"
+    assert next(p for p in merged["programs"] if p["key"] == "git")["name"] == "내 Git"
+    assert "kakaotalk" in changed

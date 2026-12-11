@@ -1060,15 +1060,13 @@
         "personal": true
       },
       "company": {
-        "candidate": true,
+        "candidate": false,
         "approval": "UNVERIFIED",
-        "note": "회사 메신저 정책 확인"
+        "note": "개인 메신저라 회사 PC 목록에서 제외"
       },
-      "install_type": "SEMI_AUTO",
+      "install_type": "MANUAL",
       "installer": {
-        "method": "winget",
-        "winget_id": "Kakao.KakaoTalk",
-        "source": "winget"
+        "method": "manual"
       },
       "official_url": "https://www.kakaocorp.com/page/service/service/KakaoTalk",
       "detect": [
@@ -1090,10 +1088,8 @@
         "package_query": "id_confirmed_via_mirror",
         "silent_install": "untested",
         "checked_at": "2026-12-11",
-        "note": "",
-        "verified_ids": [
-          "Kakao.KakaoTalk"
-        ]
+        "note": "자동 설치가 불안정해 직접 설치로 안내",
+        "verified_ids": []
       }
     },
     {
