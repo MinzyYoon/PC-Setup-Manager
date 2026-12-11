@@ -116,8 +116,8 @@ class MainWindow(QMainWindow):
         rm.addAction("현재 선택을 내 프리셋으로 저장…", self._save_role_preset)
         rm.addAction("선택한 내 프리셋 삭제", self._delete_role_preset)
         rm.addSeparator()
-        rm.addAction("파일로 내보내기…", self._save_preset)
-        rm.addAction("파일에서 가져오기…", self._load_preset)
+        rm.addAction("프리셋 내보내기 (파일로 저장)…", self._save_preset)
+        rm.addAction("프리셋 가져오기 (파일에서)…", self._load_preset)
         self.btn_role_menu.setMenu(rm)
         rrow.addWidget(self.btn_role_menu)
         self.lbl_role = QLabel()
@@ -332,8 +332,8 @@ class MainWindow(QMainWindow):
         brow = QHBoxLayout()
         more = QPushButton("더보기 ▾")
         mm = QMenu(more)
-        mm.addAction("설정 파일로 내보내기…", self._save_preset)
-        mm.addAction("설정 파일에서 가져오기…", self._load_preset)
+        mm.addAction("프리셋 내보내기 (파일로 저장)…", self._save_preset)
+        mm.addAction("프리셋 가져오기 (파일에서)…", self._load_preset)
         mm.addSeparator()
         mm.addAction("앱 보관 (00_PC_Setup에 복사)…", self._archive_app)
         mm.addAction("환경 요약 파일 갱신 (AI 도구용 ENVIRONMENT.json)", self._refresh_environment)
@@ -1376,7 +1376,7 @@ class MainWindow(QMainWindow):
 
     def _save_preset(self) -> None:
         start = str(self._preset_dir() / default_preset_name(self.mode))
-        fn, _ = QFileDialog.getSaveFileName(self, "설정 파일로 내보내기", start, "JSON (*.json)",
+        fn, _ = QFileDialog.getSaveFileName(self, "프리셋 내보내기", start, "JSON (*.json)",
                                             options=QFileDialog.DontConfirmOverwrite)
         if not fn:
             return
@@ -1385,17 +1385,17 @@ class MainWindow(QMainWindow):
         except FileExistsError:
             QMessageBox.warning(self, "저장 안 함", "같은 이름의 파일이 이미 있습니다. 기존 파일을 덮어쓰지 않으니 다른 이름을 지정하세요.")
             return
-        self.append_log(f"설치 구성 저장: {path}")
+        self.append_log(f"프리셋 내보냄: {path}")
 
     def _load_preset(self) -> None:
-        fn, _ = QFileDialog.getOpenFileName(self, "설정 파일에서 가져오기", str(self._preset_dir()), "JSON (*.json)")
+        fn, _ = QFileDialog.getOpenFileName(self, "프리셋 가져오기", str(self._preset_dir()), "JSON (*.json)")
         if fn:
             try:
                 self.apply_preset(load_preset(Path(fn)))
             except (cfg.ConfigError, OSError) as e:
                 QMessageBox.critical(self, "불러오기 실패", str(e))
                 return
-            self.append_log(f"설치 구성 불러옴: {fn}")
+            self.append_log(f"프리셋 가져옴: {fn}")
 
     def apply_preset(self, preset: SetupPreset) -> None:
         self.mode_group.blockSignals(True)

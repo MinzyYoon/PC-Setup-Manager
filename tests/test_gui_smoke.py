@@ -414,4 +414,4 @@ def test_update_button_and_preset_menu(app, config_dir, templates_dir):
     assert not w.btn_update.isHidden() and "99.0.0" in w.btn_update.text()
     w._on_update_checked(None, "offline", quiet=True)  # 실패해도 조용히
     texts = [a.text() for a in w.btn_role_menu.menu().actions()]
-    assert "파일로 내보내기…" in texts and "파일에서 가져오기…" in texts
+    assert "프리셋 내보내기 (파일로 저장)…" in texts and "프리셋 가져오기 (파일에서)…" in texts
