@@ -189,3 +189,36 @@ def test_program_info_panel(app, config_dir, templates_dir):
     assert "무드보드" in it.text(COL_NOTE)
     w._show_info(it)
     assert "PureRef" in w.lbl_info.text() and w.btn_site.isEnabled() and w._info_url.startswith("https://")
+
+
+def test_winget_search_fills_id_and_verifies(app, monkeypatch):
+    from PySide6.QtWidgets import QInputDialog, QMessageBox
+
+    from pc_setup_manager.core import catalog_store as store
+    from pc_setup_manager.core.winget import SearchHit, WingetClient
+    from pc_setup_manager.ui.program_manager import ProgramManagerDialog
+
+    def runner(args, timeout):
+        if args[1] == "--version":
+            return 0, "v1.12"
+        if args[1] == "show":
+            return 0, "Found Aseprite [Igara.Aseprite]\nHomepage: https://www.aseprite.org/\n"
+        return 1, ""
+
+    monkeypatch.setattr(QInputDialog, "getText", staticmethod(lambda *a, **k: ("Aseprite", True)))
+    monkeypatch.setattr(QMessageBox, "information", staticmethod(lambda *a, **k: None))
+    dlg = ProgramManagerDialog(store.load_active_dict(), winget=WingetClient(runner=runner))
+    dlg._add()
+
+    class FakeSearch:
+        def __init__(self, *a):
+            self.selected = SearchHit("Aseprite", "Igara.Aseprite", "1.3")
+
+        def exec(self):
+            return True
+
+    dlg._search_winget(dialog_factory=FakeSearch)
+    p = dlg.current
+    assert p["install_type"] == "AUTO" and p["installer"]["winget_id"] == "Igara.Aseprite"
+    assert p["official_url"] == "https://www.aseprite.org/"
+    assert "Igara.Aseprite" in p["verification"].get("verified_ids", [])

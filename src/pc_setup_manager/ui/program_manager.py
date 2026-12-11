@@ -19,9 +19,10 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QFil
 
 from ..core import catalog_store as store
 from ..core import paths
-from ..core.config import APPROVAL_VALUES, INSTALL_TYPES, KEY_RE, ConfigError, parse_catalog
-from ..core.winget import WingetClient
+from ..core.config import APPROVAL_VALUES, INSTALL_TYPES, KEY_RE, URL_RE, ConfigError, parse_catalog
+from ..core.winget import homepage_from_show, WingetClient
 from .uninstall import open_installed_apps
+from .winget_search import WingetSearchDialog
 from .theme import APPROVAL_LABEL, INSTALL_TYPE_COLOR, INSTALL_TYPE_LABEL
 
 ROLE = Qt.UserRole + 1
@@ -145,7 +146,13 @@ class ProgramManagerDialog(QDialog):
         self.ed_post.setMaximumHeight(70)
         f2.addRow("설치 방식", self.cb_type)
         f2.addRow("설치 수단", self.cb_method)
-        f2.addRow("winget ID", self.ed_winget)
+        wrow = QHBoxLayout()
+        wrow.addWidget(self.ed_winget, 1)
+        self.btn_search = QPushButton("winget에서 찾기…")
+        self.btn_search.setToolTip("프로그램 이름으로 검색해서 ID를 채우고 바로 검증합니다 (설치하지 않음)")
+        self.btn_search.clicked.connect(self._search_winget)
+        wrow.addWidget(self.btn_search)
+        f2.addRow("winget ID", wrow)
         f2.addRow("VS Code 확장 ID", self.ed_ext)
         f2.addRow("설치 범위", self.cb_scope)
         f2.addRow("추가 설치 옵션", self.ed_override)
@@ -504,6 +511,31 @@ class ProgramManagerDialog(QDialog):
             return
         self.data["categories"] = [c for c in self._cats() if c["key"] != ck]
         self._rebuild_tree()
+
+    def _search_winget(self, _checked=False, dialog_factory=None) -> None:
+        self._commit_form()
+        p = self.current
+        if not p:
+            return
+        dlg = (dialog_factory or WingetSearchDialog)(self.winget, p.get("name", ""), self)
+        if hasattr(dlg, "search") and p.get("name"):
+            dlg.search()
+        if not dlg.exec() or not dlg.selected:
+            return
+        hit = dlg.selected
+        self.cb_type.setCurrentIndex(self.cb_type.findData("AUTO"))
+        self.cb_method.setCurrentIndex(self.cb_method.findData("winget"))
+        self.ed_winget.setText(hit.id)
+        ok, out = self.winget.show(hit.id)
+        cur_url = self.ed_url.text().strip()
+        if ok and (not cur_url or cur_url == "https://"):
+            url = homepage_from_show(out)
+            if url and URL_RE.match(url):
+                self.ed_url.setText(url)
+        self._commit_form()
+        store.mark_verified(self.current, ok)
+        self._show_verify(self.current)
+        self.lbl_status.setText(f"{hit.name} ({hit.id}) 선택 · 검증 {'통과' if ok else '실패'}. '검증 후 저장'을 눌러야 적용됩니다.")
 
     def _verify(self) -> None:
         self._commit_form()

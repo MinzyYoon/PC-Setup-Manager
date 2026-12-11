@@ -7,7 +7,9 @@
 from __future__ import annotations
 
 import os
+import re
 import subprocess
+import unicodedata
 from dataclasses import dataclass
 from enum import Enum
 from typing import Callable
@@ -100,6 +102,78 @@ def default_runner(cmd: list[str], timeout: int) -> tuple[int, str]:
         return -1, str(e)
 
 
+@dataclass
+class SearchHit:
+    name: str
+    id: str
+    version: str
+
+
+SEARCH_QUERY_RE = re.compile(r"^[\w .+#&'()-]{1,60}$")
+_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*\.[A-Za-z0-9._+-]+$")
+_URL_IN_TEXT = re.compile(r"https://[^\s\"'<>]+")
+
+
+def _disp_width(ch: str) -> int:
+    return 2 if unicodedata.east_asian_width(ch) in ("W", "F") else 1
+
+
+def _slice_by_width(line: str, starts: list[int]) -> list[str]:
+    """화면 폭(한글 2칸) 기준 열 시작 위치로 한 줄을 자른다."""
+    cols = [""] * len(starts)
+    pos, col = 0, 0
+    for ch in line:
+        while col + 1 < len(starts) and pos >= starts[col + 1]:
+            col += 1
+        cols[col] += ch
+        pos += _disp_width(ch)
+    return [c.strip() for c in cols]
+
+
+def parse_search(out: str) -> list[SearchHit]:
+    """`winget search` 표 출력 파싱. 머리글(언어 무관) 아래 '-----' 줄을 기준으로 열 위치를 구한다."""
+    lines = [ln.split("\r")[-1].rstrip() for ln in out.split("\n")]
+    for i, ln in enumerate(lines):
+        if i > 0 and ln and set(ln) == {"-"}:
+            header = lines[i - 1]
+            break
+    else:
+        return []
+    starts, pos, prev_space = [], 0, True
+    for ch in header:
+        if ch != " " and prev_space:
+            starts.append(pos)
+        prev_space = ch == " "
+        pos += _disp_width(ch)
+    hits = []
+    for ln in lines[i + 1:]:
+        if not ln.strip():
+            continue
+        cols = _slice_by_width(ln, starts)
+        if len(cols) < 3:
+            continue
+        name, pid, ver = cols[0], cols[1], cols[2]
+        if not _ID_RE.match(pid) or len(pid) > 128:
+            continue
+        hits.append(SearchHit(name, pid, ver))
+    return hits
+
+
+def homepage_from_show(out: str) -> str | None:
+    """`winget show` 출력에서 홈페이지(없으면 첫 https 주소)를 찾는다."""
+    first = None
+    for ln in out.splitlines():
+        m = _URL_IN_TEXT.search(ln)
+        if not m:
+            continue
+        url = m.group(0).rstrip(".,)")
+        if first is None:
+            first = url
+        if re.match(r"^\s*(Homepage|홈페이지|Publisher Url|게시자 URL)\s*:", ln, re.I):
+            return url
+    return first
+
+
 class WingetClient:
     def __init__(self, runner: Runner | None = None, exe: str = "winget"):
         self.run = runner or default_runner
@@ -122,6 +196,20 @@ class WingetClient:
         """패키지 조회만 (설치하지 않음)."""
         code, out = self.run([self.exe, "show", "--id", package_id, "--exact", "--source", "winget", *COMMON_ARGS], 120)
         return normalize_code(code) == 0, out
+
+    def search(self, query: str, count: int = 40) -> tuple[list[SearchHit], str]:
+        """이름으로 winget 공식 소스 검색 (조회만). 반환: (결과, 오류 메시지)."""
+        query = query.strip()
+        if not SEARCH_QUERY_RE.match(query):
+            return [], "검색어는 60자 이내의 글자·숫자·공백·일부 기호만 사용할 수 있습니다"
+        code, out = self.run([self.exe, "search", "--query", query, "--source", "winget",
+                              "--count", str(count), *COMMON_ARGS], 120)
+        c = normalize_code(code)
+        if c == 0x8A150014 or "No package found" in out:
+            return [], ""
+        if c != 0:
+            return [], interpret(code).message if code >= 0 else out.strip()
+        return parse_search(out), ""
 
     @staticmethod
     def install_args(package_id: str, scope: str | None = None, override: str | None = None,
