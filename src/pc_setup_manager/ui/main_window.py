@@ -37,7 +37,8 @@ from ..core.run_log import RunLogger
 from .program_manager import ProgramManagerDialog
 from .folder_editor import FolderLayoutDialog
 from .uninstall import open_installed_apps
-from .dialogs import CHECK_COLOR, RESULT_COLOR, RESULT_LABEL, ApprovalDialog, PlanDialog, ResultDialog
+from .dialogs import (CHECK_COLOR, RESULT_COLOR, RESULT_LABEL, ApprovalDialog, PlanDialog, ResultDialog,
+                      SelectionDialog)
 from .theme import APPROVAL_LABEL, INSTALL_TYPE_COLOR, INSTALL_TYPE_LABEL, apply_theme
 from .widgets import StatCard
 from .workers import DetectWorker, EnvWorker, ExecWorker
@@ -169,6 +170,8 @@ class MainWindow(QMainWindow):
         self.card_todo = StatCard("이번에 새로 설치")
         self.card_folder = StatCard("새로 만들 폴더")
         self.card_run = StatCard("진행 상태")
+        self.card_todo.set_clickable(True, "클릭하면 선택한 프로그램 목록을 한눈에 볼 수 있어요")
+        self.card_todo.clicked.connect(self.show_selection)
         for c in (self.card_pc, self.card_todo, self.card_folder, self.card_run):
             crow.addWidget(c, 1)
         v.addLayout(crow)
@@ -262,6 +265,10 @@ class MainWindow(QMainWindow):
         prow.addStretch(1)
         self.lbl_prog_sum = QLabel()
         prow.addWidget(self.lbl_prog_sum)
+        self.btn_sel = QPushButton("선택 목록 보기")
+        self.btn_sel.setToolTip("체크한 프로그램을 새로 설치 / 이미 설치됨 / 직접 설치로 나눠 보여줍니다")
+        self.btn_sel.clicked.connect(self.show_selection)
+        prow.addWidget(self.btn_sel)
         pl.addLayout(prow)
         self.tabs.addTab(ptab, "프로그램")
 
@@ -1101,6 +1108,44 @@ class MainWindow(QMainWindow):
                 cb = self.version_combos.get(key)
                 out.append((self.catalog.by_key(key), cb.currentData() if cb else None))
         return out
+
+    def selection_groups(self):
+        """선택한 프로그램을 묶음별로: [(이름, 색, [(프로그램 이름, 버전, 분류, 용량)])]"""
+        cat_name = {c.key: c.name for c in self.catalog.categories}
+        groups = {"auto": [], "semi": [], "manual": [], "done": []}
+        for p, ver in self.selected_programs():
+            vlabel = next((v.label for v in p.versions if v.key == (ver or p.default_version)), "")
+            row = (p.name, vlabel, cat_name.get(p.category, p.category),
+                   cfg.format_size(p.approx_size_mb) if p.approx_size_mb else "")
+            d = self.detections.get(p.key)
+            if d and d.installed:
+                groups["done"].append(row[:3] + ("",))
+            elif p.install_type == "MANUAL":
+                groups["manual"].append(row)
+            elif p.install_type == "SEMI_AUTO":
+                groups["semi"].append(row)
+            else:
+                groups["auto"].append(row)
+        return [("새로 설치 · 자동", "#16a34a", groups["auto"]),
+                ("새로 설치 · 설치 후 로그인 필요", "#d97706", groups["semi"]),
+                ("직접 설치 (공식 사이트 안내만)", "#6366f1", groups["manual"]),
+                ("이미 설치됨 · 건너뜀", "#8a8f98", groups["done"])]
+
+    def show_selection(self) -> None:
+        groups = self.selection_groups()
+        total = sum(len(r) for _, _, r in groups)
+        new = len(groups[0][2]) + len(groups[1][2])
+        need, free, drive = self.install_space([p for p, _ in self.selected_programs()])
+        summary = (f"<b>선택 {total}개</b> · 자동으로 새로 설치 {new}개 · 직접 설치 {len(groups[2][2])}개 · "
+                   f"이미 설치 {len(groups[3][2])}개")
+        if need:
+            summary += f"<br>예상 용량 약 {cfg.format_size(need)}" + (
+                f" · {drive} 남은 공간 {cfg.format_size(free)}" if free is not None else "")
+        summary += "<br><span style='color:#8a8f98'>보기만 하는 창이에요. 빼고 싶은 건 목록에서 체크를 해제하세요.</span>"
+        dlg = SelectionDialog(groups, summary, self)
+        self._last_selection_dialog = dlg
+        if not getattr(self, "_headless", False):
+            dlg.exec()
 
     def _update_prog_summary(self) -> None:
         sel = self.selected_programs()

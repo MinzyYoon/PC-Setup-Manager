@@ -2,9 +2,10 @@
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QBrush, QColor
+from PySide6.QtGui import QBrush, QColor, QGuiApplication
 from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QHeaderView, QLabel, QPushButton,
-                               QTableWidget, QTableWidgetItem, QVBoxLayout)
+                               QTableWidget, QTableWidgetItem, QTreeWidget, QTreeWidgetItem,
+                               QVBoxLayout)
 
 from ..core.actions import Check, Plan, Status
 from ..core.installer import open_url
@@ -213,3 +214,55 @@ class ApprovalDialog(QDialog):
 
     def values(self) -> dict[str, str]:
         return {k: cb.currentData() for k, cb in self.combos.items()}
+
+
+class SelectionDialog(QDialog):
+    """지금 선택한 프로그램을 한눈에 보여주는 창 (아무것도 바꾸지 않음).
+    groups: [(묶음 이름, 색, [(이름, 버전, 분류, 용량 문자열)])]"""
+
+    def __init__(self, groups, summary: str, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("선택한 프로그램")
+        self.resize(640, 620)
+        lay = QVBoxLayout(self)
+        head = QLabel(summary)
+        head.setWordWrap(True)
+        lay.addWidget(head)
+        self.tree = QTreeWidget()
+        self.tree.setHeaderLabels(["프로그램", "버전", "분류", "예상 용량"])
+        self.tree.setRootIsDecorated(False)
+        self.tree.setUniformRowHeights(True)
+        self.tree.setSelectionMode(QTreeWidget.NoSelection)
+        self.tree.setFocusPolicy(Qt.NoFocus)
+        lines = []
+        for title, color, rows in groups:
+            if not rows:
+                continue
+            g = QTreeWidgetItem([f"{title} ({len(rows)}개)"])
+            f = g.font(0)
+            f.setBold(True)
+            g.setFont(0, f)
+            if color:
+                g.setForeground(0, QBrush(QColor(color)))
+            self.tree.addTopLevelItem(g)
+            g.setFirstColumnSpanned(True)
+            lines.append(f"[{title}] {len(rows)}개")
+            for name, ver, cat, size in rows:
+                self.tree.addTopLevelItem(QTreeWidgetItem(["    " + name, ver, cat, size]))
+                lines.append(f"- {name}" + (f" ({ver})" if ver else ""))
+            lines.append("")
+        if not lines:
+            self.tree.addTopLevelItem(QTreeWidgetItem(["선택한 프로그램이 없습니다."]))
+        self.tree.header().setSectionResizeMode(0, QHeaderView.Stretch)
+        for c in (1, 2, 3):
+            self.tree.resizeColumnToContents(c)
+        lay.addWidget(self.tree, 1)
+        self.text = "\n".join(lines).strip()
+        bb = QDialogButtonBox(QDialogButtonBox.Close)
+        bb.button(QDialogButtonBox.Close).setText("닫기")
+        copy = bb.addButton("목록 복사", QDialogButtonBox.ActionRole)
+        copy.setToolTip("메모장이나 메신저에 붙여 넣을 수 있게 텍스트로 복사합니다.")
+        copy.clicked.connect(lambda: QGuiApplication.clipboard().setText(self.text))
+        copy.setEnabled(bool(self.text))
+        bb.rejected.connect(self.reject)
+        lay.addWidget(bb)

@@ -381,3 +381,24 @@ def test_install_space_excludes_installed(app, config_dir, templates_dir):
     assert need == 61500 and (free is not None or os.name != "nt")
     w.detections = {"unreal": Detection(True, "5.8")}
     assert w.install_space(progs)[0] == 1500
+
+
+def test_selection_dialog_groups(app, config_dir, templates_dir):
+    from pc_setup_manager.core.detection import Detection
+    w = MainWindow(config_dir, templates_dir)
+    w._headless = True
+    for key, it in w.items_by_key.items():
+        it.setCheckState(0, Qt.Unchecked)
+    for key in ("blender", "notion", "kakaotalk", "git"):
+        w.items_by_key[key].setCheckState(0, Qt.Checked)
+    w.detections = {"git": Detection(True, "2.47")}
+    groups = {title: [r[0] for r in rows] for title, _, rows in w.selection_groups()}
+    names = {k: w.catalog.by_key(k).name for k in ("blender", "notion", "kakaotalk", "git")}
+    assert groups["새로 설치 · 자동"] == [names["blender"]]
+    assert groups["새로 설치 · 설치 후 로그인 필요"] == [names["notion"]]
+    assert groups["직접 설치 (공식 사이트 안내만)"] == [names["kakaotalk"]]
+    assert groups["이미 설치됨 · 건너뜀"] == [names["git"]]
+    w.show_selection()
+    dlg = w._last_selection_dialog
+    assert "Blender" in dlg.text and "[이미 설치됨 · 건너뜀] 1개" in dlg.text
+    w.card_todo.clicked.emit()  # 카드 클릭으로도 열림
