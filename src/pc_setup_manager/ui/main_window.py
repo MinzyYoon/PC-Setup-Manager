@@ -34,6 +34,7 @@ from .folder_editor import FolderLayoutDialog
 from .uninstall import open_installed_apps
 from .dialogs import CHECK_COLOR, RESULT_COLOR, RESULT_LABEL, ApprovalDialog, PlanDialog, ResultDialog
 from .theme import APPROVAL_LABEL, INSTALL_TYPE_COLOR, INSTALL_TYPE_LABEL, apply_theme
+from .widgets import StatCard
 from .workers import DetectWorker, EnvWorker, ExecWorker
 
 COL_NAME, COL_REQ, COL_TYPE, COL_VER, COL_STATUS, COL_PATH, COL_NOTE = range(7)
@@ -133,6 +134,19 @@ class MainWindow(QMainWindow):
         self.lbl_role.setWordWrap(True)
         v.addWidget(self.lbl_role)
 
+        # 상태 카드
+        crow = QHBoxLayout()
+        crow.setSpacing(12)
+        self.card_pc = StatCard("이 PC에 설치됨")
+        self.card_todo = StatCard("이번에 새로 설치")
+        self.card_folder = StatCard("새로 만들 폴더")
+        self.card_run = StatCard("진행 상태")
+        for c in (self.card_pc, self.card_todo, self.card_folder, self.card_run):
+            crow.addWidget(c, 1)
+        v.addLayout(crow)
+        self._run_counts: Counter = Counter()
+        self._run_text = ("대기 중", "설치 시작을 누르면 여기서 진행 상황을 볼 수 있어요")
+
         # 2) 프로그램 / 폴더 탭
         self.tabs = QTabWidget()
         ptab = QWidget()
@@ -166,6 +180,13 @@ class MainWindow(QMainWindow):
         m.addAction("프로그램 추가·수정·삭제…", self._open_manager)
         self.btn_manage.setMenu(m)
         prow.addWidget(self.btn_manage)
+        prow.addSpacing(12)
+        prow.addWidget(QLabel("보기"))
+        self.cb_filter = QComboBox()
+        for lab, key in (("전체", "all"), ("선택한 것만", "selected"), ("미설치만", "missing"), ("설치됨만", "installed")):
+            self.cb_filter.addItem(lab, key)
+        self.cb_filter.currentIndexChanged.connect(self._apply_filter)
+        prow.addWidget(self.cb_filter)
         prow.addStretch(1)
         self.lbl_prog_sum = QLabel()
         prow.addWidget(self.lbl_prog_sum)
@@ -236,7 +257,7 @@ class MainWindow(QMainWindow):
         brow.addWidget(self.btn_stop)
         self.btn_run = QPushButton("설치 시작")
         self.btn_run.setDefault(True)
-        self.btn_run.setStyleSheet("font-weight: bold; padding: 8px 28px;")
+        self.btn_run.setObjectName("primary")
         self.btn_run.clicked.connect(lambda: self._show_plan(confirm=True))
         brow.addWidget(self.btn_run)
         v.addLayout(brow)
@@ -244,7 +265,7 @@ class MainWindow(QMainWindow):
         prow2 = QHBoxLayout()
         self.progress = QProgressBar()
         self.progress.setValue(0)
-        self.progress.setMaximumHeight(14)
+        self.progress.setMaximumHeight(8)
         self.progress.setTextVisible(False)
         prow2.addWidget(self.progress, 2)
         self.lbl_result = QLabel("대기 중")
@@ -260,6 +281,58 @@ class MainWindow(QMainWindow):
         self.lbl_env = QLabel("환경 확인 중…")
         self.statusBar().addPermanentWidget(self.lbl_env)
         self._on_test_toggled(False)
+
+    # ------------------------------------------------------------- status
+    def _update_status(self) -> None:
+        if not hasattr(self, "card_pc"):
+            return
+        visible = [p for p in self.catalog.programs if p.visible_in(self.mode)]
+        dets = [self.detections.get(p.key) for p in visible]
+        inst = sum(1 for d in dets if d and d.installed)
+        missing = sum(1 for d in dets if d and d.installed is False)
+        unknown = len(visible) - inst - missing
+        if not self.detections:
+            self.card_pc.set("검사 중…", f"목록 {len(visible)}개")
+        else:
+            self.card_pc.set(f"{inst} / {len(visible)}", f"미설치 {missing}" + (f" · 확인 불가 {unknown}" if unknown else ""),
+                             "#16a34a" if inst else None)
+        sel = [p for p, _ in self.selected_programs()]
+        already = sum(1 for p in sel if (d := self.detections.get(p.key)) and d.installed)
+        manual = sum(1 for p in sel if p.install_type == "MANUAL")
+        self.card_todo.set(f"{len(sel) - already}개", f"선택 {len(sel)} · 이미 설치 {already}"
+                           + (f" · 직접 설치 {manual}" if manual else ""), "#3b82f6")
+        if self.plan is not None:
+            self.card_folder.set(f"{self.plan.count(Check.TODO)}개", f"이미 있음 {self.plan.count(Check.DONE)}"
+                                 + (f" · 충돌 {self.plan.count(Check.CONFLICT)}" if self.plan.count(Check.CONFLICT) else ""))
+        else:
+            self.card_folder.set("-", "설치 위치를 선택하세요")
+        c = self._run_counts
+        detail = " · ".join(f"{RESULT_LABEL[k]} {c[k]}" for k in (Status.SUCCESS, Status.FAILED, Status.ALREADY_EXISTS,
+                                                                  Status.NEEDS_SETUP, Status.MANUAL_REQUIRED) if c[k])
+        head, sub = self._run_text
+        color = "#dc2626" if c[Status.FAILED] else ("#16a34a" if head.startswith("완료") else None)
+        self.card_run.set(head, detail or sub, color)
+
+    def _apply_filter(self) -> None:
+        if not hasattr(self, "cb_filter"):
+            return
+        mode = self.cb_filter.currentData()
+        root = self.tree_prog.invisibleRootItem()
+        for ci in range(root.childCount()):
+            cat = root.child(ci)
+            shown = 0
+            for i in range(cat.childCount()):
+                it = cat.child(i)
+                d = self.detections.get(it.data(0, ROLE_KEY))
+                ok = {"all": True,
+                      "selected": it.checkState(COL_NAME) == Qt.Checked,
+                      "missing": not (d and d.installed),
+                      "installed": bool(d and d.installed)}[mode]
+                it.setHidden(not ok)
+                shown += ok
+            cat.setHidden(shown == 0)
+            if mode != "all" and shown:
+                cat.setExpanded(True)
 
     @staticmethod
     def _step_label(num: str, text: str) -> QLabel:
@@ -348,6 +421,7 @@ class MainWindow(QMainWindow):
         self.lbl_folder_sum.setText(f"새로 생성 {self.plan.count(Check.TODO)} · 이미 있음 {self.plan.count(Check.DONE)}"
                                     f" · 충돌 {self.plan.count(Check.CONFLICT)}")
         self.tabs.setTabText(1, f"폴더 (새로 {self.plan.count(Check.TODO)}개)")
+        self._update_status()
         self.lbl_library.setText("\n".join(self.plan.notes))
         self.btn_library.setVisible(self.mode == "personal" and self.modes["personal"].library.enabled)
 
@@ -426,6 +500,7 @@ class MainWindow(QMainWindow):
             self.lbl_mode_hint.setText("설치할 프로그램을 체크하세요. 체크를 빼면 이번 설치에서만 빠집니다. "
                                        "이름에 마우스를 올리면 라이선스·로그인 안내가 보입니다.")
         self._update_prog_summary()
+        self._apply_filter()
 
     def _note_for(self, p: cfg.Program, mode: str) -> str:
         parts = []
@@ -467,6 +542,7 @@ class MainWindow(QMainWindow):
         c = Counter(p.install_type for p, _ in sel)
         self.lbl_prog_sum.setText(f"자동 {c['AUTO']} · 자동+로그인 {c['SEMI_AUTO']} · 직접 설치 {c['MANUAL']}")
         self.tabs.setTabText(0, f"프로그램 (선택 {len(sel)}개)")
+        self._update_status()
 
     def _apply_selection_defaults(self) -> None:
         self._rebuild_programs()
@@ -585,6 +661,8 @@ class MainWindow(QMainWindow):
 
     def _on_detect_done(self) -> None:
         self.btn_detect.setEnabled(True)
+        self._update_status()
+        self._apply_filter()
         n = sum(1 for d in self.detections.values() if d.installed)
         self.append_log(f"설치 상태 검사 완료: 설치됨 {n}개")
 
@@ -776,6 +854,9 @@ class MainWindow(QMainWindow):
                          + (" (테스트 경로)" if self.chk_test.isChecked() else "") + f" / {self.env_text()}")
         self.progress.setMaximum(max(len(combined.items), 1))
         self.progress.setValue(0)
+        self._run_counts = Counter()
+        self._run_text = (f"진행 중 0 / {len(combined.items)}", "")
+        self._update_status()
         self.executor = Executor(self.logger)
         w = ExecWorker(combined, self.executor)
         w.signals.progress.connect(self._on_exec_progress)
@@ -802,9 +883,14 @@ class MainWindow(QMainWindow):
             if r.status in (Status.ALREADY_EXISTS, Status.SUCCESS, Status.NEEDS_SETUP) and r.details.get("version"):
                 self.detections[key] = Detection(True, r.details.get("version", ""), r.details.get("path", ""), "install")
             self.lbl_result.setText(f"{i} / {total} · {item.action.program.name}: {RESULT_LABEL.get(r.status)}")
+            self._run_counts[r.status] += 1
+            self._run_text = (f"진행 중 {i} / {total}", f"지금: {item.action.program.name}")
             self.append_log(f"{RESULT_LABEL.get(r.status)}: {item.action.program.name} {r.message}")
-        elif r and r.status in (Status.SUCCESS, Status.FAILED):
-            self.append_log(f"{STATUS_LABEL[r.status]}: {item.action.describe()} {r.message}")
+        else:
+            self._run_text = (f"진행 중 {i} / {total}", "폴더 만드는 중")
+            if r and r.status in (Status.SUCCESS, Status.FAILED):
+                self.append_log(f"{STATUS_LABEL[r.status]}: {item.action.describe()} {r.message}")
+        self._update_status()
 
     def _on_exec_done(self, summary: Counter) -> None:
         self.running = False
@@ -821,6 +907,10 @@ class MainWindow(QMainWindow):
                 f" · 추가 설정 필요 {prog[Status.NEEDS_SETUP]}")
         self.lbl_result.setText(text)
         self.logger.info(text)
+        need = prog[Status.MANUAL_REQUIRED] + prog[Status.NEEDS_SETUP]
+        self._run_text = ("완료" if not prog[Status.FAILED] else f"완료 (실패 {prog[Status.FAILED]})",
+                          f"폴더 {folder_summary}" + (f" · 직접 할 일 {need}개" if need else ""))
+        self._update_status()
         lib_target = fp.meta.get("library_target")
         if lib_target and Path(lib_target).is_dir():
             app_settings.save(library_path=str(lib_target))

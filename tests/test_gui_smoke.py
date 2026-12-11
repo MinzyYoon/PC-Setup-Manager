@@ -161,3 +161,20 @@ def test_role_preset_and_required_column(app, config_dir, templates_dir):
     w.apply_role(artist)
     assert w.selected_programs() == []
     assert w.items_by_key["maya"].checkState(COL_NAME) == Qt.Unchecked
+
+
+def test_status_cards_and_filter(app, config_dir, templates_dir):
+    from pc_setup_manager.core.detection import Detection
+    from pc_setup_manager.ui.main_window import MainWindow
+
+    w = MainWindow(config_dir, templates_dir)
+    w._headless = True
+    w.detections = {"git": Detection(True, "2.47", "C:\\Git", "registry"),
+                    "chrome": Detection(False, "", "", "registry")}
+    w._update_status()
+    assert w.card_pc.value.text().startswith("1 /")
+    assert "이미 설치 1" in w.card_todo.sub.text()
+    w.cb_filter.setCurrentIndex(w.cb_filter.findData("installed"))
+    assert not w.items_by_key["git"].isHidden() and w.items_by_key["chrome"].isHidden()
+    w.cb_filter.setCurrentIndex(w.cb_filter.findData("selected"))
+    assert w.items_by_key["maya"].isHidden() and not w.items_by_key["chrome"].isHidden()

@@ -12,6 +12,7 @@ a = Analysis(
     datas=[
         (str(ROOT / "configs" / "defaults"), "configs/defaults"),
         (str(ROOT / "templates"), "templates"),
+        (str(ROOT / "src" / "pc_setup_manager" / "ui" / "assets"), "pc_setup_manager/ui/assets"),
     ],
     hiddenimports=[],
     excludes=["tkinter", "PySide6.QtWebEngineCore", "PySide6.QtWebEngineWidgets",
