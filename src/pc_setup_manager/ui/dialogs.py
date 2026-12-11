@@ -110,7 +110,7 @@ class ResultDialog(QDialog):
 
     RETRY = 2
 
-    def __init__(self, items: list, folder_summary: str, parent=None):
+    def __init__(self, items: list, folder_summary: str, parent=None, launcher=None):
         super().__init__(parent)
         self.setWindowTitle("설치 결과")
         self.resize(1000, 640)
@@ -125,8 +125,8 @@ class ResultDialog(QDialog):
         head.setWordWrap(True)
         lay.addWidget(head)
 
-        t = QTableWidget(len(items), 5)
-        t.setHorizontalHeaderLabels(["결과", "프로그램", "버전 / 경로", "내용", "다음 할 일"])
+        t = QTableWidget(len(items), 6)
+        t.setHorizontalHeaderLabels(["결과", "프로그램", "버전 / 경로", "내용", "다음 할 일", "실행"])
         t.verticalHeader().setVisible(False)
         t.setEditTriggers(QTableWidget.NoEditTriggers)
         for r, item in enumerate(items):
@@ -151,6 +151,10 @@ class ResultDialog(QDialog):
                 todo = QTableWidgetItem(" / ".join(p.post_install))
                 todo.setToolTip("\n".join("☐ " + x for x in p.post_install))
                 t.setItem(r, 4, todo)
+            if launcher and res.status in (Status.SUCCESS, Status.ALREADY_EXISTS, Status.NEEDS_SETUP):
+                run = QPushButton("실행")
+                run.clicked.connect(lambda _=False, k=p.key: launcher(k))
+                t.setCellWidget(r, 5, run)
         t.horizontalHeader().setSectionResizeMode(3, QHeaderView.Stretch)
         t.resizeColumnsToContents()
         t.setColumnWidth(4, 260)

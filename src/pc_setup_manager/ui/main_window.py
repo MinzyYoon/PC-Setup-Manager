@@ -222,6 +222,11 @@ class MainWindow(QMainWindow):
         self.lbl_info.setWordWrap(True)
         self.lbl_info.setTextFormat(Qt.RichText)
         il.addWidget(self.lbl_info, 1)
+        self.btn_launch = QPushButton("실행")
+        self.btn_launch.setEnabled(False)
+        self.btn_launch.setToolTip("설치된 프로그램을 실행합니다")
+        self.btn_launch.clicked.connect(self._launch_selected)
+        il.addWidget(self.btn_launch)
         self.btn_site = QPushButton("공식 사이트 열기")
         self.btn_site.setEnabled(False)
         self.btn_site.clicked.connect(self._open_site)
@@ -379,7 +384,11 @@ class MainWindow(QMainWindow):
         if p is None:
             self._info_url = ""
             self.btn_site.setEnabled(False)
+            self.btn_launch.setEnabled(False)
             return
+        self._info_key = p.key
+        d = self.detections.get(p.key)
+        self.btn_launch.setEnabled(bool(d and d.installed))
         from html import escape
         tags = [INSTALL_TYPE_LABEL[p.install_type]]
         if p.required:
@@ -395,6 +404,29 @@ class MainWindow(QMainWindow):
         self._info_url = p.official_url
         self.btn_site.setEnabled(bool(p.official_url))
         self.btn_site.setToolTip(p.official_url)
+
+    def launch_program(self, key: str) -> str:
+        """설치된 프로그램 실행 (시작 메뉴 바로가기 → 실행 파일 → 설치 폴더). 반환: 결과 메시지."""
+        from ..core.launcher import find_launch_target
+        try:
+            p = self.catalog.by_key(key)
+        except KeyError:
+            return "프로그램을 찾을 수 없습니다"
+        target = find_launch_target(p, self.detections.get(key))
+        if target is None:
+            msg = f"{p.name}: 실행할 파일을 찾지 못했어요. 시작 메뉴에서 실행해 주세요."
+        else:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(target)))
+            msg = f"{p.name} 실행: {target}" if not target.is_dir() else f"{p.name}: 실행 파일 대신 설치 폴더를 열었어요 ({target})"
+        self.append_log(msg)
+        return msg
+
+    def _launch_selected(self) -> None:
+        key = getattr(self, "_info_key", None)
+        if key:
+            msg = self.launch_program(key)
+            if "찾지 못했" in msg and not getattr(self, "_headless", False):
+                QMessageBox.information(self, "실행", msg)
 
     def _open_site(self) -> None:
         if self._info_url.startswith("https://"):
@@ -1336,7 +1368,7 @@ class MainWindow(QMainWindow):
             QMessageBox.information(self, "환경 요약", msg)
 
     def _show_results(self, fp: Plan, ip: Plan, folder_summary: str) -> None:
-        dlg = ResultDialog([i for i in ip.items if i.result], folder_summary, self)
+        dlg = ResultDialog([i for i in ip.items if i.result], folder_summary, self, launcher=self.launch_program)
         if dlg.exec() == ResultDialog.RETRY:
             failed = [(i.action.program, i.action.version_key) for i in ip.items
                       if i.result and i.result.status in (Status.FAILED, Status.CANCELLED)]
