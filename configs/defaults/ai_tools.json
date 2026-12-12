@@ -14,14 +14,14 @@
  "tools": [
   {
    "key": "cursor",
-   "name": "Cursor",
+   "name": "Cursor (Grok Build)",
    "kind": "coding",
    "for": [
     "ta",
     "developer"
    ],
    "price": "무료 플랜 + 유료",
-   "description": "AI가 여러 파일을 함께 고쳐 주는 코드 에디터 (VS Code 기반)",
+   "description": "AI가 여러 파일을 함께 고쳐 주는 코드 에디터 (VS Code 기반). 2026-11-30부터 이름이 Grok Build로 바뀜 (SpaceX 인수)",
    "url": "https://cursor.com/",
    "company_note": "입력한 내용이 외부 서버로 전송됨 · 회사 자료는 보안 정책 확인 후",
    "added": "2026-12-11",

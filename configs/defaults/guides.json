@@ -45,15 +45,16 @@
     ],
     "cursor": [
       {
-        "text": "Cursor 실행",
+        "text": "Cursor (Grok Build) 실행",
         "action": {
           "type": "launch",
           "label": "실행"
-        }
+        },
+        "detail": "2026년 11월 30일부터 앱 이름이 Grok Build로 바뀌었어요. 시작 메뉴에서 Cursor나 Grok Build로 찾으면 돼요."
       },
       {
-        "text": "Sign in 으로 Cursor 계정 로그인",
-        "detail": "Google·GitHub 계정으로도 가입할 수 있어요. 무료 플랜으로 시작해도 돼요."
+        "text": "Sign in 으로 계정 로그인",
+        "detail": "쓰던 Cursor 계정 그대로 로그인하면 돼요. Google·GitHub 계정으로도 가입할 수 있어요."
       },
       {
         "text": "VS Code 설정 가져오기 (선택)",

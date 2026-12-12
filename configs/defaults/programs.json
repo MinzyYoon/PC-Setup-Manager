@@ -4017,8 +4017,8 @@
     },
     {
       "key": "cursor",
-      "name": "Cursor",
-      "description": "AI 코드 편집기 (VS Code 기반). AI와 함께 코드 작성",
+      "name": "Cursor (Grok Build)",
+      "description": "AI 코드 편집기 (VS Code 기반). AI와 함께 코드 작성. 2026년 11월 30일부터 이름이 'Grok Build'로 바뀜 (SpaceX 인수)",
       "category": "ai",
       "required": false,
       "default_selected": {
@@ -4044,12 +4044,12 @@
       "detect": [
         {
           "type": "registry",
-          "name_regex": "^Cursor"
+          "name_regex": "(?i)^(cursor|grok build)"
         }
       ],
       "requires_admin": false,
       "post_install": [
-        "Cursor 계정 로그인"
+        "Cursor(Grok Build) 계정 로그인"
       ],
       "license_login": {
         "required": true,
@@ -4065,7 +4065,8 @@
           "Anysphere.Cursor"
         ]
       },
-      "approx_size_mb": 800
+      "approx_size_mb": 800,
+      "launch_name": "Grok Build"
     },
     {
       "key": "claudecode",

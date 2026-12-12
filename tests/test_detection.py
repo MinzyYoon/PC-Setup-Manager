@@ -30,3 +30,14 @@ def test_command_probe_finds_tool_installed_after_start(tmp_path, monkeypatch):
     det = detection.Detector(uninstall_entries=[], runner=lambda cmd: (0, "newtool 1.2.3"))
     d = det._probe_command({"command": "newtool --version"})
     assert d and d.installed and d.version == "1.2.3"
+
+
+def test_cursor_detected_under_new_name_grok_build(config_dir):
+    """Cursor는 2026-11-30 Grok Build로 이름이 바뀜 → 두 이름 모두 감지."""
+    from pc_setup_manager.core import config as cfg
+    from pc_setup_manager.core.detection import Detector, UninstallEntry
+    p = cfg.load_catalog(config_dir).by_key("cursor")
+    for name in ("Cursor (User)", "Grok Build", "grok build 2.0"):
+        d = Detector(uninstall_entries=[UninstallEntry(name, "2.0", "", "", False)]).detect(p)
+        assert d.installed, name
+    assert not Detector(uninstall_entries=[UninstallEntry("Grok", "1", "", "", False)]).detect(p).installed

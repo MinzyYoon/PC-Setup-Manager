@@ -1,5 +1,11 @@
 # 변경 이력
 
+## [0.3.51] - 2026-12-12 · Cursor → Grok Build 이름 변경 대응
+
+### 변경
+- Cursor가 2026-11-30 'Grok Build'로 이름이 바뀜 → 목록 이름 'Cursor (Grok Build)', 감지는 Cursor·Grok Build 두 이름 모두, 실행 바로가기도 두 이름으로 찾음
+- winget ID는 그대로 Anysphere.Cursor. 단계별 안내·AI 도구 설명도 갱신
+
 ## [0.3.50] - 2026-12-11 · 감지·안내 창 수정
 
 ### 수정
