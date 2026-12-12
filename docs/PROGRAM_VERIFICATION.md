@@ -138,3 +138,15 @@ winget ID는 winstall.app / wingetly.io 미러에서 확인 (공식 CDN은 개�
 
 1. **패키지 조회** `scripts/verify_packages.ps1` — 설치하지 않음. `winget show --id <ID> -e --source winget`으로 존재, 게시자, 설치 유형(msi/exe/inno/msix), 범위(user/machine) 확인 → `verification.package_query`
 2. **실제 설치 테스트** `scripts/test_install.ps1` — **사용자 확인 후에만 실행**, Windows Sandbox 권장. `--silent` 설치 중 창/UAC 여부, 종료 코드 확인 → `verification.silent_install`
+
+## 2026-12-12 추가: 게임 / 런처 (개인 PC 전용)
+
+winget ID는 wingetly.io(winget-pkgs 미러)의 gaming 태그에서 확인. 무인 설치는 Windows에서 2차 검증 필요.
+
+| 프로그램 | 설치 방식 | winget ID | 비고 |
+|---|---|---|---|
+| Steam | SEMI_AUTO | `Valve.Steam` | 로그인·라이브러리 위치 지정 |
+| Battle.net | SEMI_AUTO | `Blizzard.BattleNet` | |
+| EA app | SEMI_AUTO | `ElectronicArts.EADesktop` | Origin 후속 |
+| Ubisoft Connect | SEMI_AUTO | `Ubisoft.Connect` | |
+| GOG GALAXY | SEMI_AUTO | `GOG.Galaxy` | |

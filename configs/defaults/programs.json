@@ -43,6 +43,10 @@
     {
       "key": "ai",
       "name": "AI 도구"
+    },
+    {
+      "key": "game",
+      "name": "게임 / 런처"
     }
   ],
   "programs": [
@@ -4674,6 +4678,267 @@
         ]
       },
       "approx_size_mb": 700
+    },
+    {
+      "key": "steam",
+      "name": "Steam",
+      "description": "가장 많이 쓰는 PC 게임 플랫폼. 게임 구매·설치, 레퍼런스 게임 플레이, 워크숍",
+      "category": "game",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": false,
+        "approval": "UNVERIFIED",
+        "note": "개인 PC용 (회사 PC에서는 보통 사용하지 않음)"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Valve.Steam",
+        "source": "winget"
+      },
+      "official_url": "https://store.steampowered.com/about/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Steam$"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [
+        "Steam 로그인 (Steam Guard 인증)",
+        "게임 설치 폴더(라이브러리) 위치 지정"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "계정 로그인"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-12",
+        "note": "",
+        "verified_ids": [
+          "Valve.Steam"
+        ]
+      },
+      "approx_size_mb": 500,
+      "size_note": "런처만, 게임 별도"
+    },
+    {
+      "key": "battlenet",
+      "name": "Battle.net",
+      "description": "블리자드 게임 런처 (오버워치, 디아블로, 월드 오브 워크래프트 등)",
+      "category": "game",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": false,
+        "approval": "UNVERIFIED",
+        "note": "개인 PC용 (회사 PC에서는 보통 사용하지 않음)"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Blizzard.BattleNet",
+        "source": "winget"
+      },
+      "official_url": "https://download.battle.net/",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Battle\\.net$"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [
+        "Battle.net 계정 로그인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "계정 로그인"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-12",
+        "note": "",
+        "verified_ids": [
+          "Blizzard.BattleNet"
+        ]
+      },
+      "approx_size_mb": 500,
+      "size_note": "런처만, 게임 별도"
+    },
+    {
+      "key": "eaapp",
+      "name": "EA app",
+      "description": "EA 게임 런처 (Origin 후속). EA 게임과 EA Play",
+      "category": "game",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": false,
+        "approval": "UNVERIFIED",
+        "note": "개인 PC용 (회사 PC에서는 보통 사용하지 않음)"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "ElectronicArts.EADesktop",
+        "source": "winget"
+      },
+      "official_url": "https://www.ea.com/ea-app",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^EA app$"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [
+        "EA 계정 로그인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "계정 로그인"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-12",
+        "note": "",
+        "verified_ids": [
+          "ElectronicArts.EADesktop"
+        ]
+      },
+      "approx_size_mb": 600,
+      "size_note": "런처만, 게임 별도"
+    },
+    {
+      "key": "ubisoft",
+      "name": "Ubisoft Connect",
+      "description": "유비소프트 게임 런처",
+      "category": "game",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": false,
+        "approval": "UNVERIFIED",
+        "note": "개인 PC용 (회사 PC에서는 보통 사용하지 않음)"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "Ubisoft.Connect",
+        "source": "winget"
+      },
+      "official_url": "https://www.ubisoft.com/en-us/ubisoft-connect/download",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "^Ubisoft Connect$"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [
+        "Ubisoft 계정 로그인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "계정 로그인"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-12",
+        "note": "",
+        "verified_ids": [
+          "Ubisoft.Connect"
+        ]
+      },
+      "approx_size_mb": 500,
+      "size_note": "런처만, 게임 별도"
+    },
+    {
+      "key": "gog",
+      "name": "GOG GALAXY",
+      "description": "GOG 게임 런처. DRM 없는 게임, 다른 플랫폼 라이브러리 통합",
+      "category": "game",
+      "required": false,
+      "default_selected": {
+        "personal": false,
+        "company": false
+      },
+      "available": {
+        "personal": true
+      },
+      "company": {
+        "candidate": false,
+        "approval": "UNVERIFIED",
+        "note": "개인 PC용 (회사 PC에서는 보통 사용하지 않음)"
+      },
+      "install_type": "SEMI_AUTO",
+      "installer": {
+        "method": "winget",
+        "winget_id": "GOG.Galaxy",
+        "source": "winget"
+      },
+      "official_url": "https://www.gog.com/galaxy",
+      "detect": [
+        {
+          "type": "registry",
+          "name_regex": "(?i)^GOG GALAXY"
+        }
+      ],
+      "requires_admin": true,
+      "post_install": [
+        "GOG 계정 로그인"
+      ],
+      "license_login": {
+        "required": true,
+        "note": "계정 로그인"
+      },
+      "depends_on": [],
+      "verification": {
+        "package_query": "id_confirmed_via_mirror",
+        "silent_install": "untested",
+        "checked_at": "2026-12-12",
+        "note": "",
+        "verified_ids": [
+          "GOG.Galaxy"
+        ]
+      },
+      "approx_size_mb": 400,
+      "size_note": "런처만, 게임 별도"
     }
   ]
 }

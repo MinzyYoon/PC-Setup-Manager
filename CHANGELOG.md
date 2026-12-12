@@ -1,5 +1,12 @@
 # 변경 이력
 
+## [0.3.52] - 2026-12-12 · 게임 / 런처 카테고리
+
+### 추가
+- '게임 / 런처' 카테고리 (개인 PC 전용, 기본 선택 안 함): Steam, Battle.net, EA app, Ubisoft Connect, GOG GALAXY → 98개
+- 각 런처 단계별 안내 (로그인, 게임 설치 위치를 용량 넉넉한 드라이브로)
+- Epic Games Launcher는 언리얼 때문에 기존 '엔진 / Technical Artist'에 그대로 둠
+
 ## [0.3.51] - 2026-12-12 · Cursor → Grok Build 이름 변경 대응
 
 ### 변경

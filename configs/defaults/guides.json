@@ -2072,6 +2072,98 @@
         "text": "이미지 키우기",
         "detail": "이미지를 고르고 모델과 저장 폴더를 정한 뒤 Upscayl 버튼을 눌러요. 그래픽카드(Vulkan 지원)가 필요해요."
       }
+    ],
+    "steam": [
+      {
+        "text": "Steam 실행",
+        "detail": "처음 실행하면 업데이트를 받은 뒤 로그인 창이 떠요.",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "로그인",
+        "detail": "휴대폰 Steam 앱이 있으면 QR 코드로 로그인하는 게 가장 쉬워요. 처음 로그인하는 PC면 Steam Guard 인증(메일 또는 앱)을 물어봐요."
+      },
+      {
+        "text": "게임 설치 위치 정하기",
+        "detail": "Steam > 설정 > 저장 공간에서 용량이 넉넉한 드라이브에 라이브러리 폴더를 추가하고 기본값으로 지정해요. 게임은 용량이 커서 C: 말고 다른 드라이브를 추천해요."
+      },
+      {
+        "text": "시작할 때 자동 실행 끄기 (선택)",
+        "detail": "설정 > 인터페이스에서 '컴퓨터 시작 시 Steam 실행'을 끄면 부팅이 가벼워져요."
+      }
+    ],
+    "battlenet": [
+      {
+        "text": "Battle.net 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "Blizzard 계정으로 로그인",
+        "detail": "처음이면 인증 앱이나 메일 확인을 물어볼 수 있어요."
+      },
+      {
+        "text": "게임 설치 위치 정하기",
+        "detail": "설정 > 다운로드에서 기본 설치 폴더를 용량이 넉넉한 드라이브로 바꿔요."
+      }
+    ],
+    "eaapp": [
+      {
+        "text": "EA app 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "EA 계정으로 로그인",
+        "detail": "예전 Origin 계정 그대로 로그인하면 돼요. Steam·Epic 계정 연결을 물어볼 수 있어요."
+      },
+      {
+        "text": "게임 설치 위치 정하기",
+        "detail": "설정 > 다운로드에서 설치 폴더를 바꿀 수 있어요."
+      }
+    ],
+    "ubisoft": [
+      {
+        "text": "Ubisoft Connect 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "Ubisoft 계정으로 로그인"
+      },
+      {
+        "text": "게임 설치 위치 정하기",
+        "detail": "설정 > 다운로드에서 기본 설치 폴더를 바꿔요."
+      }
+    ],
+    "gog": [
+      {
+        "text": "GOG GALAXY 실행",
+        "action": {
+          "type": "launch",
+          "label": "실행"
+        }
+      },
+      {
+        "text": "GOG 계정으로 로그인"
+      },
+      {
+        "text": "다른 플랫폼 연결 (선택)",
+        "detail": "설정 > 통합에서 Steam, Epic 등을 연결하면 모든 게임을 한 화면에서 볼 수 있어요."
+      },
+      {
+        "text": "게임 설치 위치 정하기",
+        "detail": "설정 > 설치·업데이트에서 폴더를 바꿀 수 있어요."
+      }
     ]
   }
 }
